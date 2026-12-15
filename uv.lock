@@ -407,7 +407,6 @@ dependencies = [
     { name = "markdown" },
     { name = "nh3" },
     { name = "nnsight" },
-    { name = "nnterp" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "openai" },
@@ -445,7 +444,6 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
     { name = "nh3", specifier = ">=0.2" },
     { name = "nnsight", specifier = "==0.5.11" },
-    { name = "nnterp", specifier = ">=1.2.1" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "openai", specifier = ">=1.0" },
     { name = "pdfplumber", specifier = ">=0.11" },
@@ -1760,19 +1758,6 @@ wheels = [
 ]
 
 [[package]]
-name = "loguru"
-version = "0.7.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-    { name = "win32-setctime", marker = "sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/05/a1dae3dffd1116099471c643b8924f5aa6524411dc6c63fdae648c4f1aca/loguru-0.7.3.tar.gz", hash = "sha256:19480589e77d47b8d85b2c827ad95d49bf31b0dcde16593892eb51dd18706eb6", size = 63559, upload-time = "2024-12-06T11:20:56.608Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl", hash = "sha256:31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c", size = 61595, upload-time = "2024-12-06T11:20:54.538Z" },
-]
-
-[[package]]
 name = "lxml"
 version = "6.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2193,21 +2178,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/27/e4/caa33e43da5cff964ef1638fff462a4865b86a6f7adc988100365f2d9569/nnsight-0.5.11-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:b1e985860b09d9441427cf2ab948b4e0b622ce8545cdf45817fbb5e88e690d0f", size = 100161, upload-time = "2025-11-21T17:36:35.915Z" },
     { url = "https://files.pythonhosted.org/packages/04/21/51347ac565b814cff01e6d15930366ab9bd857062dd56f49129f821bfb04/nnsight-0.5.11-cp312-cp312-win32.whl", hash = "sha256:dce123a66f17312542f8b935b819e5e0bbab0858509e8780a692f3cb93e078f8", size = 94414, upload-time = "2025-11-21T17:36:36.808Z" },
     { url = "https://files.pythonhosted.org/packages/ce/b4/c04624de456103320013aaf45efde21e9c35381b47555ec8d28abf5bf0ab/nnsight-0.5.11-cp312-cp312-win_amd64.whl", hash = "sha256:661b0cde433ebed93761a2c36c8434ef7a645d79942e61f0123581f0bb76b843", size = 94832, upload-time = "2025-11-21T17:36:38.072Z" },
-]
-
-[[package]]
-name = "nnterp"
-version = "1.2.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "loguru" },
-    { name = "nnsight" },
-    { name = "transformers", version = "5.8.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "transformers", version = "5.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'darwin'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/61/7f/cd518456ed3ee59379b5885ada80db362746ffbd154245773494d06afd1f/nnterp-1.2.2.tar.gz", hash = "sha256:1f2a97eb5d0cf342aa81dbb1cc3b8c747ad36c833e05e5b123de0bd484397b43", size = 50558, upload-time = "2025-11-19T23:23:08.957Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/bc/6d9ca1b6b79c1fa7fc1e0fc26a10ca09903ed74923b48fa11882c4fcb57e/nnterp-1.2.2-py3-none-any.whl", hash = "sha256:9419d8f338584a10a55d2b329fdd2737b55d645fd238f7904aa49c9ea4b91891", size = 51465, upload-time = "2025-11-19T23:23:07.736Z" },
 ]
 
 [[package]]
@@ -4519,15 +4489,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/37/c3/48e2c03d2bd79bb45948841c592d24156312dd5f58cdf8f549febe652fb6/websockets-16.1.1-pp311-pypy311_pp73-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b6b9dadbef0cccd9f4c4ee96b08898afa73e26803bbe0f6aeb5bb12b0074206d", size = 179190, upload-time = "2026-07-17T22:51:01.129Z" },
     { url = "https://files.pythonhosted.org/packages/2d/3f/73e511ecf2496ceac57dd4ed8388efe2bcf0769338a2dbf242c8366ae87e/websockets-16.1.1-pp311-pypy311_pp73-win_amd64.whl", hash = "sha256:56cd5fc4f10a9ea8aa0804bddb7b42506cf9e136046f3b4c27de8fec9e2ecba5", size = 180330, upload-time = "2026-07-17T22:51:02.603Z" },
     { url = "https://files.pythonhosted.org/packages/be/4d/2d0d67834092e354d2b0498f014a41249a89556bc406cf86f3e1557bb463/websockets-16.1.1-py3-none-any.whl", hash = "sha256:6abbd3e82c731c8e531714466acd5d87b5e88ac3243465337ba71d68e23ae7e3", size = 173814, upload-time = "2026-07-17T22:51:04.184Z" },
-]
-
-[[package]]
-name = "win32-setctime"
-version = "1.2.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b3/8f/705086c9d734d3b663af0e9bb3d4de6578d08f46b1b101c2442fd9aecaa2/win32_setctime-1.2.0.tar.gz", hash = "sha256:ae1fdf948f5640aae05c511ade119313fb6a30d7eabe25fef9764dca5873c4c0", size = 4867, upload-time = "2024-12-07T15:28:28.314Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/07/c6fe3ad3e685340704d314d765b7912993bcb8dc198f0e7a89382d37974b/win32_setctime-1.2.0-py3-none-any.whl", hash = "sha256:95d644c4e708aba81dc3704a116d8cbc974d70b3bdb8be1d150e36be6e9d1390", size = 4083, upload-time = "2024-12-07T15:28:26.465Z" },
 ]
 
 [[package]]
