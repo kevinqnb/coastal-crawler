@@ -7,7 +7,7 @@ paces requests *within a single process*. Running N `coastal-crawler extract`
 jobs in parallel, each downloading its own claimed batch from Wiley, would
 push aggregate request rate to N x the limit. This script decouples the two:
 it is the *only* process that talks to Wiley, downloading PDFs ahead of time
-into a shared directory (WILEY_PDF_DIR / data/wiley_pdfs/ by default, keyed
+into a shared directory (WILEY_PDF_DIR / data/papers/pdfs/ by default, keyed
 by `{paper_id}.pdf`); extraction workers then read from that directory
 instead of hitting the network (see worker.py's `_download_all` and
 EFFICIENCY.md item 1 for the full design rationale).

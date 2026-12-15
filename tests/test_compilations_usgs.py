@@ -26,7 +26,7 @@ from coastal_crawler.compilations import (
     write_extracted,
 )
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "usgs-wetlands" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "usgs-wetlands" / "extract.py"
 _spec = importlib.util.spec_from_file_location("usgs_extract", _EXTRACT)
 assert _spec and _spec.loader
 us = importlib.util.module_from_spec(_spec)

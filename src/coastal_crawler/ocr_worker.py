@@ -84,7 +84,7 @@ def run_ocr_worker(
     adapter: OCRAdapter | None = None,
     chunk_size: int = 20,
     wiley_pdf_dir: Path | None = None,
-    ocr_dir: Path = Path("data/ocr"),
+    ocr_dir: Path = Path("data/papers/ocr"),
 ) -> tuple[int, int, int]:
     """Claim a batch of relevant papers and OCR them to text files.
 

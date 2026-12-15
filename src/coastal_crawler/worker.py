@@ -84,7 +84,7 @@ def run_worker(
     batch_size: int = 10,
     adapter: MeasurementAdapter | None = None,
     chunk_size: int = 20,
-    table_clean_dir: Path = Path("data/table_clean"),
+    table_clean_dir: Path = Path("data/papers/table_clean"),
 ) -> tuple[int, int, int]:
     """Claim a batch of table-cleaned papers and run measurement extraction.
 
@@ -259,7 +259,7 @@ def run_worker_until_idle(
     batch_size: int = 10,
     adapter: MeasurementAdapter | None = None,
     chunk_size: int = 20,
-    table_clean_dir: Path = Path("data/table_clean"),
+    table_clean_dir: Path = Path("data/papers/table_clean"),
     poll_interval: float = 60.0,
     idle_timeout: float = 1800.0,
     sleep_fn: Callable[[float], None] = time.sleep,

@@ -366,7 +366,7 @@ class Settings(BaseSettings):
         ),
     )
     table_clean_dir: str = Field(
-        default="data/table_clean",
+        default="data/papers/table_clean",
         description=(
             "Directory the table-clean stage writes each paper's cleaned text into "
             "({paper_id}.txt), separate from OCR_DIR so raw OCR text is preserved for "
@@ -374,7 +374,7 @@ class Settings(BaseSettings):
         ),
     )
     table_clean_scratch_dir: str = Field(
-        default="data/table_clean_scratch",
+        default="data/papers/scratch",
         description=(
             "Per-paper scratch directory for pre-rendered page .b64 files "
             "(required by scholarlm.MeasurementLM._clean_tables's processed_pdf_dirs "
@@ -592,7 +592,7 @@ class Settings(BaseSettings):
         default=None,
         description=(
             "Directory of {paper_id}.txt files to collect representations from. "
-            "Must be set explicitly (e.g. data/table_clean or data/ocr) — "
+            "Must be set explicitly (e.g. data/papers/table_clean or data/papers/ocr) — "
             "never inferred from table_clean_dir/ocr_dir."
         ),
     )
@@ -643,7 +643,7 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------- OCR
     ocr_dir: str = Field(
-        default="data/ocr",
+        default="data/papers/ocr",
         description=(
             "Directory the OCR stage writes each paper's OCR text into "
             "(named {paper_id}.txt). The extraction stage reads from here "
@@ -683,7 +683,7 @@ class Settings(BaseSettings):
 
     # ---------------------------------------------------------- Warehouse
     warehouse_path: str = Field(
-        default="data/warehouse.duckdb",
+        default="data/products/warehouse/warehouse.duckdb",
         description=(
             "Output path for scripts/build_warehouse.py's DuckDB star-schema "
             "warehouse file. Rebuilt atomically (written to a temp path, then "
@@ -718,7 +718,7 @@ class Settings(BaseSettings):
         description="Comma-separated journal ISSNs to restrict Wiley queries to",
     )
     wiley_pdf_dir: str = Field(
-        default="data/wiley_pdfs",
+        default="data/papers/pdfs",
         description=(
             "Directory scripts/wiley_download.py pre-downloads Wiley PDFs into "
             "(named {paper_id}.pdf). The extraction worker reads Wiley papers' "

@@ -24,7 +24,7 @@ from coastal_crawler.compilations import (
 )
 
 _EXTRACT = (
-    Path(__file__).resolve().parents[1] / "data" / "compilations" / "strydom-seagrass" / "extract.py"
+    Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "strydom-seagrass" / "extract.py"
 )
 _spec = importlib.util.spec_from_file_location("strydom_extract", _EXTRACT)
 assert _spec and _spec.loader

@@ -31,7 +31,7 @@ from coastal_crawler.compilations import (
 )
 
 _EXTRACT = (
-    Path(__file__).resolve().parents[1] / "data" / "compilations" / "stratma-scoc" / "extract.py"
+    Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "stratma-scoc" / "extract.py"
 )
 _spec = importlib.util.spec_from_file_location("scoc_extract", _EXTRACT)
 assert _spec and _spec.loader

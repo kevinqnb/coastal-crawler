@@ -25,7 +25,7 @@ from coastal_crawler.compilations import (
     write_extracted,
 )
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "chang-denitrification" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "chang-denitrification" / "extract.py"
 _spec = importlib.util.spec_from_file_location("chang_extract", _EXTRACT)
 assert _spec and _spec.loader
 ch = importlib.util.module_from_spec(_spec)

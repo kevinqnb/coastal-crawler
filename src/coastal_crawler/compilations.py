@@ -1,6 +1,6 @@
 """Shared contract + central builder for the compilations DuckDB star schema.
 
-Each raw compilation under ``data/compilations/<name>/`` has its own
+Each raw compilation under ``data/reference/reviews/<name>/`` (its extract.py in ``scripts/reference/reviews/<name>/``) has its own
 ``extract.py`` that writes one parquet file per table below into
 ``<name>/extracted/``, using compilation-LOCAL string keys (``*_key``). This
 module owns everything shared: the table contract (``TABLES``), validation of
@@ -31,9 +31,9 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-# The vocabulary and label maps live with the raw compilations (data/compilations/).
+# The vocabulary and label maps live with the extract scripts (scripts/reference/reviews/).
 # The extract.py scripts import the same module name, so there is one instance.
-COMPILATIONS_DIR = Path(__file__).resolve().parents[2] / "data" / "compilations"
+COMPILATIONS_DIR = Path(__file__).resolve().parents[2] / "scripts" / "reference" / "reviews"
 sys.path.insert(0, str(COMPILATIONS_DIR))
 import compilation_vocab as vocab  # noqa: E402
 

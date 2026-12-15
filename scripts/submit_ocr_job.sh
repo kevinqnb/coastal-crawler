@@ -71,7 +71,7 @@ python3 scripts/check_db.py
 # would spend several minutes starting vLLM just to requeue its whole batch
 # and exit. Not a hard failure (a fresh downloader may still be catching
 # up), just a heads-up in the logs.
-WILEY_PDF_DIR="${WILEY_PDF_DIR:-data/wiley_pdfs}"
+WILEY_PDF_DIR="${WILEY_PDF_DIR:-data/papers/pdfs}"
 if [ ! -d "$WILEY_PDF_DIR" ] || [ -z "$(ls -A "$WILEY_PDF_DIR" 2>/dev/null)" ]; then
     echo "WARNING: $WILEY_PDF_DIR is empty or missing — is scripts/wiley_download.py running? Wiley papers claimed before it catches up will be requeued to 'relevant', not OCR'd." >&2
 fi

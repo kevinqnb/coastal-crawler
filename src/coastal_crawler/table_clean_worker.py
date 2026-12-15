@@ -95,9 +95,9 @@ def run_table_clean_worker(
     adapter: TableCleanAdapter | None = None,
     chunk_size: int = 20,
     wiley_pdf_dir: Path | None = None,
-    ocr_dir: Path = Path("data/ocr"),
-    table_clean_dir: Path = Path("data/table_clean"),
-    scratch_dir: Path = Path("data/table_clean_scratch"),
+    ocr_dir: Path = Path("data/papers/ocr"),
+    table_clean_dir: Path = Path("data/papers/table_clean"),
+    scratch_dir: Path = Path("data/papers/scratch"),
     page_render_dim: int = 2048,
 ) -> tuple[int, int, int]:
     """Claim a batch of ocr_done papers and normalize their table markup.

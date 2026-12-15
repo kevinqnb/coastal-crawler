@@ -97,7 +97,7 @@ GPU jobs' critical path altogether.)
 - **New script: `scripts/wiley_download.py`.** A standalone, long-running
   pre-downloader. Queries the DB for papers that need a PDF (Wiley-sourced,
   status `relevant` — i.e. queued for extraction but not yet claimed), and
-  for each one not already present in `data/wiley_pdfs/`, downloads it there.
+  for each one not already present in `data/papers/pdfs/`, downloads it there.
   Should reuse `pdf.py`'s existing `_throttle_wiley`/`download_pdf`/
   `pdf_headers` logic rather than reimplementing the pacing or Wiley auth
   handling — the throttle behavior itself is already correct, it just needs
@@ -106,7 +106,7 @@ GPU jobs' critical path altogether.)
   since it's meant to run continuously or be restarted across a multi-day
   extraction campaign, staying ahead of however many GPU jobs are consuming
   from the directory.
-- **File naming convention: `data/wiley_pdfs/{paper_id}.pdf`**, where
+- **File naming convention: `data/papers/pdfs/{paper_id}.pdf`**, where
   `paper_id` is `papers.id` (the integer primary key). Chosen over `doi`
   (nullable, and contains `/` characters that aren't filesystem-safe),
   `openalex_id`/`semantic_scholar_id` (also nullable — a paper may only have
@@ -120,7 +120,7 @@ GPU jobs' critical path altogether.)
   DB row a trivial lookup.
 - **Implemented.** `worker.py`'s `_download_all` now takes an optional
   `wiley_pdf_dir` (threaded from `Settings.wiley_pdf_dir`, `config.py`,
-  default `data/wiley_pdfs`) and branches on `pdf.py`'s `is_wiley_request`
+  default `data/papers/pdfs`) and branches on `pdf.py`'s `is_wiley_request`
   (promoted from `_is_wiley_request` to a public helper so both `worker.py`
   and `scripts/wiley_download.py` can reuse it): Wiley papers are looked up
   at `wiley_pdf_dir/{paper_id}.pdf` instead of downloaded; non-Wiley papers
