@@ -35,10 +35,10 @@ the sample row (substrate details, salinity and its raw unit), so the row is sin
 is otherwise text in ``depth_notes`` with the substrate details. A blank year gives NULL and ``year_missing``. Day, hour and season are in
 the method params.
 
-J1 water concentrations (from the ancillary file; INTEGRATION_PLAN 1.2): one fact per (sample, distinct value and unit). ``NH4_wc``
+water-covariate water concentrations (from the ancillary file): one fact per (sample, distinct value and unit). ``NH4_wc``
 water_ammonium, ``NO3_wc`` water_nitrate, ``NO2_wc`` water_nitrite, ``NOx_wc`` water_nitrate_nitrite, ``DIN_wc`` water_din, ``DIP_wc``
 water_phosphate, ``DO_wc`` water_o2, ``chla_wc`` water_chl_a, and ``pH`` water_ph (unit ``unitless``, from the data dictionary). Units are
-the file's unit cells verbatim (whitespace normalised), 2 to 13 spellings per attribute, some areal or percent, so a J1 attribute here is
+the file's unit cells verbatim (whitespace normalised), 2 to 13 spellings per attribute, some areal or percent, so a water-covariate attribute here is
 not unit-homogeneous. A value with no unit cell is skipped (``units_missing``). Repeats of a value in a sample collapse into the first
 row's fact and are counted. Two different values in one sample are both kept with ``covariate_conflict``. Salinity and its unit cell go to
 the sample slot, and a value with no unit keeps NULL units and the row's facts carry ``salinity_units_missing``.
@@ -51,7 +51,7 @@ authors, title and year, and ``bibliography_id`` is the shorthand ``reference``.
 Flags: zero_value, year_missing, duplicate_source_row (rate rows identical in every column except ``nfix_rate_id``, all copies flagged),
 habitat_from_scope, converted_by_source, error_type_other, error_type_missing, salinity_units_missing, covariate_conflict.
 
-Provenance: ``source_row_ref`` = ``<file>#data_row=<0-based row>:<attribute>`` in the rates file (rate facts) or the ancillary file (J1
+Provenance: ``source_row_ref`` = ``<file>#data_row=<0-based row>:<attribute>`` in the rates file (rate facts) or the ancillary file (water-covariate
 facts, the first row of the sample carrying the value).
 
 Usage:
@@ -236,7 +236,7 @@ def build_tables(
         raise ContractError("a missing original rate")
     dup = rates.drop(columns="nfix_rate_id").duplicated(keep=False).to_numpy()
 
-    # ---- ancillary salinity slot (per rate row) and J1 cells
+    # ---- ancillary salinity slot (per rate row) and water-covariate cells
     sal: list[float | None] = [None] * n_rows
     sal_units: list[str | None] = [None] * n_rows
     sal_units_missing = [False] * n_rows
@@ -270,7 +270,7 @@ def build_tables(
         raise ContractError(f"unlisted skip reasons {bad}")
     not_loaded = {c: int(sum(1 for v in anc[c] if not na(v))) for c in ANC_NOT_LOADED}
     not_loaded.update({c: int(sum(1 for v in anc[c] if not na(v))) for c in ANC_NOT_LOADED_TEXT})
-    # every unit column that is not the salinity / J1 / not-loaded set must be accounted for
+    # every unit column that is not the salinity / water-covariate / not-loaded set must be accounted for
     accounted = set(ANC_J1) | {c for _a, c in ANC_J1.values() if c} | set(ANC_SLOT) | set(ANC_NOT_LOADED) | set(
         ANC_NOT_LOADED_TEXT) | {"nfix_rate_id", "reference_id"}
     leftover = [c for c in ANC_COLUMNS if c not in accounted and not c.endswith("_units") and not c.endswith("_type")]
@@ -428,14 +428,14 @@ def build_tables(
             {
                 "source_key": SOURCE_KEY, "fact_key": f"{rid[i]}:{attr}", "reference_key": ref[i],
                 "location_key": loc_key[i], "sample_key": sample_key[i], "method_key": rid[i], "attribute": attr,
-                "measurement_type": decl.measurement_type, "subfield": sub_f, "value": float(rate[i]),  # type: ignore[arg-type]
+                "measurement_group": decl.measurement_group, "subfield": sub_f, "value": float(rate[i]),  # type: ignore[arg-type]
                 "units_raw": unit[i], "sd": sd, "se": se, "n": None if nn[i] is None else int(nn[i]),
                 "flags": sorted(fl), "source_row_ref": f"{RATES_FILE}#data_row={i}:{attr}",
             }
         )
     n_rate_facts = len(rows)
 
-    # J1: one fact per (sample, attribute, distinct (value, unit)); a value in two units is two values
+    # water-covariate: one fact per (sample, attribute, distinct (value, unit)); a value in two units is two values
     j1_cells = [(sample_key[i], a, (x, u), j) for i, a, x, u, j in j1_raw]
     plan_cells = [(plan_key[i], a, (x, u), j) for i, a, x, u, j in j1_raw]
     kept, n_collapsed = collapse_covariates(j1_cells)
@@ -456,7 +456,7 @@ def build_tables(
             {
                 "source_key": SOURCE_KEY, "fact_key": f"{sk}:{attr}:{x!r}:{u}", "reference_key": ref[i],
                 "location_key": loc_key[i], "sample_key": sk, "method_key": attr, "attribute": attr,
-                "measurement_type": "J1", "subfield": sub_f, "value": float(x), "units_raw": u,
+                "measurement_group": decl.measurement_group, "subfield": sub_f, "value": float(x), "units_raw": u,
                 "sd": np.nan, "se": np.nan, "n": None, "flags": sorted(fl),
                 "source_row_ref": f"{ANC_FILE}#data_row={j}:{attr}",
             }
@@ -511,7 +511,7 @@ def build_tables(
     if len(fact) != n_rate_facts + n_j1_facts:
         raise ContractError("fact count mismatch")
     if j1_cells_total != n_j1_facts + n_collapsed + len(skips):
-        raise ContractError("J1 cells != J1 facts + collapsed + skipped")
+        raise ContractError("water-covariate cells != water-covariate facts + collapsed + skipped")
     for what, a, b in (
         ("sample", fact.sample_key, sample.sample_key), ("reference", fact.reference_key, reference_df.reference_key),
         ("method", fact.method_key, method.method_key), ("location", fact.location_key, loc.location_key),
@@ -527,11 +527,11 @@ def build_tables(
         "j1_conflict_samples": len({(sk, a) for sk, a, _v, _j, c in kept if c}),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "rate_facts_by_unit": {f"{a}|{u}": int(c) for (a, u), c in
-                               fact[fact.measurement_type != "J1"].groupby(["attribute", "units_raw"]).size().items()},
-        "j1_units_by_attribute": {a: sorted(set(g.units_raw)) for a, g in fact[fact.measurement_type == "J1"].groupby("attribute")},
+                               fact[~fact.attribute.str.startswith("water_")].groupby(["attribute", "units_raw"]).size().items()},
+        "j1_units_by_attribute": {a: sorted(set(g.units_raw)) for a, g in fact[fact.attribute.str.startswith("water_")].groupby("attribute")},
         "substrate_counts": pd.Series(sub).value_counts().to_dict(),
         "habitat_counts": pd.Series(hab).value_counts().to_dict(),
         "error_type_counts": pd.Series(etype).value_counts().to_dict(),

@@ -4,26 +4,32 @@ Existing coastal-ecosystem data compilations (not extracted from papers by a mod
 joined in a DuckDB star schema, `compilations.duckdb`. It is separate from the literature warehouse (`data/products/warehouse/warehouse.duckdb`): compilation values
 are curated source values and are never mixed into the literature tables. Joining the two is a deliberate downstream step.
 
-The aim is to record what has already been extracted, and how much, in a common language. Every fact has a standard measurement type, and every
+The aim is to record what has already been extracted, and how much, in a common language. Every fact has a standard measurement group and type, and every
 location has standard habitat, setting, salinity and modification labels. Nothing is limited to that vocabulary: what it has no place for is
-loaded as `measurement_type = other` (with a note) or as a NULL label.
+loaded with a NULL `type_id` (and a note in its attribute declaration), as `measurement_group = other` where not even a group fits, or as a NULL label.
 
 ## Layout
 
+Code and data are separate trees. Code is tracked; everything under `data/` is not.
+
 ```
-data/compilations/
+scripts/reference/reviews/
   README.md                      this file
+  FLAGS.md                       glossary of every fact flag (generated from the registry and the build)
   compilation_vocab.py           standard vocabulary, attribute declarations, checks
   compilation_label_maps.csv     raw label -> standard label, per source
-  FLAGS.md                       glossary of every fact flag (generated from the registry and the build)
-  compilations.duckdb            built output (ignored by git)
+  build_compilations.py          central build (CLI)
   <compilation>/
-    README.md                    ours: citation, mapping, flags, things to know (tracked)
-    extract.py                   raw files -> parquet (tracked)
-    <raw files>                  as downloaded (ignored by git)
-    extracted/                   extract.py output (ignored by git): eight parquet tables,
-                                 skip_report.jsonl and extract_report.json
+    README.md                    ours: citation, mapping, flags, things to know
+    extract.py                   raw files -> parquet
+data/reference/reviews/
+  compilations.duckdb            built output
+  <compilation>/
+    <raw files>                  as downloaded, incl. the source's own README_<origin>.md
+    extracted/                   extract.py output: eight parquet tables, skip_report.jsonl and extract_report.json
 ```
+
+`extract.py` finds its raw files at `data/reference/reviews/<compilation>/` by default (`--raw-dir`, `--out-dir`).
 
 Code: `src/coastal_crawler/compilations.py` (table contract, validation, key assignment, DuckDB write) and `scripts/reference/reviews/build_compilations.py`.
 Tests: `tests/test_compilations_*.py` (one per compilation, plus the contract tests) and `tests/test_compilation_vocab.py`.
@@ -54,7 +60,7 @@ One **fact** is one measured variable at one core and depth interval. A source r
 
 | Table | Grain | Holds |
 |---|---|---|
-| `measurement_fact` | one measurement | `attribute`, `measurement_type` (standard code or `other`), `subfield`, `value` (as reported), `value_comparator` (`<` or `>` for a censored value such as `<0.02`, with the flag `inequality`), `units_raw`, `sd`, `se`, `n`, `flags`, `source_row_ref` |
+| `measurement_fact` | one measurement | `attribute`, `measurement_group` (Sheet group ID or `other`), `subfield`, `type_id` (Sheet type ID, derived; NULL = none), `value` (as reported), `value_comparator` (`<` or `>` for a censored value such as `<0.02`, with the flag `inequality`), `units_raw`, `sd`, `se`, `n`, `flags`, `source_row_ref` |
 | `source_dim` | compilation | name, version, DOI, access date, license, notes |
 | `reference_dim` | contributing study | `reference_key`, the compilation's own study id |
 | `citation_dim` | study and citation | bibliography id, publication type, DOI, title, authors, year, URL, and `openalex_id`, `doi_resolved`, `doi_resolution_source` (empty after the build; filled by the scripts in "DOI resolution" below) |
@@ -69,7 +75,7 @@ treatment or a slurry. Filtering on them is downstream.
 Three patterns appear in the later compilations:
 - **Harmonised value with the original kept.** Where a source reports one harmonised value and also the original (Pessarrodona, Fulweiler), the
   fact carries the harmonised value and the method row is **per source row**, with the original value, unit and conversion factors in `params`.
-- **Water chemistry stored once per sample.** A water-chemistry value measured beside several rates (the `J1` fields, below) belongs to the
+- **Water chemistry stored once per sample.** A water-chemistry value measured beside several rates (the `water_*` attributes, below) belongs to the
   sample. The sample follows the source's own grain (each README states it), so a repeated ambient value is stored once. Collapsed repeats are
   counted in `extract_report.json`, and two different values for one sample and attribute are both kept with `covariate_conflict`.
 - **Reference-list-only sources.** A source built with `--allow-factless <source_key>` (Ribeiro) may have reference and citation rows with no
@@ -102,24 +108,34 @@ gets NULL, but the build demands the full schema, so older parquet must be regen
 
 Defined in `compilation_vocab.py`. Raw attributes, labels and units are never replaced.
 
-**Measurement types** (`measurement_type`), each with allowed `subfield`s. Extra subfields are declared in `EXTENSION_SUBFIELDS` with a reason.
+The shared vocabulary Sheet is the source of truth for measurement groups and types. This code mirrors its **group IDs**
+(`MEASUREMENT_GROUPS`) and holds only the **type IDs** that attribute declarations use (names, definitions and each type's group stay in the
+Sheet). Because the Sheet renumbers, a code means what the Sheet says it means at the time of the build; a fact whose group disagrees with its
+declaration raises.
 
-| Domain | Types |
-|---|---|
-| Geological | G1 sediment texture; G2 accretion and carbon burial |
-| Chemical | C1 sediment organic matter; C2 porewater; C3 sediment-water nutrient fluxes; C4 benthic nitrogen removal; C5 water-column nitrogen transformations; C6 sinking particle flux; C7 benthic N2 fixation; C8 greenhouse-gas fluxes; J1 joined fields |
-| Biological | B1 benthic microalgal biomass; B2 foundation-organism biomass; B3 foundation-organism density and canopy; B4 benthic cover by group; B5 benthic metabolism; B6 macrophyte production; B7 calcification; B8 pelagic primary production; B9 pelagic respiration and net community production; B10 macrofauna |
-| Physical | P1 light attenuation |
+**Measurement groups** (`fact.measurement_group`: a Sheet group ID, such as `C8`, `C10` or `B6`, or `other`; 24 groups in four domains:
+geological G, chemical C, biological B, physical P). **Measurement types** (`fact.type_id`: a Sheet type ID such as `C35`, `B03` or `G06`) sit
+one level below. Which group a type belongs to is recorded in the Sheet, not here. `type_id` is derived from the attribute declaration and the
+fact's `subfield`; an `extract.py` supplies only `measurement_group` and `subfield` (supplying `type_id` raises), and `read_extracted` recomputes it
+and raises if the parquet is stale.
 
-**J1 joined fields.** Water concentrations measured beside a rate (nitrate, nitrite, ammonium, phosphate, silicate, nitrate+nitrite, DIN, pH, dissolved
-oxygen, chlorophyll a), kept as their own category so they can later be set beside, or replaced by, joined layers (WOD, GLODAP). **Only water
-concentrations go here** (water column, overlying or bottom water). Sediment values are C2 or `other`, and bottom-water O2 beside a benthic rate
-stays in the `bottom_water_o2` slot. J1 attributes are shared across compilations, and each adds its own verbatim unit strings. Equivalent spellings
-stay separate (`μM` U+03BC, `µM` U+00B5, `uM`), and pH is `unitless`. Model or satellite climatologies are never J1.
+`subfield` keeps what the Sheet records as a *condition* rather than a type: the part measured (above- or below-ground biomass, leaf production),
+the pathway (total, diffusive or advective O2 uptake) and the carbon type. A quantity the Sheet has no type for gets `type_id` NULL, declared with a
+written note; such facts keep their group. These are the candidates for new Sheet types: `type_id` NULL means "not yet in the Sheet", not "unknown
+group".
 
-**Attribute declarations** (`ATTRIBUTES`): every attribute names its type, its allowed subfields (`None` means NULL, never a guess) and its exact
-allowed `units_raw` strings. The build raises on an undeclared attribute, a type or subfield outside the declaration, or an unlisted unit. `other`
-needs a note.
+**Water covariates.** Water concentrations measured beside a rate (nitrate, nitrite, ammonium, phosphate, silicate, nitrate+nitrite, DIN, pH,
+dissolved oxygen, chlorophyll a) are `water_*` attributes, typed as the Sheet types for those quantities (groups C3, C5 and B1). The Sheet has no
+separate joined-fields group; the `water_` prefix marks them as covariates that can later be set beside, or replaced by, the External Data layers
+(WOD, GLODAP). **Only water concentrations go here** (water column, overlying or bottom water). Sediment values are other types, and bottom-water
+O2 beside a benthic rate stays in the `bottom_water_o2` slot. `water_*` attributes are shared across compilations, and each adds its own verbatim
+unit strings. Equivalent spellings stay separate (`μM` U+03BC, `µM` U+00B5, `uM`), and pH is `unitless`. Model or satellite climatologies never go
+in a fact.
+
+**Attribute declarations** (`ATTRIBUTES`): every attribute names its group, its allowed subfields with the Sheet type ID of each (`None` subfield =
+no qualifier, kept NULL, never a guess; `None` type ID = no Sheet type, needs a note) and its exact allowed `units_raw` strings. The build raises on
+an undeclared attribute, a group or subfield outside the declaration, or an unlisted unit. A type ID must look like a Sheet ID (`C35`, `B03`); that it
+exists and sits in the declared group is checked against the Sheet by hand when an attribute is declared. `other` needs a note.
 
 **Location labels** (`compilation_label_maps.csv`: source, raw column, raw label, mapped column, mapped label):
 
@@ -153,16 +169,16 @@ the authoritative numbers. 21 sources, **695,589 facts**.
 | [stratma-bio](stratma-bio/README.md) | 63,350 | BenBioDen: meio-, macro- and megabenthic biomass and density, shore to abyssal |
 | [usgs-wetlands](usgs-wetlands/README.md) | 1,485 | USGS data release: tidal wetland canopy height, biomass, productivity, soil carbon density and accumulation |
 | [rosentreter-ghg](rosentreter-ghg/README.md) | 738 | CO2, CH4 and N2O fluxes of estuaries and vegetated coasts |
-| [chang-denitrification](chang-denitrification/README.md) | 2,495 | Benthic denitrification, anammox and total N2 production, with water chemistry (J1) |
+| [chang-denitrification](chang-denitrification/README.md) | 2,495 | Benthic denitrification, anammox and total N2 production, with water chemistry (`water_*`) |
 | [ray-oyster](ray-oyster/README.md) | 241 | Oyster meta-analysis: sediment (control vs oyster) and oyster fluxes of N2, nutrients and GHGs |
-| [boynton-flux](boynton-flux/README.md) | 16,693 | World Flux Data Set: sediment-water O2 and nutrient fluxes, with bottom-water covariates (J1) |
-| [fulweiler-nfix](fulweiler-nfix/README.md) | 9,940 | Water-column and benthic N2 fixation rates, originals kept in per-row methods, with water chemistry (J1) |
+| [boynton-flux](boynton-flux/README.md) | 16,693 | World Flux Data Set: sediment-water O2 and nutrient fluxes, with bottom-water covariates (`water_*`) |
+| [fulweiler-nfix](fulweiler-nfix/README.md) | 9,940 | Water-column and benthic N2 fixation rates, originals kept in per-row methods, with water chemistry (`water_*`) |
 | [pessarrodona-seaweed](pessarrodona-seaweed/README.md) | 1,121 | Seaweed net primary production, harmonised to kg C m-2 y-1, originals in per-row methods |
 | [davis-calcification](davis-calcification/README.md) | 347 | Reef net calcification and net production, with coral and coralline cover |
-| [tang-nitrification](tang-nitrification/README.md) | 9,890 | Ocean ammonia and nitrite oxidation rates, with water ammonium, nitrite, nitrate, pH and oxygen (J1) |
-| [shao-nfix](shao-nfix/README.md) | 32,224 | Ocean N2 fixation rates by size fraction, light and dark, and per cell, with nitrate, phosphate and chlorophyll (J1) |
+| [tang-nitrification](tang-nitrification/README.md) | 9,890 | Ocean ammonia and nitrite oxidation rates, with water ammonium, nitrite, nitrate, pH and oxygen (`water_*`) |
+| [shao-nfix](shao-nfix/README.md) | 32,224 | Ocean N2 fixation rates by size fraction, light and dark, and per cell, with nitrate, phosphate and chlorophyll (`water_*`) |
 | [mouw-carbon](mouw-carbon/README.md) | 57,045 | Sediment-trap and 234Th fluxes of POC, PON, total mass, CaCO3 and silica |
-| [francesco-phytoplankton](francesco-phytoplankton/README.md) | 99,779 | Depth-resolved and integrated primary production and chlorophyll a (J1) |
+| [francesco-phytoplankton](francesco-phytoplankton/README.md) | 99,779 | Depth-resolved and integrated primary production and chlorophyll a (`water_*`) |
 | [jorgensen-oxygen](jorgensen-oxygen/README.md) | 4,623 | Benthic total and diffusive O2 uptake and O2 penetration depth |
 | [paradis-mosaic](paradis-mosaic/README.md) | 147,121 | MOSAIC v2.0: marine sediment cores with carbon, nitrogen, CaCO3, grain size, bulk density and porosity |
 | [cloern-phytoplankton](cloern-phytoplankton/README.md) | 163 | Median annual phytoplankton production of 131 estuarine-coastal ecosystems, no coordinates |
@@ -192,7 +208,7 @@ The full glossary, with every flag explained in plain words, its counts and what
 | `non_bulk_material` | 4,577 | MOSAIC size or density fraction, not bulk sediment |
 | `error_type_missing` | 1,379 | error type unstated, stored in `sd` as SD (MOSAIC 1,140, Fulweiler 237, Davis 2) |
 | `source_mean_reported` | 1,052 | Shao `mean (sd)` cell: value is the mean, `sd` the bracket |
-| `covariate_conflict` | 580 | one sample with two different values of one J1 attribute, both kept |
+| `covariate_conflict` | 580 | one sample with two different values of one `water_*` attribute, both kept |
 | `inequality` | 114 | censored value such as `<0.02`: `value` is the number, `value_comparator` the sign |
 | `qc_rejected_by_source` | 8 | the authors' own quality control rejected the value (Shao); loaded, flagged |
 
@@ -290,7 +306,7 @@ FROM citation_dim c JOIN citation_source_status s USING (citation_id);
   Shao, all of Strydom), and 12,576 facts (Mouw ID 2) have no citation row. Francesco has seven labels with several data DOIs each (about 4,400
   facts); giving them one reference per data DOI needs an extractor change. 516 dataset citations have a companion paper that a title match cannot
   find.
-- **Coverage report.** A habitat by `measurement_type` count of facts, references and locations per source, showing what has been extracted and how
+- **Coverage report.** A habitat by `measurement_group` / `type_id` count of facts, references and locations per source, showing what has been extracted and how
   much. The inputs are in place.
 - **Phase 2 material** that was deliberately not loaded (isotopes, 14C and biomarkers in MOSAIC; gene and cell counts in Shao and Tang; PAR, light
   level and other `other`-type columns) is counted in each `extract_report.json`.
@@ -301,9 +317,9 @@ FROM citation_dim c JOIN citation_source_status s USING (citation_id);
 
 ## Adding a compilation
 
-1. Put the raw files in `data/compilations/<name>/` and add `extract.py` there.
-2. **Map to the standard vocabulary first.** Declare each attribute in `ATTRIBUTES` (type, subfields, exact units). Anything outside the standard
-   types is `other` with a note, and a new subfield goes in `EXTENSION_SUBFIELDS` with a reason. Add a label-map row for every distinct raw habitat,
+1. Put the raw files in `data/reference/reviews/<name>/` and add `extract.py` and `README.md` in `scripts/reference/reviews/<name>/`.
+2. **Map to the standard vocabulary first.** Declare each attribute in `ATTRIBUTES` (the Sheet group, each subfield with its Sheet type ID, exact
+   units). A quantity with no Sheet type gets a `None` type ID and a note; check each type ID against the Sheet. Add a label-map row for every distinct raw habitat,
    salinity, setting and modification label (blank when there is no equivalent). Write the mapping rules in the `extract.py` docstring.
 3. `extract.py` builds the eight contract tables (`coastal_crawler.compilations.TABLES`) with compilation-local `*_key` strings, supplies the raw
    labels, and calls `write_extracted(tables, out_dir)`. It must assert its own row accounting: every source measurement is a fact or a listed
@@ -311,7 +327,9 @@ FROM citation_dim c JOIN citation_source_status s USING (citation_id);
 4. Follow the ladder: unit tests on a hand-built fixture, a real-data run, a one-study run with a predicted count, then the full build and a
    source-row round trip.
 5. Register any new flag or skip reason in `FLAGS` and `SKIP_REASONS`, and note new vocabulary, units and derived-field rules in the compilation's
-   `README.md` and the `extract.py` docstring. `.gitignore` tracks `*/extract.py` and `*/README.md`, so rename a source's own README to
-   `README_<origin>.md` first.
+   `README.md` and the `extract.py` docstring. Code and READMEs live under `scripts/` (tracked); raw files, `extracted/` and the built
+   DuckDB live under `data/` (ignored). Rename a source's own README to `README_<origin>.md` first.
 6. The central DuckDB write is a bulk load (about 6 s for 234k facts). `write_extracted` still inserts row by row, which is slow for the largest
    sources (about 5 min for 217k facts).
+7. Update the compilation's row in the Sheet's Literature Reviews tab from what was built, not from what was expected: the groups and type IDs
+   actually present in `extracted/fact.parquet`, and the fact and study counts.

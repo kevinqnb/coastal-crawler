@@ -14,21 +14,21 @@ dark, intact-core incubations with 15N isotope pairing, but the workbook does no
 
 Units are the header's, with thin and no-break spaces read as plain spaces. Nothing is converted.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `chang_denitrification` | C4 `denitrification` | 466 | μmol N m−2 h−1 |
-| `chang_anammox` | C4 `anammox` | 255 | μmol N m−2 h−1 |
-| `chang_total_n2_production` (`P14`) | C4 `total_n2_production` (extension) | 473 | μmol N m−2 h−1 |
-| `chang_organic_carbon` | C1 `organic_carbon` | 283 | % |
-| `chang_c_n_ratio` | C1 `c_n_ratio` | 136 | mol:mol |
-| `chang_o2_penetration_depth` | C2 `o2_penetration_depth` | 67 | mm |
-| `water_nitrate` | J1 `nitrate` | 301 | μM |
-| `water_ammonium` | J1 `ammonium` | 246 | μM |
-| `water_o2` | J1 `dissolved_oxygen` | 268 | μM |
+| `chang_denitrification` | C8 `C35` `denitrification` | 466 | μmol N m−2 h−1 |
+| `chang_anammox` | C8 `C37` `anammox` | 255 | μmol N m−2 h−1 |
+| `chang_total_n2_production` (`P14`) | C8 no Sheet type `total_n2_production` | 473 | μmol N m−2 h−1 |
+| `chang_organic_carbon` | C1 `C01` `organic_carbon` | 283 | % |
+| `chang_c_n_ratio` | C1 `C04` `c_n_ratio` | 136 | mol:mol |
+| `chang_o2_penetration_depth` | C2 `C09` `o2_penetration_depth` | 67 | mm |
+| `water_nitrate` | C3 `C15` `nitrate` | 301 | μM |
+| `water_ammonium` | C3 `C12` `ammonium` | 246 | μM |
+| `water_o2` | C3 `C07` `dissolved_oxygen` | 268 | μM |
 
 - `P14` is total N2 production. Where both rates exist it equals denitrification + anammox to rounding (asserted within 0.05), and
   otherwise it equals denitrification. Seven rows have `P14` only, which is why it has 473 facts and denitrification 466.
-- Nitrate, ammonium and oxygen are J1 water values, because the paper does not say which water layer. The plan had oxygen in the
+- Nitrate, ammonium and oxygen are water covariates (`water_*`), because the paper does not say which water layer. The plan had oxygen in the
   `bottom_water_o2` slot, but nothing says bottom water.
 - Temperature and salinity are sample slots. Water depth is the depth over the sediment, so it is `location.water_depth_m`.
 

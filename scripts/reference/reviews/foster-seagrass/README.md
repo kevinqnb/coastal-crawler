@@ -11,14 +11,14 @@ sampled 1972 to 2022, 12 seagrass genera plus `Mixed`, coastal and estuarine.
 
 One fact per non-blank measurement cell, units as in the source headers.
 
-| Attribute | Type / subfield | Units |
+| Attribute | Group / type / subfield | Units |
 |---|---|---|
 | `seagrass_biomass_above`, `_below`, `_total` | B2 above, below, total biomass | g DW m-2 |
-| `seagrass_shoot_density` | B3 `shoot_or_stem_density` | shoots m-2 |
-| `seagrass_leaf_density` | B3 `leaf_density` (extension) | leaves m-2 |
-| `seagrass_percent_cover` | B3 `percent_cover` | `%` |
+| `seagrass_shoot_density` | B2 `B05` `shoot_or_stem_density` | shoots m-2 |
+| `seagrass_leaf_density` | B2 `B05` `leaf_density` | leaves m-2 |
+| `seagrass_percent_cover` | B3 `B06` `percent_cover` | `%` |
 | `seagrass_production_above`, `_below` | B6 above, below ground NPP | g DW m-2 d-1 |
-| `seagrass_production_total`, `_shoot`, `_leaf` | B6 `total_npp`, `shoot_production`, `leaf_production` (extensions) | g DW m-2 d-1 |
+| `seagrass_production_total`, `_shoot`, `_leaf` | B6 `B23` `total_npp`, `shoot_production`, `leaf_production` | g DW m-2 d-1 |
 
 The `seagrass_` prefix keeps these apart from other compilations' biomass attributes. Production is per day, as reported.
 

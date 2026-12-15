@@ -155,10 +155,10 @@ class TestCcnExtract:
         assert g(4, "fraction_organic_matter") == ["depth_missing", "fraction_gt_1"]
         assert g(6, "fraction_carbon") == ["carbon_type_unknown", "depth_inverted"]
 
-    def test_measurement_types_and_subfields(self, built) -> None:
+    def test_measurement_groups_and_subfields(self, built) -> None:
         f = built[0]["fact"].set_index("source_row_ref")
         g = lambda row, a: f.loc[f"CCN_depthseries.csv#data_row={row}:{a}"]
-        assert (g(0, "dry_bulk_density").measurement_type, g(0, "dry_bulk_density").subfield) == ("C1", "dry_bulk_density")
+        assert (g(0, "dry_bulk_density").measurement_group, g(0, "dry_bulk_density").subfield) == ("G1", "dry_bulk_density")
         assert g(0, "fraction_organic_matter").subfield == "loi_organic_matter"
         assert g(3, "fraction_carbon").subfield == "organic_carbon"  # matched method, organic carbon
         assert g(6, "fraction_carbon").subfield == "carbon_unspecified"  # ambiguous method: unknown type
@@ -169,7 +169,7 @@ class TestCcnExtract:
         a = f.loc["CCN_cores.csv#data_row=0:pb210_cic_accretion_rate"]
         # value in the doc's cm/yr, se in the doc's (different) mm/yr: carried, flagged, not converted
         assert (a.value, a.se, a.units_raw) == (0.5, 2.0, "centimeterPerYear")
-        assert (a.measurement_type, a.subfield, a["flags"]) == ("G2", "vertical_accretion", ["se_units_differ"])
+        assert (a.measurement_group, a.subfield, a["flags"]) == ("G2", "vertical_accretion", ["se_units_differ"])
         b = f.loc["CCN_cores.csv#data_row=2:pb210_cic_accretion_rate"]
         assert b.value == 0.2 and pd.isna(b.se) and b["flags"] == []
         s = t["sample"].set_index("sample_key").loc["A|S1|C1|core_level"]
@@ -328,5 +328,5 @@ class TestBuilder:
             JOIN source_dim o ON o.source_id = f.source_id""").fetchone()
         assert n is not None and n[0] == 24
         assert con.execute("SELECT count(*) FROM measurement_fact WHERE list_contains(flags,'negative_value')").fetchone()[0] == 2
-        assert con.execute("SELECT count(*) FROM measurement_fact WHERE measurement_type = 'G2'").fetchone()[0] == 4
+        assert con.execute("SELECT count(*) FROM measurement_fact WHERE measurement_group = 'G2'").fetchone()[0] == 4
         con.close()

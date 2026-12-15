@@ -17,13 +17,13 @@ also name a secondary compilation). 1,485 rows, 828 locations, 262 cited studies
 
 One fact per data row, in the sheet's own unit. Nothing is converted.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `usgs_canopy_height` | B3 `canopy_height` | 258 | m |
-| `usgs_aboveground_biomass` | B2 `above_ground_biomass` | 225 | t/ha |
-| `usgs_productivity` | B6 `litterfall` 36, `above_ground_npp` 142, none 13 | 191 | t/ha/yr |
-| `usgs_soil_c_density` | C1 `soil_carbon_density` (extension) | 532 | g/cm3 |
-| `usgs_soil_c_accum` | G2 `carbon_burial` | 279 | g/m2/yr |
+| `usgs_canopy_height` | B3 `B07` `canopy_height` | 258 | m |
+| `usgs_aboveground_biomass` | B2 `B03` `above_ground_biomass` | 225 | t/ha |
+| `usgs_productivity` | B6 `litterfall` (`B28`) 36, `above_ground_npp` (`B23`) 142, no type 13 | 191 | t/ha/yr |
+| `usgs_soil_c_density` | C1 `C01` `soil_carbon_density` | 532 | g/cm3 |
+| `usgs_soil_c_accum` | G2 `G12` `carbon_burial` | 279 | g/m2/yr |
 
 **Productivity subfield:** the method `litterfall, recorded monthly over at least 1 year` gives `litterfall`. Every other named method
 gives `above_ground_npp`, because the release defines the sheet as aboveground productivity. `not reported` leaves the subfield

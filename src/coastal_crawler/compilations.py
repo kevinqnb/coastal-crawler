@@ -257,8 +257,9 @@ TABLES: dict[str, Table] = {
             _s("sample_key", True),
             _s("method_key", True),
             _s("attribute", True),
-            _s("measurement_type", True),  # standard type code (G1..P1) or "other"
-            _s("subfield"),
+            _s("measurement_group", True),  # Sheet measurement group (G1..P5) or "other"
+            _s("subfield"),  # qualifier within the type (part, pathway); NULL = none
+            _s("type_id"),  # Sheet measurement type (C35, B03, ...), derived from (attribute, subfield); NULL = none
             _d("value", True),
             _s("value_comparator"),  # "<" or ">" when the source prints an inequality (value = the printed number); flag "inequality"
             _s("units_raw", True),
@@ -370,6 +371,10 @@ def add_derived_labels(
     already = [c for c in vocab.DERIVED_LOCATION_COLUMNS if c in loc.columns]
     if already:
         raise ContractError(f"location: derived columns supplied by extract.py: {already}")
+    fact = tables["fact"]
+    already = [c for c in vocab.DERIVED_FACT_COLUMNS if c in fact.columns]
+    if already:
+        raise ContractError(f"fact: derived columns supplied by extract.py: {already}")
     if len(tables["source"]) != 1:
         raise ContractError("an extract.py must produce exactly 1 source row")
     src = tables["source"]["source_key"].iloc[0]
@@ -378,6 +383,10 @@ def add_derived_labels(
     )
     out = dict(tables)
     out["location"] = pd.concat([loc, derived], axis=1)
+    try:
+        out["fact"] = pd.concat([fact, vocab.derive_type_ids(fact)], axis=1)
+    except vocab.VocabError as e:
+        raise ContractError(str(e)) from e
     return out
 
 
@@ -414,6 +423,15 @@ def read_extracted(
         b = [list(x) if c == "modification_class" else (None if pd.isna(x) else x) for x in fresh[c]]
         if a != b:
             raise ContractError(f"{in_dir}: location.{c} is stale vs the label map; re-run extract.py")
+    fact = out["fact"]
+    try:
+        fresh_ids = vocab.derive_type_ids(fact.drop(columns=vocab.DERIVED_FACT_COLUMNS))
+    except vocab.VocabError as e:
+        raise ContractError(str(e)) from e
+    got_ids = [None if pd.isna(x) else x for x in fact["type_id"]]
+    want_ids = [None if pd.isna(x) else x for x in fresh_ids["type_id"]]
+    if got_ids != want_ids:
+        raise ContractError(f"{in_dir}: fact.type_id is stale vs the attribute declarations; re-run extract.py")
     return out
 
 

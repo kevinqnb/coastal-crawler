@@ -9,7 +9,7 @@ global ocean. Earth System Science Data 15, 5039-5077, doi:10.5194/essd-15-5039-
 Loaded (phase 1):
   ``volumetric ammonia oxidation`` -> ``tang_ammonia_oxidation``  C5 ammonia_oxidation, nmol N L-1 d-1
   ``volumetric nitrite oxidation`` -> ``tang_nitrite_oxidation``  C5 nitrite_oxidation, nmol N L-1 d-1
-  (``sd`` is the sheet's ``Standard deviation of rate`` where it is a number), and from the same rows the J1 water values
+  (``sd`` is the sheet's ``Standard deviation of rate`` where it is a number), and from the same rows the water-covariate water values
   ``Ammonium+ammonia`` -> ``water_ammonium``, ``Nitrite`` -> ``water_nitrite``, ``Nitrate`` -> ``water_nitrate``, ``O2`` -> ``water_o2``
   (all ``μM``, U+03BC, from the headers) and ``pH`` -> ``water_ph`` (``unitless``).
 The sheets ``rate metadata`` and ``rate metadata 2`` give the method row of each ``Data source`` (technique is ``Method``, every column in
@@ -20,8 +20,8 @@ Missing codes (per column): blank and ``NA`` give no value (counted). ``NM`` (no
 fact-bearing column give a skip row with reason ``not_measured`` or ``below_detection_limit`` (the detection limit is copied into the skip
 row). Any other non-numeric string raises. In the slot columns (depth, temperature, salinity), ``NA``, ``NM`` and ``BDL`` give NULL.
 
-J1 rules (INTEGRATION_PLAN 1.2):
-  * A J1 value belongs to the SAMPLE: one fact per (sample, attribute). The sample key is latitude | longitude | depth | date (floats cast
+water-covariate rules:
+  * A water-covariate value belongs to the SAMPLE: one fact per (sample, attribute). The sample key is latitude | longitude | depth | date (floats cast
     before the key is built, datetimes as ISO dates, text dates verbatim). The plan's wording also names the data source, but its own counts
     (2,352 collapsed repeats) reproduce only WITHOUT it: the two rate sheets spell the same paper differently ('Narure Comms' / 'Nature Comms',
     'LO.' / 'L&O.', trailing dots) and the same station is reported under two papers (Beman 2012 / 2013, Wan 2018 / 2022). So the reference
@@ -29,8 +29,8 @@ J1 rules (INTEGRATION_PLAN 1.2):
     the first raw cell (sheet order, then row order), and ``source_row_ref`` points at that cell.
   * Equal values (exactly, no tolerance) of one (sample, attribute) collapse into one fact and are counted. Different values are all loaded
     with ``covariate_conflict``, and nothing is averaged or dropped.
-  * J1 values on a row whose rate is ``BDL`` or ``NM`` still load (the sample exists because they reference it).
-  * ``pH`` (the plan said the column was empty) has no unit anywhere in the sheet. It is J1 ``water_ph`` with units ``unitless`` (the user's
+  * water-covariate values on a row whose rate is ``BDL`` or ``NM`` still load (the sample exists because they reference it).
+  * ``pH`` (the plan said the column was empty) has no unit anywhere in the sheet. It is water-covariate ``water_ph`` with units ``unitless`` (the user's
     decision, as for Fulweiler).
   * Sample slots: ``sample_depth_m`` is Depth, plus ``water_temperature_c`` and ``water_salinity`` (``psu``). One sample's rows must agree on
     a slot. ``SLOT_CONFLICT_SAMPLES`` names the one sample where two replicate casts disagree (-67.774 N, 80 m, 2011-01-17): its slots are
@@ -50,7 +50,7 @@ Locations: location_key = latitude | longitude. habitat_type is the constant ``w
 on every fact). Longitudes are within +-180 (asserted).
 
 Methods: for rate facts, one row per (attribute, Data source), ``matched`` when the string equals one in that process's metadata sheet and
-otherwise method_id_unmatched (technique NULL because unknown). J1 attributes get one method_id_null row each.
+otherwise method_id_unmatched (technique NULL because unknown). water-covariate attributes get one method_id_null row each.
 
 Flags: habitat_from_scope (all), covariate_conflict, zero_value, negative_value, year_missing, depth_missing.
 
@@ -431,7 +431,7 @@ def build_tables(
             "order": r["order"], "source_key": SOURCE_KEY, "fact_key": f"{r['sheet']}#{r['i']}:{attr}",
             "reference_key": f"ref:{r['ref']}", "location_key": f"{_fkey(r['lat'])}|{_fkey(r['lon'])}",
             "sample_key": r["sample_key"], "method_key": method_for_rate(r), "attribute": attr,
-            "measurement_type": decl.measurement_type, "subfield": next(iter(decl.subfields)), "value": v,
+            "measurement_group": decl.measurement_group, "subfield": next(iter(decl.subfields)), "value": v,
             "units_raw": RATE_UNIT, "sd": np.nan if sdv is None else sdv, "se": np.nan, "n": None,
             "flags": sorted(fl), "source_row_ref": f"{DATA_FILE}[{r['sheet']}]#data_row={r['i']}:{attr}",
         })
@@ -458,7 +458,7 @@ def build_tables(
             "order": r["order"], "source_key": SOURCE_KEY, "fact_key": f"{r['sheet']}#{r['i']}:{attr}",
             "reference_key": f"ref:{r['ref']}", "location_key": f"{_fkey(r['lat'])}|{_fkey(r['lon'])}",
             "sample_key": r["sample_key"], "method_key": method_for_cov(attr), "attribute": attr,
-            "measurement_type": decl.measurement_type, "subfield": next(iter(decl.subfields)), "value": c.value,
+            "measurement_group": decl.measurement_group, "subfield": next(iter(decl.subfields)), "value": c.value,
             "units_raw": units, "sd": np.nan, "se": np.nan, "n": None, "flags": sorted(fl), "source_row_ref": c.ref,
         })
     fact_rows.sort(key=lambda f: (f["order"], f["attribute"]))
@@ -474,7 +474,7 @@ def build_tables(
     if len(fact) + len(skips) + n_collapsed != n_cells_in:
         raise ContractError(f"cells {n_cells_in} != facts {len(fact)} + skipped {len(skips)} + collapsed {n_collapsed}")
     if len(fact) != cell_counts["rate_num"] + j1_counts["facts"]:
-        raise ContractError("fact count differs from rate cells + J1 facts")
+        raise ContractError("fact count differs from rate cells + water-covariate facts")
     bad = {s["reason"] for s in skips} - ALLOWED_SKIP_REASONS
     if bad:
         raise ContractError(f"unlisted skip reasons {bad}")
@@ -572,7 +572,7 @@ def build_tables(
         "facts": len(fact),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "cells_in": n_cells_in,
         "cells_rate_numeric": cell_counts["rate_num"],

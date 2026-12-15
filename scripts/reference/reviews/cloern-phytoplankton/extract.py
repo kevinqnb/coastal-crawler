@@ -404,7 +404,7 @@ def build_tables(
             flags.append("pers_comm")
         facts.append({
             "source_key": SOURCE_KEY, "fact_key": f"{skey}:{ATTR}", "reference_key": rk, "location_key": lk,
-            "sample_key": skey, "method_key": mkey, "attribute": ATTR, "measurement_type": decl.measurement_type,
+            "sample_key": skey, "method_key": mkey, "attribute": ATTR, "measurement_group": decl.measurement_group,
             "subfield": next(iter(decl.subfields)), "value": r["appp"], "units_raw": UNITS, "sd": np.nan,
             "se": np.nan, "n": r["n"], "flags": sorted(flags),
             "source_row_ref": f"{DATA_FILE}#pdf_page={r['pdf_page']}:table_row={r['page_row']}:{ATTR}",

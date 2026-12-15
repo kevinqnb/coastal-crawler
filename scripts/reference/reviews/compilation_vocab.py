@@ -17,7 +17,8 @@ mechanisms, both fail-loud:
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import re
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,319 +31,303 @@ class VocabError(Exception):
 
 # ------------------------------------------------------------------ measurement types
 
-# code -> (name, domain, kind)
-MEASUREMENT_TYPES: dict[str, tuple[str, str, str]] = {
-    "G1": ("Sediment texture", "geological", "state"),
-    "G2": ("Accretion and carbon burial", "geological", "rate"),
-    "C1": ("Sediment organic matter", "chemical", "state"),
-    "C2": ("Porewater", "chemical", "state"),
-    "C3": ("Sediment-water nutrient fluxes", "chemical", "rate"),
-    "C4": ("Benthic nitrogen removal", "chemical", "rate"),
-    "C5": ("Water-column nitrogen transformations", "chemical", "rate"),
-    "C6": ("Sinking particle flux", "chemical", "rate"),
-    "C7": ("Benthic N2 fixation", "chemical", "rate"),
-    "C8": ("Greenhouse-gas fluxes", "chemical", "rate"),
-    "B1": ("Benthic microalgal biomass", "biological", "state"),
-    "B2": ("Foundation-organism biomass", "biological", "state"),
-    "B3": ("Foundation-organism density and canopy", "biological", "state"),
-    "B4": ("Benthic cover by group", "biological", "state"),
-    "B5": ("Benthic metabolism", "biological", "rate"),
-    "B6": ("Macrophyte production", "biological", "rate"),
-    "B7": ("Calcification", "biological", "rate"),
-    "B8": ("Pelagic primary production", "biological", "rate"),
-    "B9": ("Pelagic respiration and net community production", "biological", "rate"),
-    "B10": ("Macrofauna", "biological", "state"),
-    "P1": ("Light attenuation", "physical", "state"),
-    # Water-medium in-situ values reported beside a rate (INTEGRATION_PLAN 1.2). Kept here so
-    # they can be set beside, or replaced by, the joined WOD/GLODAP layers later.
-    "J1": ("Joined fields", "chemical", "state"),
+# Measurement groups, as numbered in the shared Sheet's "Measurement Groups" tab (the Sheet is the
+# source of truth; this table mirrors its ID, Group and Domain columns). code -> (name, domain).
+# ``fact.measurement_group`` holds one of these codes (or ``other``).
+MEASUREMENT_GROUPS: dict[str, tuple[str, str]] = {
+    "G1": ("Sediment texture and physical properties", "geological"),
+    "G2": ("Accretion and burial", "geological"),
+    "C1": ("Sediment and soil composition", "chemical"),
+    "C2": ("Sediment redox and sulfur cycling", "chemical"),
+    "C3": ("Dissolved oxygen, nutrients and organic carbon", "chemical"),
+    "C4": ("Salinity", "chemical"),
+    "C5": ("Carbonate chemistry", "chemical"),
+    "C6": ("Dissolved CH4 and N2O", "chemical"),
+    "C7": ("Sediment-water fluxes", "chemical"),
+    "C8": ("Nitrogen transformations", "chemical"),
+    "C9": ("Sinking particle flux", "chemical"),
+    "C10": ("Greenhouse-gas fluxes", "chemical"),
+    "B1": ("Microalgal pigments", "biological"),
+    "B2": ("Biomass and density", "biological"),
+    "B3": ("Canopy and habitat structure", "biological"),
+    "B4": ("Diversity and occurrence", "biological"),
+    "B5": ("Habitat extent", "biological"),
+    "B6": ("Metabolism and production", "biological"),
+    "B7": ("Calcification", "biological"),
+    "P1": ("Light and particles", "physical"),
+    "P2": ("Site position", "physical"),
+    "P3": ("Water temperature", "physical"),
+    "P4": ("Tides and inundation", "physical"),
+    "P5": ("Hydrodynamics and exposure", "physical"),
 }
 OTHER = "other"
 
-# Standard subfields per type. A subfield not listed here goes in EXTENSION_SUBFIELDS.
-STANDARD_SUBFIELDS: dict[str, frozenset[str]] = {
-    "G1": frozenset({"median_grain_size", "mean_grain_size", "mud_content", "sand_content",
-                     "silt_content", "clay_content", "gravel_content", "sorting",
-                     "textural_class"}),
-    "G2": frozenset({"vertical_accretion", "surface_elevation_change", "mass_accumulation_rate",
-                     "carbon_burial", "dating_method"}),
-    "C1": frozenset({"organic_carbon", "loi_organic_matter", "total_nitrogen", "c_n_ratio",
-                     "dry_bulk_density", "porosity", "water_content", "carbonate",
-                     "carbon_stock"}),
-    "C2": frozenset({"sulfide", "ammonium", "phosphate", "porewater_salinity",
-                     "o2_penetration_depth", "redox_potential"}),
-    "C3": frozenset({"ammonium_flux", "nitrate_nitrite_flux", "phosphate_flux", "din_flux",
-                     "silicate_flux"}),
-    "C4": frozenset({"denitrification", "anammox", "dnra", "denitrification_efficiency"}),
-    "C5": frozenset({"ammonia_oxidation", "nitrite_oxidation", "n2_fixation",
-                     "denitrification_anammox"}),
-    "C6": frozenset({"poc_flux", "pon_flux", "total_mass_flux", "biogenic_silica_carbonate_flux",
-                     "trap_depth"}),
-    "C7": frozenset({"n2_fixation"}),
-    "C8": frozenset({"ch4_flux", "n2o_flux", "co2_flux"}),
-    "B1": frozenset({"sediment_chlorophyll_a", "pheopigments", "microalgal_carbon_biomass"}),
-    "B2": frozenset({"above_ground_biomass", "below_ground_biomass", "total_biomass",
-                     "root_shoot_ratio", "standing_dead_litter_biomass",
-                     "kelp_macroalgal_biomass", "bivalve_biomass"}),
-    "B3": frozenset({"shoot_or_stem_density", "tree_density", "kelp_density", "bivalve_density",
-                     "canopy_height", "percent_cover", "basal_area", "stem_diameter",
-                     "leaf_area_index", "reef_height", "dominant_species"}),
-    "B4": frozenset({"live_hard_coral_cover", "macroalgal_cover", "turf_cca_invertebrate_cover",
-                     "bare_substrate_cover", "rugosity", "survey_method"}),
-    "B5": frozenset({"total_o2_uptake", "diffusive_o2_uptake", "gross_primary_production",
-                     "net_ecosystem_production", "dic_flux", "production_respiration_ratio"}),
-    "B6": frozenset({"above_ground_npp", "below_ground_npp", "litterfall", "wood_production",
-                     "biomass_turnover_rate", "seagrass_seaweed_npp"}),
-    "B7": frozenset({"net_ecosystem_calcification", "carbonate_budget"}),
-    "B8": frozenset({"primary_production_per_volume", "depth_integrated_primary_production",
-                     "chlorophyll_specific_production"}),
-    "B9": frozenset({"community_respiration", "net_community_production"}),
-    "B10": frozenset({"total_density", "total_biomass", "species_richness", "sieve_mesh_size"}),
-    "P1": frozenset({"kd", "secchi_depth", "turbidity", "euphotic_depth",
-                     "suspended_particulate_matter"}),
-    "J1": frozenset({"nitrate", "nitrite", "ammonium", "phosphate", "silicate",
-                     "nitrate_nitrite", "din", "ph", "dissolved_oxygen", "chlorophyll_a"}),
-}
-
-# Subfields beyond the standard ones: (type, subfield) -> reason.
-EXTENSION_SUBFIELDS: dict[tuple[str, str], str] = {
-    ("C1", "total_carbon"): "CCN fraction_carbon where carbon_type = total carbon (standard list has organic carbon only)",
-    ("C1", "carbon_unspecified"): "CCN fraction_carbon where carbon_type is unknown or 'not specified'",
-    ("B5", "advective_o2_uptake"): "SCOC AOU (advective); standard list has total and diffusive only",
-    ("B3", "leaf_density"): "Foster leaf density (leaves m-2); standard B3 lists shoot/stem density",
-    ("B6", "total_npp"): "Foster total production (above + below, may be derived upstream)",
-    ("B6", "shoot_production"): "Foster per-shoot-compartment production",
-    ("B6", "leaf_production"): "Foster leaf production",
-    ("C3", "nitrite_flux"): "Boynton and Ray report nitrite flux separately; standard C3 has nitrate+nitrite only",
-    ("C3", "nitrate_flux"): "Boynton and Ray report nitrate flux separately; standard C3 has nitrate+nitrite only",
-    ("C4", "total_n2_production"): "Chang total N2 production (denitrification + anammox, column P14); not one of the standard C4 processes",
-    ("C1", "soil_carbon_density"): "USGS wetlands soil carbon density (g/cm3); standard C1 has carbon_stock and dry_bulk_density, not a carbon density",
-    ("C1", "total_inorganic_carbon"): "MOSAIC total inorganic carbon; standard C1 has carbonate (CaCO3) only",
-    ("G1", "mode_grain_size"): "MOSAIC grain-size mode; standard G1 has median and mean grain size only",
-}
-
-
-def type_subfields(code: str) -> frozenset[str]:
-    ext = {s for (t, s) in EXTENSION_SUBFIELDS if t == code}
-    return STANDARD_SUBFIELDS.get(code, frozenset()) | ext
+# Sheet measurement-type IDs (the Sheet's "Measurement Types" tab, ``Measurement ID``) are declared per
+# attribute below and checked against ``TYPE_ID_PATTERN``. Which group a type belongs to, and its name and
+# definition, live in the Sheet only; ``vocab/`` is private and never imported, so a declared type is checked
+# against the Sheet by hand when added.
+TYPE_ID_PATTERN = re.compile(r"[GCBP][0-9]{2}")
 
 
 @dataclass(frozen=True)
 class AttrDecl:
-    """How a compilation's own attribute maps onto the standard types."""
+    """How a compilation's own attribute maps onto the Sheet's groups and types."""
 
-    measurement_type: str  # key of MEASUREMENT_TYPES, or OTHER
-    subfields: frozenset[str | None]  # allowed values of fact.subfield (None = no subfield)
+    measurement_group: str  # key of MEASUREMENT_GROUPS (a Sheet group), or OTHER
+    # allowed values of fact.subfield -> Sheet type ID (a Sheet type ID), or None where the Sheet has no
+    # type for that quantity (then ``note`` says why). A None subfield means "no qualifier".
+    types: Mapping[str | None, str | None]
     units: frozenset[str]  # allowed fact.units_raw strings, exactly as the source reports
-    note: str | None = None  # required for OTHER
+    note: str | None = None  # required for OTHER and wherever a type ID is None
+
+    @property
+    def subfields(self) -> frozenset[str | None]:
+        return frozenset(self.types)
 
 
-def _d(t: str, subs: set, units: set[str], note: str | None = None) -> AttrDecl:
-    return AttrDecl(t, frozenset(subs), frozenset(units), note)
+def _d(t: str, types: Mapping[str | None, str | None], units: set[str], note: str | None = None) -> AttrDecl:
+    return AttrDecl(t, dict(types), frozenset(units), note)
 
 
 # attribute -> declaration. Attribute names are global (compilation-prefixed where a name
-# could clash); add one entry per attribute a new compilation emits.
+# could clash); add one entry per attribute a new compilation emits. Each declares the Sheet group
+# (``measurement_group``), and per allowed subfield the Sheet type ID (None = the Sheet has no type for it).
+_NO_C01 = ("the Sheet's organic carbon content (C01) is organic carbon only: CCN's total carbon and carbon of "
+           "unstated type have no Sheet type")
 ATTRIBUTES: dict[str, AttrDecl] = {
     # Coastal Carbon Library
-    "dry_bulk_density": _d("C1", {"dry_bulk_density"}, {"gramsPerCubicCentimeter"}),
-    "fraction_organic_matter": _d("C1", {"loi_organic_matter"}, {"dimensionless"}),
+    "dry_bulk_density": _d("G1", {"dry_bulk_density": "G06"}, {"gramsPerCubicCentimeter"}),
+    "fraction_organic_matter": _d("C1", {"loi_organic_matter": "C02"}, {"dimensionless"}),
     "fraction_carbon": _d(
-        "C1", {"organic_carbon", "total_carbon", "carbon_unspecified"}, {"dimensionless"}
+        "C1", {"organic_carbon": "C01", "total_carbon": None, "carbon_unspecified": None},
+        {"dimensionless"}, _NO_C01,
     ),
-    "pb210_cic_accretion_rate": _d("G2", {"vertical_accretion"}, {"centimeterPerYear"}),
-    # SCOC
-    "scoc_tou": _d("B5", {"total_o2_uptake"}, {"mmol O2 m-2 d-1"}),
-    "scoc_dou": _d("B5", {"diffusive_o2_uptake"}, {"mmol O2 m-2 d-1"}),
-    "scoc_aou": _d("B5", {"advective_o2_uptake"}, {"mmol O2 m-2 d-1"}),
-    "scoc_unspecified": _d("B5", {None}, {"mmol O2 m-2 d-1"}),
-    "scoc_median_grain_size": _d("G1", {"median_grain_size"}, {"um"}),
-    # Foster seagrass (g DW m-2 ... spellings) and Strydom seagrass (PANGAEA spellings g/m**2 ...)
-    "seagrass_biomass_above": _d("B2", {"above_ground_biomass"}, {"g DW m-2", "g/m**2"}),
-    "seagrass_biomass_below": _d("B2", {"below_ground_biomass"}, {"g DW m-2", "g/m**2"}),
-    "seagrass_biomass_total": _d("B2", {"total_biomass"}, {"g DW m-2", "g/m**2"}),
-    "seagrass_shoot_density": _d("B3", {"shoot_or_stem_density"}, {"shoots m-2", "#/m**2"}),
-    "seagrass_leaf_density": _d("B3", {"leaf_density"}, {"leaves m-2", "#/m**2"}),
-    "seagrass_percent_cover": _d("B3", {"percent_cover"}, {"%"}),
-    "seagrass_production_above": _d("B6", {"above_ground_npp"}, {"g DW m-2 d-1", "g/m**2/day"}),
-    "seagrass_production_below": _d("B6", {"below_ground_npp"}, {"g DW m-2 d-1", "g/m**2/day"}),
-    "seagrass_production_total": _d("B6", {"total_npp"}, {"g DW m-2 d-1", "g/m**2/day"}),
-    "seagrass_production_shoot": _d("B6", {"shoot_production"}, {"g DW m-2 d-1", "g/m**2/day"}),
-    "seagrass_production_leaf": _d("B6", {"leaf_production"}, {"g DW m-2 d-1", "g/m**2/day"}),
-    # BenBioDen (stratma-bio): total biomass (four unit spellings, one per source row) and total density
-    "benbio_biomass": _d("B10", {"total_biomass"}, {"g WM/ m2", "g DM/ m2", "g C/ m2", "g AFDM/ m2"}),
-    "benden_density": _d("B10", {"total_density"}, {"ind/ m2"}),
+    "pb210_cic_accretion_rate": _d("G2", {"vertical_accretion": "G09"}, {"centimeterPerYear"}),
+    # SCOC: sediment community O2 consumption = the Sheet's dark O2 uptake (B21); the pathway (total,
+    # diffusive, advective) stays in the subfield (the Sheet records it as condition K15)
+    "scoc_tou": _d("B6", {"total_o2_uptake": "B21"}, {"mmol O2 m-2 d-1"}),
+    "scoc_dou": _d("B6", {"diffusive_o2_uptake": "B21"}, {"mmol O2 m-2 d-1"}),
+    "scoc_aou": _d("B6", {"advective_o2_uptake": "B21"}, {"mmol O2 m-2 d-1"}),
+    "scoc_unspecified": _d("B6", {None: "B21"}, {"mmol O2 m-2 d-1"}),
+    "scoc_median_grain_size": _d("G1", {"median_grain_size": "G01"}, {"um"}),
+    # Foster seagrass (g DW m-2 ... spellings) and Strydom seagrass (PANGAEA spellings g/m**2 ...). The part
+    # measured (above/below/total, leaf, shoot) stays in the subfield (the Sheet's condition K12).
+    "seagrass_biomass_above": _d("B2", {"above_ground_biomass": "B03"}, {"g DW m-2", "g/m**2"}),
+    "seagrass_biomass_below": _d("B2", {"below_ground_biomass": "B03"}, {"g DW m-2", "g/m**2"}),
+    "seagrass_biomass_total": _d("B2", {"total_biomass": "B03"}, {"g DW m-2", "g/m**2"}),
+    "seagrass_shoot_density": _d("B2", {"shoot_or_stem_density": "B05"}, {"shoots m-2", "#/m**2"}),
+    "seagrass_leaf_density": _d("B2", {"leaf_density": "B05"}, {"leaves m-2", "#/m**2"}),
+    "seagrass_percent_cover": _d("B3", {"percent_cover": "B06"}, {"%"}),
+    "seagrass_production_above": _d("B6", {"above_ground_npp": "B23"}, {"g DW m-2 d-1", "g/m**2/day"}),
+    "seagrass_production_below": _d("B6", {"below_ground_npp": "B23"}, {"g DW m-2 d-1", "g/m**2/day"}),
+    "seagrass_production_total": _d("B6", {"total_npp": "B23"}, {"g DW m-2 d-1", "g/m**2/day"}),
+    "seagrass_production_shoot": _d("B6", {"shoot_production": "B23"}, {"g DW m-2 d-1", "g/m**2/day"}),
+    "seagrass_production_leaf": _d("B6", {"leaf_production": "B23"}, {"g DW m-2 d-1", "g/m**2/day"}),
+    # BenBioDen (stratma-bio): total biomass (four unit spellings, one per source row) and total density.
+    # The Sheet has no macrofauna group: biomass and density are B03 / B05 with the organism as condition K10.
+    "benbio_biomass": _d("B2", {"total_biomass": "B03"}, {"g WM/ m2", "g DM/ m2", "g C/ m2", "g AFDM/ m2"}),
+    "benden_density": _d("B2", {"total_density": "B05"}, {"ind/ m2"}),
     # USGS tidal saline wetlands (Feher et al.): one attribute per workbook sheet
-    "usgs_canopy_height": _d("B3", {"canopy_height"}, {"m"}),
-    "usgs_aboveground_biomass": _d("B2", {"above_ground_biomass"}, {"t/ha"}),
-    "usgs_productivity": _d("B6", {"litterfall", "above_ground_npp", None}, {"t/ha/yr"}),
-    "usgs_soil_c_density": _d("C1", {"soil_carbon_density"}, {"g/cm3"}),
-    "usgs_soil_c_accum": _d("G2", {"carbon_burial"}, {"g/m2/yr"}),
+    "usgs_canopy_height": _d("B3", {"canopy_height": "B07"}, {"m"}),
+    "usgs_aboveground_biomass": _d("B2", {"above_ground_biomass": "B03"}, {"t/ha"}),
+    "usgs_productivity": _d(
+        "B6", {"litterfall": "B28", "above_ground_npp": "B23", None: None}, {"t/ha/yr"},
+        "13 rows state no method, so whether they are litterfall or NPP is unknown and no Sheet type is guessed",
+    ),
+    "usgs_soil_c_density": _d("C1", {"soil_carbon_density": "C01"}, {"g/cm3"}),
+    "usgs_soil_c_accum": _d("G2", {"carbon_burial": "G12"}, {"g/m2/yr"}),
     # Rosentreter et al. coastal GHG database: estuary (water-air) vs vegetated-coast fluxes are separate
     # attributes because the exchange interface differs; units are the sheet header spellings
-    "ghg_co2_estuary": _d("C8", {"co2_flux"}, {"g CO2 m2 d-1"}),
-    "ghg_ch4_estuary": _d("C8", {"ch4_flux"}, {"mg CH4 m2 d-1"}),
-    "ghg_n2o_estuary": _d("C8", {"n2o_flux"}, {"mg N2O m2 d-1"}),
-    "ghg_co2_vegetation": _d("C8", {"co2_flux"}, {"g C m2 yr-1"}),
-    "ghg_ch4_vegetation": _d("C8", {"ch4_flux"}, {"mg CH4 m2 d-1"}),
-    "ghg_n2o_vegetation": _d("C8", {"n2o_flux"}, {"mg N2O m2 d-1"}),
+    "ghg_co2_estuary": _d("C10", {"co2_flux": "C51"}, {"g CO2 m2 d-1"}),
+    "ghg_ch4_estuary": _d("C10", {"ch4_flux": "C49"}, {"mg CH4 m2 d-1"}),
+    "ghg_n2o_estuary": _d("C10", {"n2o_flux": "C50"}, {"mg N2O m2 d-1"}),
+    "ghg_co2_vegetation": _d("C10", {"co2_flux": "C51"}, {"g C m2 yr-1"}),
+    "ghg_ch4_vegetation": _d("C10", {"ch4_flux": "C49"}, {"mg CH4 m2 d-1"}),
+    "ghg_n2o_vegetation": _d("C10", {"n2o_flux": "C50"}, {"mg N2O m2 d-1"}),
     # Chang et al. benthic N loss (units: header spellings, thin/no-break spaces as plain spaces)
-    "chang_denitrification": _d("C4", {"denitrification"}, {"μmol N m−2 h−1"}),
-    "chang_anammox": _d("C4", {"anammox"}, {"μmol N m−2 h−1"}),
-    "chang_total_n2_production": _d("C4", {"total_n2_production"}, {"μmol N m−2 h−1"}),
-    "chang_organic_carbon": _d("C1", {"organic_carbon"}, {"%"}),
-    "chang_c_n_ratio": _d("C1", {"c_n_ratio"}, {"mol:mol"}),
-    "chang_o2_penetration_depth": _d("C2", {"o2_penetration_depth"}, {"mm"}),
-    # J1 joined fields (water-medium in-situ values); shared across compilations, each declares its own units
-    "water_nitrate": _d("J1", {"nitrate"}, {"μM"}),
-    "water_ammonium": _d("J1", {"ammonium"}, {"μM"}),
-    "water_o2": _d("J1", {"dissolved_oxygen"}, {"μM"}),
+    "chang_denitrification": _d("C8", {"denitrification": "C35"}, {"μmol N m−2 h−1"}),
+    "chang_anammox": _d("C8", {"anammox": "C37"}, {"μmol N m−2 h−1"}),
+    "chang_total_n2_production": _d(
+        "C8", {"total_n2_production": None}, {"μmol N m−2 h−1"},
+        "Chang's total N2 production (denitrification + anammox) is not a Sheet type; the Sheet's net N2 flux (C36) "
+        "is N2 production minus N2 fixation, a different quantity",
+    ),
+    "chang_organic_carbon": _d("C1", {"organic_carbon": "C01"}, {"%"}),
+    "chang_c_n_ratio": _d("C1", {"c_n_ratio": "C04"}, {"mol:mol"}),
+    "chang_o2_penetration_depth": _d("C2", {"o2_penetration_depth": "C09"}, {"mm"}),
+    # Water-medium in-situ values reported beside a rate (Sheet group C3). The Sheet has no separate
+    # "joined fields" group: the ``water_`` attribute prefix marks these as covariates.
+    "water_nitrate": _d("C3", {"nitrate": "C15"}, {"μM"}),
+    "water_ammonium": _d("C3", {"ammonium": "C12"}, {"μM"}),
+    "water_o2": _d("C3", {"dissolved_oxygen": "C07"}, {"μM"}),
 }
 
 # Ray and Fulweiler oyster meta-analysis: one attribute per solute and per sheet. The workbook has no units; the paper
 # (Nature Sustainability 4, 261-269, Methods) says the authors converted all sediment fluxes to umol m-2 h-1 and all
 # oyster fluxes to umol per individual and hour (its Table 1 shows N2O and CH4 as nmol, ie x1000 of the file's values).
-_RAY_TYPES = {  # solute -> (type, subfield)
-    "n2": ("C4", "denitrification"), "nh4": ("C3", "ammonium_flux"), "n2o": ("C8", "n2o_flux"),
-    "co2": ("C8", "co2_flux"), "po4": ("C3", "phosphate_flux"), "ch4": ("C8", "ch4_flux"),
-    "si": ("C3", "silicate_flux"), "nox": ("C3", "nitrate_nitrite_flux"), "no3": ("C3", "nitrate_flux"),
-    "no2": ("C3", "nitrite_flux"),
+# N2 is the file's "denitrification" column (C35); its N2/Ar rows could also be read as the Sheet's net N2 flux (C36).
+_RAY_TYPES = {  # solute -> (group, subfield, Sheet type ID)
+    "n2": ("C8", "denitrification", "C35"), "nh4": ("C7", "ammonium_flux", "C27"),
+    "n2o": ("C10", "n2o_flux", "C50"), "co2": ("C10", "co2_flux", "C51"),
+    "po4": ("C7", "phosphate_flux", "C31"), "ch4": ("C10", "ch4_flux", "C49"),
+    "si": ("C7", "silicate_flux", "C33"), "nox": ("C7", "nitrate_nitrite_flux", "C28"),
+    "no3": ("C7", "nitrate_flux", "C29"), "no2": ("C7", "nitrite_flux", "C30"),
 }
-for _sol, (_t, _sub) in _RAY_TYPES.items():
-    ATTRIBUTES[f"ray_sediment_{_sol}"] = _d(_t, {_sub}, {"µmol m−2 h−1"})
+for _sol, (_t, _sub, _id) in _RAY_TYPES.items():
+    ATTRIBUTES[f"ray_sediment_{_sol}"] = _d(_t, {_sub: _id}, {"µmol m−2 h−1"})
     if _sol not in ("co2", "si"):  # the oyster sheet has no CO2 or Si columns
-        ATTRIBUTES[f"ray_oyster_{_sol}"] = _d(_t, {_sub}, {"µmol ind−1 h−1"})
+        ATTRIBUTES[f"ray_oyster_{_sol}"] = _d(_t, {_sub: _id}, {"µmol ind−1 h−1"})
+
+# --- water covariates (the ``water_*`` attributes) ---------------------------------------------------------
+# Water concentrations measured beside a rate are typed as the Sheet types for those quantities. They are shared across
+# compilations, and each adds its own verbatim unit strings: a later declaration of the same attribute MERGES its units into
+# the existing one and must agree on group and types.
+_WATER_TYPES = {  # subfield -> (group, Sheet type ID, note)
+    "ammonium": ("C3", "C12", None), "nitrate": ("C3", "C15", None), "nitrite": ("C3", "C16", None),
+    "nitrate_nitrite": ("C3", "C14", None), "phosphate": ("C3", "C17", None), "silicate": ("C3", "C18", None),
+    "dissolved_oxygen": ("C3", "C07", None), "ph": ("C5", "C22", None), "chlorophyll_a": ("B1", "B01", None),
+    "din": ("C3", None, "the Sheet has no dissolved inorganic nitrogen concentration type (C32 is the DIN flux)"),
+}
+
+
+def _water(attr: str, subfield: str, *units: str) -> None:
+    """Declare a water covariate, or add unit strings to it when another compilation declared it first."""
+    group, tid, note = _WATER_TYPES[subfield]
+    old = ATTRIBUTES.get(attr)
+    if old is not None and (old.measurement_group != group or dict(old.types) != {subfield: tid}):
+        raise VocabError(f"{attr}: already declared with a different group or type")
+    ATTRIBUTES[attr] = _d(group, {subfield: tid}, (set(old.units) if old else set()) | set(units), note)
+
 
 # Cloern et al. 2014 (Biogeosciences 11, Table S1): median annual phytoplankton primary production (APPP) per
 # ecosystem and measure type. Unit = the column header "g C m-2 yr-1" with the PDF's soft hyphen / U+2010 artifacts removed.
-ATTRIBUTES["cloern_appp_median"] = _d("B8", {"depth_integrated_primary_production"}, {"g C m-2 yr-1"})
-
-
-# --- group 3 (boynton-flux, fulweiler-nfix, pessarrodona-seaweed, davis-calcification) -------------------------
-def _j1(attr: str, subfield: str, units: set[str]) -> None:
-    """Declare a shared J1 attribute, or add unit strings to it when another compilation declared it first."""
-    old = ATTRIBUTES.get(attr)
-    if old is not None:
-        if old.measurement_type != "J1" or old.subfields != frozenset({subfield}):
-            raise VocabError(f"{attr}: already declared differently")
-        units = set(old.units) | units
-    ATTRIBUTES[attr] = _d("J1", {subfield}, units)
-
+ATTRIBUTES["cloern_appp_median"] = _d("B6", {"depth_integrated_primary_production": "B23"}, {"g C m-2 yr-1"})
 
 # Boynton World Flux Data Set: units are the header spellings (ASCII "u"); the element basis of each flux is in Table 2
 # of the workbook (O2, N, P, DSi), not in the header. pH has no header unit: "unitless" is Table 2's.
-ATTRIBUTES["boynton_soc"] = _d("B5", {"total_o2_uptake"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_nh4_flux"] = _d("C3", {"ammonium_flux"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_po4_flux"] = _d("C3", {"phosphate_flux"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_no2_flux"] = _d("C3", {"nitrite_flux"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_no3_flux"] = _d("C3", {"nitrate_flux"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_no23_flux"] = _d("C3", {"nitrate_nitrite_flux"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_dsi_flux"] = _d("C3", {"silicate_flux"}, {"umol/m2/hr"})
-ATTRIBUTES["boynton_water_respiration"] = _d("B9", {"community_respiration"}, {"gO2/m2/day"})
-ATTRIBUTES["boynton_sediment_chl_a"] = _d("B1", {"sediment_chlorophyll_a"}, {"mg/m2"})
-ATTRIBUTES["boynton_poc"] = _d("C1", {"organic_carbon"}, {"%DW"})
-ATTRIBUTES["boynton_pon"] = _d(OTHER, {None}, {"%DW"}, "particulate organic nitrogen, % of dry weight (Boynton Table 2: usually top 1 cm); not total N")
-ATTRIBUTES["boynton_pp"] = _d(OTHER, {None}, {"%DW"}, "particulate phosphorus, % of dry weight (Boynton Table 2: usually top 1 cm)")
-_j1("water_ammonium", "ammonium", {"uM"})
-_j1("water_phosphate", "phosphate", {"uM"})
-_j1("water_nitrate", "nitrate", {"uM"})
-_j1("water_nitrate_nitrite", "nitrate_nitrite", {"uM"})
-_j1("water_silicate", "silicate", {"uM"})
-_j1("water_ph", "ph", {"unitless"})
+ATTRIBUTES["boynton_soc"] = _d("B6", {"total_o2_uptake": "B21"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_nh4_flux"] = _d("C7", {"ammonium_flux": "C27"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_po4_flux"] = _d("C7", {"phosphate_flux": "C31"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_no2_flux"] = _d("C7", {"nitrite_flux": "C30"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_no3_flux"] = _d("C7", {"nitrate_flux": "C29"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_no23_flux"] = _d("C7", {"nitrate_nitrite_flux": "C28"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_dsi_flux"] = _d("C7", {"silicate_flux": "C33"}, {"umol/m2/hr"})
+ATTRIBUTES["boynton_water_respiration"] = _d("B6", {"community_respiration": "B21"}, {"gO2/m2/day"})
+ATTRIBUTES["boynton_sediment_chl_a"] = _d("B1", {"sediment_chlorophyll_a": "B01"}, {"mg/m2"})
+ATTRIBUTES["boynton_poc"] = _d("C1", {"organic_carbon": "C01"}, {"%DW"})
+ATTRIBUTES["boynton_pon"] = _d(OTHER, {None: None}, {"%DW"}, "particulate organic nitrogen, % of dry weight (Boynton Table 2: usually top 1 cm); not total N")
+ATTRIBUTES["boynton_pp"] = _d(OTHER, {None: None}, {"%DW"}, "particulate phosphorus, % of dry weight (Boynton Table 2: usually top 1 cm)")
+_water("water_ammonium", "ammonium", "uM")
+_water("water_phosphate", "phosphate", "uM")
+_water("water_nitrate", "nitrate", "uM")
+_water("water_nitrate_nitrite", "nitrate_nitrite", "uM")
+_water("water_silicate", "silicate", "uM")
+_water("water_ph", "ph", "unitless")
 
 # Fulweiler et al. N2 fixation (EDI edi.1759.2): rates are the source's converted molar values (four unit spellings, the same
-# for the water-column and benthic attributes); J1 units are the verbatim ancillary-file unit cells (all ASCII).
+# for the water-column and benthic attributes); water-covariate units are the verbatim ancillary-file unit cells (all ASCII).
+# Water-column and benthic N2 fixation are one Sheet type, told apart by the medium (the Sheet's condition K02).
 _FULWEILER_RATE_UNITS = {"umol-n m-2 h-1", "umol-n l-1 h-1", "umol-n g-1 h-1", "umol-n m-3 h-1"}
-ATTRIBUTES["fulweiler_n2fix_water"] = _d("C5", {"n2_fixation"}, _FULWEILER_RATE_UNITS)
-ATTRIBUTES["fulweiler_n2fix_benthic"] = _d("C7", {"n2_fixation"}, _FULWEILER_RATE_UNITS)
-_j1("water_ammonium", "ammonium", {"mg l-1", "mg-n l-1", "nh4-n mg l-1", "nmol l-1", "ug l-1", "ug-n l-1", "um", "umol l-1", "umol-n l-1"})
-_j1("water_nitrate", "nitrate", {"g-no3 m-3", "mg l-1", "mg-n l-1", "nmol l-1", "no3-n mg l-1", "ug l-1", "ug-n l-1", "um", "umol", "umol l-1", "umol-n l-1"})
-_j1("water_nitrite", "nitrite", {"um", "umol l-1", "umol-n l-1"})
-_j1("water_nitrate_nitrite", "nitrate_nitrite", {"mg l-1", "mg m-3", "mg-n l-1", "mmol m-2", "nm", "ug l-1", "ug-n l-1", "um", "umol kg-1", "umol l-1"})
-_j1("water_din", "din", {"ug l-1", "umol l-1"})
-_j1("water_phosphate", "phosphate", {"mg l-1", "mg m-3", "mg-p l-1", "mmol m-2", "nm", "ug l-1", "ug-p l-1", "um", "umol", "umol kg-1", "umol l-1", "umol-p l-1", "umol-po4 l-1"})
-_j1("water_o2", "dissolved_oxygen", {"%", "% sat", "mg l-1", "mg o2/l", "ml l-1", "um", "umol kg-1", "umol l-1"})
-_j1("water_chl_a", "chlorophyll_a", {"fluor mg m-3", "mg m-2", "mg m-3", "mg-chla m-3", "ug cm-2", "ug l-1", "ug ml-1", "ug-chla l-1"})
+ATTRIBUTES["fulweiler_n2fix_water"] = _d("C8", {"n2_fixation": "C43"}, _FULWEILER_RATE_UNITS)
+ATTRIBUTES["fulweiler_n2fix_benthic"] = _d("C8", {"n2_fixation": "C43"}, _FULWEILER_RATE_UNITS)
+_water("water_ammonium", "ammonium", "mg l-1", "mg-n l-1", "nh4-n mg l-1", "nmol l-1", "ug l-1", "ug-n l-1", "um", "umol l-1", "umol-n l-1")
+_water("water_nitrate", "nitrate", "g-no3 m-3", "mg l-1", "mg-n l-1", "nmol l-1", "no3-n mg l-1", "ug l-1", "ug-n l-1", "um", "umol", "umol l-1", "umol-n l-1")
+_water("water_nitrite", "nitrite", "um", "umol l-1", "umol-n l-1")
+_water("water_nitrate_nitrite", "nitrate_nitrite", "mg l-1", "mg m-3", "mg-n l-1", "mmol m-2", "nm", "ug l-1", "ug-n l-1", "um", "umol kg-1", "umol l-1")
+_water("water_din", "din", "ug l-1", "umol l-1")
+_water("water_phosphate", "phosphate", "mg l-1", "mg m-3", "mg-p l-1", "mmol m-2", "nm", "ug l-1", "ug-p l-1", "um", "umol", "umol kg-1", "umol l-1", "umol-p l-1", "umol-po4 l-1")
+_water("water_o2", "dissolved_oxygen", "%", "% sat", "mg l-1", "mg o2/l", "ml l-1", "um", "umol kg-1", "umol l-1")
+_water("water_chl_a", "chlorophyll_a", "fluor mg m-3", "mg m-2", "mg m-3", "mg-chla m-3", "ug cm-2", "ug l-1", "ug ml-1", "ug-chla l-1")
 
 # Pessarrodona et al. seaweed NPP: the source's harmonised value (column Avg_NPP_kg_C_m2_y); the unit is the header's.
-ATTRIBUTES["pessarrodona_npp"] = _d("B6", {"seagrass_seaweed_npp"}, {"kg C m-2 y-1"})
+ATTRIBUTES["pessarrodona_npp"] = _d("B6", {"seagrass_seaweed_npp": "B23"}, {"kg C m-2 y-1"})
 
 # Davis et al. reef calcification and production (SEANOE 80022): units are the sheet's header spellings. The sheet does not say
-# whether Pnet is on an O2 or a C basis.
-ATTRIBUTES["davis_gnet"] = _d("B7", {"net_ecosystem_calcification"}, {"mmol m-2 d-1"})
-ATTRIBUTES["davis_pnet"] = _d("B5", {"net_ecosystem_production"}, {"mmol m-2 d-1"})
-ATTRIBUTES["davis_coral_cover"] = _d("B4", {"live_hard_coral_cover"}, {"%"})
-ATTRIBUTES["davis_coralline_cover"] = _d("B4", {"turf_cca_invertebrate_cover"}, {"%"})
+# whether Pnet is on an O2 or a C basis. Coral and coralline cover are percent cover of a benthic category (the Sheet's condition K10).
+ATTRIBUTES["davis_gnet"] = _d("B7", {"net_ecosystem_calcification": "B29"}, {"mmol m-2 d-1"})
+ATTRIBUTES["davis_pnet"] = _d("B6", {"net_ecosystem_production": "B24"}, {"mmol m-2 d-1"})
+ATTRIBUTES["davis_coral_cover"] = _d("B3", {"live_hard_coral_cover": "B06"}, {"%"})
+ATTRIBUTES["davis_coralline_cover"] = _d("B3", {"turf_cca_invertebrate_cover": "B06"}, {"%"})
 
 
 # --- group 4 (water-column sources: tang, shao, mouw, francesco, jorgensen) -----------------------------------
-# J1 attributes are shared by several compilations, so this block adds a J1 attribute or unit string by MERGING
-# into any existing declaration instead of replacing it (the branches of other groups can add the same attribute).
-def _g4_declare_j1(attr: str, subfield: str, *units: str) -> None:
-    old = ATTRIBUTES.get(attr)
-    if old is not None and (old.measurement_type != "J1" or old.subfields != frozenset({subfield})):
-        raise VocabError(f"{attr}: already declared with a different type or subfield")
-    ATTRIBUTES[attr] = _d("J1", {subfield}, (set(old.units) if old else set()) | set(units))
-
-
-_g4_declare_j1("water_nitrite", "nitrite", "μM")  # Tang (U+03BC, header spelling)
-_g4_declare_j1("water_ph", "ph", "unitless")  # Tang (no unit in the sheet); also declared by group 3 (union)
+_water("water_nitrite", "nitrite", "μM")  # Tang (U+03BC, header spelling)
+_water("water_ph", "ph", "unitless")  # Tang (no unit in the sheet); also declared by group 3 (union)
 # Tang et al. volumetric nitrification rates (two sheets -> two attributes)
-ATTRIBUTES["tang_ammonia_oxidation"] = _d("C5", {"ammonia_oxidation"}, {"nmol N L-1 d-1"})
-ATTRIBUTES["tang_nitrite_oxidation"] = _d("C5", {"nitrite_oxidation"}, {"nmol N L-1 d-1"})
-# Tang J1 values reuse water_ammonium / water_nitrate / water_o2 (same "μM" string as Chang)
-# Mouw et al. global ocean POC flux compilation (sediment traps and 234Th): one attribute per analyte, all mg/m**2/day
-for _a, _sub in (("poc", "poc_flux"), ("pon", "pon_flux"), ("total_mass", "total_mass_flux"),
-                 ("caco3", "biogenic_silica_carbonate_flux"), ("psi", "biogenic_silica_carbonate_flux"),
-                 ("psio2", "biogenic_silica_carbonate_flux"), ("psioh4", "biogenic_silica_carbonate_flux")):
-    ATTRIBUTES[f"mouw_{_a}_flux"] = _d("C6", {_sub}, {"mg/m**2/day"})
+ATTRIBUTES["tang_ammonia_oxidation"] = _d("C8", {"ammonia_oxidation": "C41"}, {"nmol N L-1 d-1"})
+ATTRIBUTES["tang_nitrite_oxidation"] = _d("C8", {"nitrite_oxidation": "C42"}, {"nmol N L-1 d-1"})
+# Tang water covariates reuse water_ammonium / water_nitrate / water_o2 (same "μM" string as Chang)
+# Mouw et al. global ocean POC flux compilation (sediment traps and 234Th): one attribute per analyte, all mg/m**2/day.
+# The "caco3" analyte is the Sheet's carbonate flux (C48); the three silica analytes are its biogenic silica flux (C47).
+for _a, _sub, _tid in (("poc", "poc_flux", "C44"), ("pon", "pon_flux", "C45"), ("total_mass", "total_mass_flux", "C46"),
+                       ("caco3", "biogenic_silica_carbonate_flux", "C48"), ("psi", "biogenic_silica_carbonate_flux", "C47"),
+                       ("psio2", "biogenic_silica_carbonate_flux", "C47"), ("psioh4", "biogenic_silica_carbonate_flux", "C47")):
+    ATTRIBUTES[f"mouw_{_a}_flux"] = _d("C9", {_sub: _tid}, {"mg/m**2/day"})
 # Mattei and Scardi (Francesco) global marine phytoplankton production: depth-resolved and profile-level values
-_g4_declare_j1("water_chl_a", "chlorophyll_a", "mg m^-3")
-# Shao et al. diazotroph database: U+00B5 'µM' (micro sign) is a different string from U+03BC 'μM'; rule 3.2
-_g4_declare_j1("water_nitrate", "nitrate", "µM")
-_g4_declare_j1("water_phosphate", "phosphate", "µM")
-_g4_declare_j1("water_chl_a", "chlorophyll_a", "mg m-3")
-_g4_declare_j1("water_chl_a_integrated", "chlorophyll_a", "mg m^-2")
-_g4_declare_j1("water_chl_a_total", "chlorophyll_a", "mg m^-2")
-ATTRIBUTES["francesco_pp_volumetric"] = _d("B8", {"primary_production_per_volume"}, {"mg C m^-3 day^-1"})
-ATTRIBUTES["francesco_pp_integrated"] = _d("B8", {"depth_integrated_primary_production"}, {"mg C m^-2 day^-1"})
-ATTRIBUTES["francesco_pbopt"] = _d("B8", {"chlorophyll_specific_production"}, {"mg C mg Chla-1 h-1"})
+_water("water_chl_a", "chlorophyll_a", "mg m^-3")
+# Shao et al. diazotroph database: U+00B5 'µM' (micro sign) is a different string from U+03BC 'μM'
+_water("water_nitrate", "nitrate", "µM")
+_water("water_phosphate", "phosphate", "µM")
+_water("water_chl_a", "chlorophyll_a", "mg m-3")
+_water("water_chl_a_integrated", "chlorophyll_a", "mg m^-2")
+_water("water_chl_a_total", "chlorophyll_a", "mg m^-2")
+# 14C production is the Sheet's NPP unless the source calls it gross
+ATTRIBUTES["francesco_pp_volumetric"] = _d("B6", {"primary_production_per_volume": "B23"}, {"mg C m^-3 day^-1"})
+ATTRIBUTES["francesco_pp_integrated"] = _d("B6", {"depth_integrated_primary_production": "B23"}, {"mg C m^-2 day^-1"})
+ATTRIBUTES["francesco_pbopt"] = _d("B6", {"chlorophyll_specific_production": "B26"}, {"mg C mg Chla-1 h-1"})
 # Jorgensen et al. benthic O2 uptake (units: the file's header spelling; DOU's unit cell is blank and is taken from the
-# description text, see the extract's docstring)
-ATTRIBUTES["jorgensen_tou"] = _d("B5", {"total_o2_uptake"}, {"mmol m-2 d-1"})
-ATTRIBUTES["jorgensen_dou"] = _d("B5", {"diffusive_o2_uptake"}, {"mmol m-2 d-1"})
-ATTRIBUTES["jorgensen_opd"] = _d("C2", {"o2_penetration_depth"}, {"mm"})
+# description text, see the extract's docstring). Dark O2 uptake is one Sheet type; the pathway stays in the subfield.
+ATTRIBUTES["jorgensen_tou"] = _d("B6", {"total_o2_uptake": "B21"}, {"mmol m-2 d-1"})
+ATTRIBUTES["jorgensen_dou"] = _d("B6", {"diffusive_o2_uptake": "B21"}, {"mmol m-2 d-1"})
+ATTRIBUTES["jorgensen_opd"] = _d("C2", {"o2_penetration_depth": "C09"}, {"mm"})
 # Shao et al. diazotroph database v2 (rates: units are the sheet headers' spellings, U+03BC in 'μmol')
 for _f in ("total", "whole_seawater", "trichodesmium", "heterocyst", "lt10um", "gt10um", "light", "dark"):
-    ATTRIBUTES[f"shao_n2fix_{_f}"] = _d("C5", {"n2_fixation"}, {"μmol N m-3 d-1", "μmol N m-3 h-1", "μmol N m-2 d-1", "μmol N m-2 h-1"})
-ATTRIBUTES["shao_n2fix_per_cell"] = _d("C5", {"n2_fixation"}, {"fmol N cell-1 d-1"})
-ATTRIBUTES["shao_n2fix_per_cellular_n"] = _d("C5", {"n2_fixation"}, {"fmol N fmol N-1 d-1"})
+    ATTRIBUTES[f"shao_n2fix_{_f}"] = _d("C8", {"n2_fixation": "C43"}, {"μmol N m-3 d-1", "μmol N m-3 h-1", "μmol N m-2 d-1", "μmol N m-2 h-1"})
+ATTRIBUTES["shao_n2fix_per_cell"] = _d("C8", {"n2_fixation": "C43"}, {"fmol N cell-1 d-1"})
+ATTRIBUTES["shao_n2fix_per_cellular_n"] = _d("C8", {"n2_fixation": "C43"}, {"fmol N fmol N-1 d-1"})
 ATTRIBUTES["shao_cellular_n_content"] = _d(
-    "other", {None}, {"fmol N cell-1"},
+    "other", {None: None}, {"fmol N cell-1"},
     "Shao Cell_Specific sheet: cellular N content (fmol N cell-1) of the organism, the divisor of the N-specific rate")
 
 
 def check_attribute_decls() -> None:
     """Self-consistency of the declarations above (run by the tests)."""
     for attr, d in ATTRIBUTES.items():
-        if d.measurement_type == OTHER:
+        if d.measurement_group == OTHER:
             if not d.note:
-                raise VocabError(f"{attr}: measurement_type 'other' needs a note")
+                raise VocabError(f"{attr}: measurement_group 'other' needs a note")
             continue
-        if d.measurement_type not in MEASUREMENT_TYPES:
-            raise VocabError(f"{attr}: unknown measurement type {d.measurement_type!r}")
-        legal = type_subfields(d.measurement_type)
-        bad = {s for s in d.subfields if s is not None} - legal
-        if bad:
-            raise VocabError(f"{attr}: subfields {sorted(bad)} not in {d.measurement_type}'s "
-                             f"standard subfields or EXTENSION_SUBFIELDS")
+        if d.measurement_group not in MEASUREMENT_GROUPS:
+            raise VocabError(f"{attr}: unknown measurement group {d.measurement_group!r}")
+        if not d.types:
+            raise VocabError(f"{attr}: no subfield/type declared")
+        for sub, tid in d.types.items():
+            if tid is None:
+                if not d.note:
+                    raise VocabError(f"{attr}: subfield {sub!r} has no Sheet type ID, so the declaration needs a note")
+            elif not TYPE_ID_PATTERN.fullmatch(tid):
+                raise VocabError(f"{attr}: type ID {tid!r} is not a Sheet type ID (letter G/C/B/P and two digits)")
         if not d.units:
             raise VocabError(f"{attr}: no units declared")
-    for (t, s) in EXTENSION_SUBFIELDS:
-        if t not in MEASUREMENT_TYPES:
-            raise VocabError(f"extension subfield for unknown type {t!r}")
-        if s in STANDARD_SUBFIELDS[t]:
-            raise VocabError(f"extension {t}.{s} duplicates a standard subfield")
+
+
+# Fact columns derived from the declarations (an extract.py supplies measurement_group and subfield only).
+DERIVED_FACT_COLUMNS = ["type_id"]
+
+
+def derive_type_ids(fact: pd.DataFrame) -> pd.DataFrame:
+    """The Sheet measurement-type ID of every fact, from its (attribute, subfield) declaration."""
+    undeclared = set(fact["attribute"]) - set(ATTRIBUTES)
+    if undeclared:
+        raise VocabError(f"attributes with no declaration in ATTRIBUTES: {sorted(undeclared)}")
+    ids: list[str | None] = []
+    for attr, sub in zip(fact["attribute"], fact["subfield"], strict=True):
+        key = None if pd.isna(sub) else sub
+        types = ATTRIBUTES[str(attr)].types
+        if key not in types:
+            raise VocabError(f"{attr}: subfield {key!r} not declared (allowed {sorted(map(str, types))})")
+        ids.append(types[key])
+    return pd.DataFrame({"type_id": pd.Series(ids, index=fact.index, dtype=object)})
 
 
 def check_facts(fact: pd.DataFrame) -> None:
@@ -352,9 +337,9 @@ def check_facts(fact: pd.DataFrame) -> None:
         raise VocabError(f"attributes with no declaration in ATTRIBUTES: {sorted(undeclared)}")
     for attr, g in fact.groupby("attribute", sort=True):
         d = ATTRIBUTES[str(attr)]
-        bad_t = set(g["measurement_type"]) - {d.measurement_type}
+        bad_t = set(g["measurement_group"]) - {d.measurement_group}
         if bad_t:
-            raise VocabError(f"{attr}: measurement_type {sorted(bad_t)} != declared {d.measurement_type}")
+            raise VocabError(f"{attr}: measurement_group {sorted(bad_t)} != declared {d.measurement_group}")
         subs = {None if pd.isna(s) else s for s in g["subfield"]}
         if subs - d.subfields:
             raise VocabError(f"{attr}: subfields {sorted(map(str, subs - d.subfields))} not declared "
@@ -376,35 +361,39 @@ def check_facts(fact: pd.DataFrame) -> None:
 # declared "%" although the source labels it µm (a percentage content; see paradis-mosaic/README.md).
 _MOSAIC_BLANK = "(blank in source)"
 _MOSAIC_OTHER = "MOSAIC sample_composition value with no standard measurement type"
-for _a, _t, _sub, _u, _note in (
-    ("mosaic_total_carbon", "C1", "total_carbon", "%", None),
-    ("mosaic_organic_carbon", "C1", "organic_carbon", "%", None),
-    ("mosaic_loi_organic_matter", "C1", "loi_organic_matter", "%", None),
-    ("mosaic_total_inorganic_carbon", "C1", "total_inorganic_carbon", "%", None),
-    ("mosaic_caco3", "C1", "carbonate", "%", None),
-    ("mosaic_total_nitrogen", "C1", "total_nitrogen", "%", None),
-    ("mosaic_oc_tn_ratio", "C1", "c_n_ratio", _MOSAIC_BLANK, None),
-    ("mosaic_dry_bulk_density", "C1", "dry_bulk_density", "g·cm-3", None),
-    ("mosaic_porosity", "C1", "porosity", "-", None),
-    ("mosaic_water_content", "C1", "water_content", "%", None),
-    ("mosaic_gravel_content", "G1", "gravel_content", "%", None),
-    ("mosaic_sand_content", "G1", "sand_content", "%", None),
-    ("mosaic_silt_content", "G1", "silt_content", "%", None),
-    ("mosaic_clay_lt4um", "G1", "clay_content", "%", None),
-    ("mosaic_clay_lt2um", "G1", "clay_content", "%", None),
-    ("mosaic_mud_content", "G1", "mud_content", "%", None),
-    ("mosaic_mean_grain_size", "G1", "mean_grain_size", "µm", None),
-    ("mosaic_median_grain_size", "G1", "median_grain_size", "µm", None),
-    ("mosaic_mode_grain_size", "G1", "mode_grain_size", "µm", None),
-    ("mosaic_organic_nitrogen", "other", None, "%", _MOSAIC_OTHER + " (organic nitrogen, % of sediment)"),
-    ("mosaic_inorganic_nitrogen", "other", None, "%", _MOSAIC_OTHER + " (inorganic nitrogen, % of sediment)"),
-    ("mosaic_oc_on_ratio", "other", None, _MOSAIC_BLANK, _MOSAIC_OTHER + " (organic carbon to organic nitrogen ratio)"),
-    ("mosaic_biogenic_silica", "other", None, "%", _MOSAIC_OTHER + " (SiO2_%, biogenic silicate / opal)"),
-    ("mosaic_total_phosphorus", "other", None, "%", _MOSAIC_OTHER + " (total phosphorus)"),
-    ("mosaic_organic_phosphorus", "other", None, "%", _MOSAIC_OTHER + " (biogenic phosphorus, P_org_%)"),
-    ("mosaic_total_sulphur", "other", None, "%", _MOSAIC_OTHER + " (total sulphur)"),
+_MOSAIC_NO_TYPE = {  # subfield with no Sheet type -> why
+    "total_carbon": "total carbon (organic + inorganic) is not a Sheet type; C01 is organic carbon only",
+    "mode_grain_size": "the Sheet has median (G01) and mean (G02) grain size but no mode",
+}
+for _a, _t, _sub, _tid, _u, _note in (
+    ("mosaic_total_carbon", "C1", "total_carbon", None, "%", _MOSAIC_NO_TYPE["total_carbon"]),
+    ("mosaic_organic_carbon", "C1", "organic_carbon", "C01", "%", None),
+    ("mosaic_loi_organic_matter", "C1", "loi_organic_matter", "C02", "%", None),
+    ("mosaic_total_inorganic_carbon", "C1", "total_inorganic_carbon", "C05", "%", None),
+    ("mosaic_caco3", "C1", "carbonate", "C05", "%", None),
+    ("mosaic_total_nitrogen", "C1", "total_nitrogen", "C03", "%", None),
+    ("mosaic_oc_tn_ratio", "C1", "c_n_ratio", "C04", _MOSAIC_BLANK, None),
+    ("mosaic_dry_bulk_density", "G1", "dry_bulk_density", "G06", "g·cm-3", None),
+    ("mosaic_porosity", "G1", "porosity", "G07", "-", None),
+    ("mosaic_water_content", "G1", "water_content", "G08", "%", None),
+    ("mosaic_gravel_content", "G1", "gravel_content", "G04", "%", None),
+    ("mosaic_sand_content", "G1", "sand_content", "G04", "%", None),
+    ("mosaic_silt_content", "G1", "silt_content", "G04", "%", None),
+    ("mosaic_clay_lt4um", "G1", "clay_content", "G04", "%", None),
+    ("mosaic_clay_lt2um", "G1", "clay_content", "G04", "%", None),
+    ("mosaic_mud_content", "G1", "mud_content", "G04", "%", None),
+    ("mosaic_mean_grain_size", "G1", "mean_grain_size", "G02", "µm", None),
+    ("mosaic_median_grain_size", "G1", "median_grain_size", "G01", "µm", None),
+    ("mosaic_mode_grain_size", "G1", "mode_grain_size", None, "µm", _MOSAIC_NO_TYPE["mode_grain_size"]),
+    ("mosaic_organic_nitrogen", "other", None, None, "%", _MOSAIC_OTHER + " (organic nitrogen, % of sediment)"),
+    ("mosaic_inorganic_nitrogen", "other", None, None, "%", _MOSAIC_OTHER + " (inorganic nitrogen, % of sediment)"),
+    ("mosaic_oc_on_ratio", "other", None, None, _MOSAIC_BLANK, _MOSAIC_OTHER + " (organic carbon to organic nitrogen ratio)"),
+    ("mosaic_biogenic_silica", "C1", None, "C53", "%", None),
+    ("mosaic_total_phosphorus", "C1", None, "C52", "%", None),
+    ("mosaic_organic_phosphorus", "other", None, None, "%", _MOSAIC_OTHER + " (biogenic phosphorus, P_org_%)"),
+    ("mosaic_total_sulphur", "other", None, None, "%", _MOSAIC_OTHER + " (total sulphur)"),
 ):
-    ATTRIBUTES[_a] = _d(_t, {_sub}, {_u}, _note)
+    ATTRIBUTES[_a] = _d(_t, {_sub: _tid}, {_u}, _note)
 
 
 FLAGS: dict[str, str] = {
@@ -429,8 +418,8 @@ FLAGS: dict[str, str] = {
     "total_ne_sum_of_parts": "total differs from the sum of its parts beyond tolerance",
     # D3: habitat label filled from a scope the source states for the whole dataset
     "habitat_from_scope": "location habitat derived from the dataset's stated scope, not from a per-row label",
-    # named in INTEGRATION_PLAN.md for compilations not yet built (defined in each source README)
-    "covariate_conflict": "one sample carries two different values of one J1 attribute",
+    # registered ahead of use, for compilations not yet built (defined in each source README)
+    "covariate_conflict": "one sample carries two different values of one water covariate attribute (water_*)",
     "reference_inferred": "reference attached by inference (location/dates), not stated by the source",
     "reference_unresolved": "source gives no resolvable reference for this study id",
     "sd_converted_from_se": "the source converted a reported SE to an SD",
@@ -474,7 +463,7 @@ SKIP_REASONS: dict[str, str] = {
     "no_seagrass_measurement": "seagrass row with none of the measurement columns filled",
     "below_detection_limit": "value reported as below the detection limit (BDL); limit kept in the report",
     "not_measured": "value reported as not measured (NM)",
-    "units_missing": "J1 value whose unit cell is blank (units are required)",
+    "units_missing": "water covariate (water_*) value whose unit cell is blank (units are required)",
     "no_density": "density row with no density value",
     # paradis-mosaic
     "no_metadata_row": "value cell with no sample_metadata row on (sample, material, analysis, replicate): no article or method can be attached",

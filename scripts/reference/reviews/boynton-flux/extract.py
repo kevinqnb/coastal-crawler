@@ -7,7 +7,7 @@ superseded and never read). Sheets used: ``WorldFluxDataSet2016v3`` (one sedimen
 ``DataRefs`` (the reference list). ``Table2DataVariables`` is a picture of the variable and unit table, read by eye (element basis and
 "usually top 1 cm" for the sediment variables).
 
-Grain: one fact per non-blank numeric cell of the value columns below, except the J1 water concentrations, which belong to the
+Grain: one fact per non-blank numeric cell of the value columns below, except the water-covariate water concentrations, which belong to the
 SAMPLE and are collapsed (see below). Units are the header's own spelling (Table 2 gives the element basis, which is not written into
 ``units_raw``). Nothing is converted.
 
@@ -22,7 +22,7 @@ Column -> attribute (type/subfield, header unit):
   PON(%DW), PP(%DW)    boynton_pon, boynton_pp   other (particulate organic N and P, not total N)   %DW
   pH, NH4, PO4, NO3, NO23, DSi (bottom water)
                        water_ph (unitless), water_ammonium, water_phosphate, water_nitrate, water_nitrate_nitrite, water_silicate
-                       (uM)  -> J1
+                       (uM)  -> water-covariate
 Slots (Table 2 "Bottom water ..."): Salinity (unitless), Temp (degC) and DO(uM) go to sample ``water_salinity``,
 ``water_temperature_c`` and ``bottom_water_o2``. Water Depth (m) goes to ``location.water_depth_m``.
 Not loaded: ``Temp. Range`` (annual range text), ``Wet/Dry/Normal`` and ``SEASON`` beyond the sample key and method params, and
@@ -35,11 +35,11 @@ SIGN (not normalised): the Edit Notes state the compilers' convention, negative 
 sediment, but data was entered in our method (negative into sediment)"; "All SOC made negative"). Table 2 states none. SOC is asserted
 <= 0 on every row.
 
-J1 and the sample grain. The plan's sample key (reference, station, lat, lon, Date) cannot be stored, because within it rows can differ in
+water-covariate and the sample grain. The plan's sample key (reference, station, lat, lon, Date) cannot be stored, because within it rows can differ in
 salinity, temperature and DO (which sit on the sample row) and in Month and Season. So the sample key is the plan's key PLUS every value
-written onto the sample row (raw Year, Month, Season, Salinity, Temp, DO). Each J1 attribute gets one fact per (sample, distinct value).
+written onto the sample row (raw Year, Month, Season, Salinity, Temp, DO). Each water-covariate attribute gets one fact per (sample, distinct value).
 Repeats of a value collapse into the first row's fact (counted in the report), and a sample with two different values of one attribute
-keeps both with ``covariate_conflict``. The report gives J1 counts under both keys.
+keeps both with ``covariate_conflict``. The report gives water-covariate counts under both keys.
 
 Locations: location_key = REGION | Estuary Name | Station Name | lat | lon | water depth | state/area | country | general characteristics.
 site_name is Estuary Name, source_site_id is Station Name, bioregion is REGION (the source's continent label), geomorphic_setting is
@@ -59,14 +59,14 @@ text, light-reaches-bottom, core diameter, length, sediment height, volume, area
 Notes (verbatim, as they document source errata). ``ND`` is stored as null.
 
 Flags: zero_value, negative_value (only for quantities that cannot be negative, so not SOC or fluxes), year_missing,
-source_site_averaged (``sites averaged`` = Y), source_time_averaged (``time averaged`` = Y), covariate_conflict (J1). No row repeats another
+source_site_averaged (``sites averaged`` = Y), source_time_averaged (``time averaged`` = Y), covariate_conflict (water-covariate). No row repeats another
 once ``ID#`` is ignored (asserted), so there is no duplicate flag.
 
 References: ``Reference`` strings give ``ref:<string>``. Full text and any DOI come from ``DataRefs`` through the CROSSWALK below (unique
 first-author surname plus first year, a second-author check for "A and B" strings, and explicit entries for every ambiguous or misspelt
 string). Strings with no entry get a text-only citation and are listed in the report.
 
-Provenance: ``source_row_ref`` = ``<file>[WorldFluxDataSet2016v3]#data_row=<0-based row>:<attribute>`` (for a J1 fact, the first row of
+Provenance: ``source_row_ref`` = ``<file>[WorldFluxDataSet2016v3]#data_row=<0-based row>:<attribute>`` (for a water-covariate fact, the first row of
 the sample that carries the value).
 
 Usage:
@@ -501,7 +501,7 @@ def build_tables(raw: pd.DataFrame, entries: list[str], access_date: str) -> tup
             {
                 "source_key": SOURCE_KEY, "fact_key": fact_key, "reference_key": ref_key_of[reference[i]],  # type: ignore[index]
                 "location_key": loc_key[i], "sample_key": sample_key[i], "method_key": method_for(attr, i, is_rate),
-                "attribute": attr, "measurement_type": decl.measurement_type, "subfield": sub, "value": float(x),
+                "attribute": attr, "measurement_group": decl.measurement_group, "subfield": sub, "value": float(x),
                 "units_raw": units, "sd": np.nan, "se": np.nan, "n": None,
                 "flags": sorted(base_flags(i, x, can_neg) + (extra_flags or [])),
                 "source_row_ref": f"{DATA_FILE}[{DATA_SHEET}]#data_row={i}:{attr}",
@@ -589,9 +589,9 @@ def build_tables(raw: pd.DataFrame, entries: list[str], access_date: str) -> tup
     # ---- accounting
     n_cells_j1 = len(j1_cells)
     if len(fact) != n_cells_rate + len(kept):
-        raise ContractError("fact count != rate cells + kept J1 facts")
+        raise ContractError("fact count != rate cells + kept water-covariate facts")
     if n_cells_j1 != len(kept) + n_collapsed:
-        raise ContractError("J1 cells != J1 facts + collapsed")
+        raise ContractError("water-covariate cells != water-covariate facts + collapsed")
     for what, a, b in (
         ("sample", fact.sample_key, sample.sample_key), ("reference", fact.reference_key, reference_df.reference_key),
         ("method", fact.method_key, method.method_key), ("location", fact.location_key, loc.location_key),
@@ -608,7 +608,7 @@ def build_tables(raw: pd.DataFrame, entries: list[str], access_date: str) -> tup
         "source_rows": n_rows, "facts": len(fact), "skipped": 0,
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"], dropna=False).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"], dropna=False).size().items()
         },
         "numeric_cells_by_column": {c: int(sum(1 for k, _ in cells[c] if k == "num")) for c in FACT_COLUMNS},
         "coded_missing_cells_nd": {c: v for c, v in coded["nd"].items() if v},

@@ -17,16 +17,16 @@ Column -> attribute (type/subfield, unit):
   Organic carbon (%)                 chang_organic_carbon         C1 organic_carbon
   C/N (mol:mol)                      chang_c_n_ratio              C1 c_n_ratio
   Oxygen penetration depth (mm)      chang_o2_penetration_depth   C2 o2_penetration_depth
-  Nitrate (uM)                       water_nitrate                J1 nitrate
-  Ammonium (uM)                      water_ammonium               J1 ammonium
-  Dissolved oxygen (uM)              water_o2                     J1 dissolved_oxygen
+  Nitrate (uM)                       water_nitrate                water-covariate nitrate
+  Ammonium (uM)                      water_ammonium               water-covariate ammonium
+  Dissolved oxygen (uM)              water_o2                     water-covariate dissolved_oxygen
 Not loaded: ``ra (%)`` (the anammox share, derived by the authors and not always equal to Anammox / P14) and ``Process`` (a label for
 whether anammox was measured).
 
 Water chemistry: the paper calls nitrate, ammonium and dissolved oxygen "water physicochemical factors" without naming the layer, so
-they are J1 water concentrations. Oxygen is J1 ``water_o2``, not the ``bottom_water_o2`` slot, because the source does not say bottom
+they are water-covariate water concentrations. Oxygen is water-covariate ``water_o2``, not the ``bottom_water_o2`` slot, because the source does not say bottom
 water. Temperature (sample.water_temperature_c) and salinity (sample.water_salinity, ``psu`` from the header) are sample slots. Water
-depth is the depth of water over the sediment, so it is ``location.water_depth_m``. One sample per source row, so each J1 value is one
+depth is the depth of water over the sediment, so it is ``location.water_depth_m``. One sample per source row, so each water-covariate value is one
 fact per sample and attribute.
 
 Missing codes (the paper: "NM represents parameters that were not measured, and empty or NA indicates data not available"): blank gives
@@ -45,7 +45,7 @@ Methods: the ``Experiment information`` row aligned to each data row (reference,
 attributes, one method row per distinct (attribute, 15NO3 addition concentration, incubation environment, incubation temperature,
 incubation time, termination, rate calculation). technique is the rate calculation string, light_dark is ``dark`` where the incubation
 environment says so, and all six strings go to ``params``. The paper says every rate is from a dark intact-core incubation, but the file
-does not say so per row, so incubation_type is NULL. Covariate attributes (organic carbon, C/N, O2 penetration, J1) get one
+does not say so per row, so incubation_type is NULL. Covariate attributes (organic carbon, C/N, O2 penetration, water-covariate) get one
 method_id_null row each.
 
 References: ``References No.`` 1 to 69 is the study id, ``reference_key`` = ``ref_no:<n>``. The docx supplies the text (title is the
@@ -451,7 +451,7 @@ def build_tables(
                     "sample_key": sample_key[i],
                     "method_key": method_for(attr, i),
                     "attribute": attr,
-                    "measurement_type": decl.measurement_type,
+                    "measurement_group": decl.measurement_group,
                     "subfield": next(iter(decl.subfields)),
                     "value": float(x),  # type: ignore[arg-type]
                     "units_raw": units,
@@ -533,7 +533,7 @@ def build_tables(
         "facts": len(fact),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "numeric_cells_by_column": {c: int(sum(1 for k, _ in cells[c] if k == "num")) for c in FACT_COLUMNS},
         "coded_missing_cells_na": coded["na"],

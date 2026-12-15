@@ -17,7 +17,7 @@ from coastal_crawler.compilations import vocab
 
 VocabError = vocab.VocabError
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "ribeiro-mangrove" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "ribeiro-mangrove" / "extract.py"
 _spec = importlib.util.spec_from_file_location("ribeiro_extract", _EXTRACT)
 assert _spec and _spec.loader
 rb = importlib.util.module_from_spec(_spec)

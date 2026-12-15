@@ -4,7 +4,7 @@
 Mattei, F., Scardi, M. (2021): Global marine phytoplankton production dataset. PANGAEA, doi:10.1594/PANGAEA.932417 (CC-BY-4.0, published
 2021-06-09); paper Earth System Science Data 13, 4967-4985, doi:10.5194/essd-13-4967-2021. Raw file (this directory):
 ``Global_marine_phytoplankton_production_dataset.txt`` (tab-separated, 49 columns, quoted fields; ``Short reference`` carries a trailing CR LF
-inside its quotes). The file has no PANGAEA header, so version and license are copied from the dataset page (INTEGRATION_PLAN 1.4).
+inside its quotes). The file has no PANGAEA header, so version and license are copied from the dataset page.
 
 Grain: a data row is one sampling depth of a profile. ``Profile number`` groups the rows of a profile, and its count of distinct values is
 asserted. Eight profile numbers span two (latitude, longitude, date) stations. The station of a profile-level fact is that of the profile's
@@ -12,17 +12,17 @@ FIRST row (named in ``sample.depth_notes`` and in the report).
 
 Row-level (one fact per numeric cell):
   Depth-resolved primary production (mg C m^-3 day^-1)  francesco_pp_volumetric   B8 primary_production_per_volume
-  Depth-resolved chl a (mg m^-3)                         water_chl_a                J1 chlorophyll_a
+  Depth-resolved chl a (mg m^-3)                         water_chl_a                water-covariate chlorophyll_a
 Profile-level values repeated on every row of a profile are loaded ONCE per profile. The extract asserts they are constant within the
 profile (exact string equality) and counts the repeats as collapsed cells:
   Depth-integrated primary production (mg C m^-2 day^-1) francesco_pp_integrated   B8 depth_integrated_primary_production
   Pbopt (mg C mg Chla-1 h-1)                             francesco_pbopt           B8 chlorophyll_specific_production
-  Depth-integrated chl a (mg m^-2)                       water_chl_a_integrated    J1 chlorophyll_a
-  Total Chl a (mg m^-2)                                  water_chl_a_total         J1 chlorophyll_a
+  Depth-integrated chl a (mg m^-2)                       water_chl_a_integrated    water-covariate chlorophyll_a
+  Total Chl a (mg m^-2)                                  water_chl_a_total         water-covariate chlorophyll_a
 The plan puts the last two under ONE attribute. They differ on every profile, so under one attribute each profile would carry a false
 ``covariate_conflict``. They are two attributes here.
 
-J1: a J1 value belongs to the SAMPLE. The row-level sample key is profile | sampling depth | date | latitude | longitude (strings as written).
+water-covariate: a water-covariate value belongs to the SAMPLE. The row-level sample key is profile | sampling depth | date | latitude | longitude (strings as written).
 Equal values of one sample and attribute collapse and are counted, and different values are all loaded with ``covariate_conflict`` (one
 profile-depth pair: 12.1 vs 10.4 mg m^-3 at 3 m in profile 1711; profile 2282 is equal and collapses). Profile-level samples are keyed
 ``profile<n>``.
@@ -195,7 +195,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
     dois = [parse_dois(v) for v in C["Paper doi"]]
     ref_key = [("+".join(f"doi:{d}" for d in ds) if ds else f"ref:{s}") for ds, s in zip(dois, ref_str)]
 
-    # ---- row-level facts; J1 cells collected for the sample-keyed collapse
+    # ---- row-level facts; water-covariate cells collected for the sample-keyed collapse
     flags_by_row = []
     for i in range(n):
         fl = ["habitat_from_scope", "secondary_compilation"]
@@ -224,7 +224,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
         return {
             "source_key": SOURCE_KEY, "fact_key": key, "reference_key": ref_key[i],
             "location_key": f"{lat_s[i]}|{lon_s[i]}", "sample_key": sample_key, "method_key": method_for(attr),
-            "attribute": attr, "measurement_type": decl.measurement_type, "subfield": next(iter(decl.subfields)),
+            "attribute": attr, "measurement_group": decl.measurement_group, "subfield": next(iter(decl.subfields)),
             "value": x, "units_raw": unit_of(h), "sd": np.nan, "se": np.nan, "n": None, "flags": sorted(flags),
             "source_row_ref": f"{DATA_FILE}#data_row={i}:{attr}",
         }
@@ -274,7 +274,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
     cells_in = n_cells["row"] * 1 + n_cells["profile_occurrences"]
     profile_repeats = n_cells["profile_occurrences"] - len(PROFILE_COLUMNS) * n_profiles
     n_collapsed = j1_counts["collapsed_repeats"] + profile_repeats
-    # the J1 collapse counts profile-level J1 cells once (one per profile), so its own repeats are row-level only
+    # the water-covariate collapse counts profile-level water-covariate cells once (one per profile), so its own repeats are row-level only
     if len(fact) + n_collapsed != cells_in:
         raise ContractError(f"cells {cells_in} != facts {len(fact)} + collapsed {n_collapsed}")
 
@@ -390,7 +390,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
         "facts": len(fact),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "cells_in": cells_in,
         "cells_row_level": n_cells["row"],

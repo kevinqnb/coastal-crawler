@@ -166,7 +166,7 @@ def test_counts(built) -> None:
 
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    assert set(f.measurement_type) == {"B10"}
+    assert set(f.measurement_group) == {"B2"}
     assert f.loc["bio0:benbio_biomass", "subfield"] == "total_biomass"
     assert f.loc["den0:benden_density", "subfield"] == "total_density"
     assert f.loc["bio0:benbio_biomass", "value"] == 2.58 and f.loc["bio0:benbio_biomass", "units_raw"] == "g WM/ m2"

@@ -12,14 +12,14 @@ and 34 `Short reference` strings. One row is one sampling depth of a profile.
 
 ## Facts (99,779)
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `francesco_pp_volumetric` | B8 `primary_production_per_volume` | 37,722 | mg C m^-3 day^-1 |
-| `water_chl_a` | J1 `chlorophyll_a` | 37,721 | mg m^-3 |
-| `francesco_pp_integrated` | B8 `depth_integrated_primary_production` | 6,084 | mg C m^-2 day^-1 |
-| `francesco_pbopt` | B8 `chlorophyll_specific_production` | 6,084 | mg C mg Chla-1 h-1 |
-| `water_chl_a_integrated` | J1 `chlorophyll_a` | 6,084 | mg m^-2 |
-| `water_chl_a_total` | J1 `chlorophyll_a` | 6,084 | mg m^-2 |
+| `francesco_pp_volumetric` | B6 `B23` `primary_production_per_volume` | 37,722 | mg C m^-3 day^-1 |
+| `water_chl_a` | B1 `B01` `chlorophyll_a` | 37,721 | mg m^-3 |
+| `francesco_pp_integrated` | B6 `B23` `depth_integrated_primary_production` | 6,084 | mg C m^-2 day^-1 |
+| `francesco_pbopt` | B6 `B26` `chlorophyll_specific_production` | 6,084 | mg C mg Chla-1 h-1 |
+| `water_chl_a_integrated` | B1 `B01` `chlorophyll_a` | 6,084 | mg m^-2 |
+| `water_chl_a_total` | B1 `B01` `chlorophyll_a` | 6,084 | mg m^-2 |
 
 Units are the header spellings. The plan put the two chlorophyll integrals under one attribute, but they differ on every profile, so one attribute
 would give 6,084 false conflicts. They are separate attributes.
@@ -34,7 +34,7 @@ sit on a profile sample (no depth) at the station of the profile's first row. Ei
 
 - **Habitat** is Water column for every location (from scope, `habitat_from_scope` on all facts). 3,635 locations, keyed on coordinates, with no
   depth.
-- **Water chemistry (J1):** the sample is profile, depth, date and coordinates. Profile 1711 at 3 m has two different chlorophyll values (12.1 and
+- **Water chemistry (`water_*`):** the sample is profile, depth, date and coordinates. Profile 1711 at 3 m has two different chlorophyll values (12.1 and
   10.4), both loaded with `covariate_conflict`. Profile 2282 at 25 m has equal values, collapsed into one.
 - **Temperature is not loaded.** The file's `SST` is a sea-surface value, not the temperature at the sampling depth, so `water_temperature_c`
   stays NULL.

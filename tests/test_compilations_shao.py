@@ -16,7 +16,7 @@ import pytest
 
 from coastal_crawler.compilations import ContractError, add_derived_labels, validate_tables
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "shao-nfix" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "shao-nfix" / "extract.py"
 _spec = importlib.util.spec_from_file_location("shao_extract", _EXTRACT)
 assert _spec and _spec.loader
 sh = importlib.util.module_from_spec(_spec)
@@ -138,7 +138,7 @@ def test_rates_units_flags_methods(built) -> None:
     tables, _, rep = built
     f = tables["fact"].set_index("fact_key")
     r = f.loc["v24#0:shao_n2fix_total"]
-    assert (r.measurement_type, r.subfield, r.units_raw, r.value) == ("C5", "n2_fixation", "μmol N m-3 d-1", 0.0456)  # U+03BC
+    assert (r.measurement_group, r.subfield, r.units_raw, r.value) == ("C8", "n2_fixation", "μmol N m-3 d-1", 0.0456)  # U+03BC
     assert "converted_by_source" in r["flags"] and "qc_rejected_by_source" not in r["flags"]
     q = f.loc["v24#2:shao_n2fix_whole_seawater"]
     assert "qc_rejected_by_source" in q["flags"] and "converted_by_source" not in q["flags"]
@@ -156,9 +156,9 @@ def test_cell_specific(built) -> None:
     tables, _, _ = built
     f = tables["fact"].set_index("fact_key")
     a = f.loc["cs#0:shao_n2fix_per_cell[UCYN-A1]"]
-    assert (a.units_raw, a.value, a.measurement_type) == ("fmol N cell-1 d-1", -0.007, "C5")
+    assert (a.units_raw, a.value, a.measurement_group) == ("fmol N cell-1 d-1", -0.007, "C8")
     b = f.loc["cs#0:shao_cellular_n_content[UCYN-A1]"]
-    assert (b.measurement_type, b.units_raw, b.value) == ("other", "fmol N cell-1", 0.874) and pd.isna(b.subfield)
+    assert (b.measurement_group, b.units_raw, b.value) == ("other", "fmol N cell-1", 0.874) and pd.isna(b.subfield)
     assert f.loc["cs#0:shao_n2fix_per_cellular_n[UCYN-A1]", "units_raw"] == "fmol N fmol N-1 d-1"
     s = tables["sample"].set_index("sample_key")
     ts = s[s.taxon.notna()]

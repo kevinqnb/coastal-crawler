@@ -34,6 +34,7 @@ ALLOW = frozenset({SRC})
 def _factless() -> dict[str, pd.DataFrame]:
     t = {n: empty_table(n) for n in TABLES}
     t["location"] = t["location"].drop(columns=vocab.DERIVED_LOCATION_COLUMNS)  # extract.py supplies raw labels only
+    t["fact"] = t["fact"].drop(columns=vocab.DERIVED_FACT_COLUMNS)  # type_id is derived, never supplied
     t["source"] = pd.DataFrame([{
         "source_key": SRC, "name": "n", "version": "v", "doi": None,
         "access_date": "2026-11-15", "license": None, "notes": "reference list only",
@@ -128,9 +129,9 @@ def test_cli_flag_parses(tmp_path: Path):
     write_extracted(_factless(), out, ALLOW)
     db = tmp_path / "c.duckdb"
     env = {"PYTHONPATH": str(root / "src")}
-    r = subprocess.run([sys.executable, str(root / "scripts/build_compilations.py"), "--out", str(db),
+    r = subprocess.run([sys.executable, str(root / "scripts/reference/reviews/build_compilations.py"), "--out", str(db),
                         "--allow-factless", SRC, str(out)], capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stderr
-    r = subprocess.run([sys.executable, str(root / "scripts/build_compilations.py"), "--out", str(tmp_path / "d.duckdb"),
+    r = subprocess.run([sys.executable, str(root / "scripts/reference/reviews/build_compilations.py"), "--out", str(tmp_path / "d.duckdb"),
                         str(out)], capture_output=True, text=True, env=env)
     assert r.returncode != 0

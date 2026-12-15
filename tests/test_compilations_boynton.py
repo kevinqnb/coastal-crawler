@@ -24,7 +24,7 @@ from coastal_crawler.compilations import (
     write_extracted,
 )
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "boynton-flux" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "boynton-flux" / "extract.py"
 _spec = importlib.util.spec_from_file_location("boynton_extract", _EXTRACT)
 assert _spec and _spec.loader
 bx = importlib.util.module_from_spec(_spec)
@@ -128,12 +128,12 @@ def test_source_row(built) -> None:
 
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    t = lambda k: tuple(f.loc[k, ["measurement_type", "subfield", "units_raw"]])  # noqa: E731
-    assert t("row0:boynton_soc") == ("B5", "total_o2_uptake", "umol/m2/hr")
-    assert t("row0:boynton_nh4_flux") == ("C3", "ammonium_flux", "umol/m2/hr")
-    assert t("row2:boynton_no3_flux") == ("C3", "nitrate_flux", "umol/m2/hr")
-    assert t("row4:boynton_dsi_flux") == ("C3", "silicate_flux", "umol/m2/hr")
-    assert t("row2:boynton_water_respiration") == ("B9", "community_respiration", "gO2/m2/day")
+    t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
+    assert t("row0:boynton_soc") == ("B6", "total_o2_uptake", "umol/m2/hr")
+    assert t("row0:boynton_nh4_flux") == ("C7", "ammonium_flux", "umol/m2/hr")
+    assert t("row2:boynton_no3_flux") == ("C7", "nitrate_flux", "umol/m2/hr")
+    assert t("row4:boynton_dsi_flux") == ("C7", "silicate_flux", "umol/m2/hr")
+    assert t("row2:boynton_water_respiration") == ("B6", "community_respiration", "gO2/m2/day")
     assert t("row2:boynton_sediment_chl_a") == ("B1", "sediment_chlorophyll_a", "mg/m2")
     assert t("row2:boynton_poc") == ("C1", "organic_carbon", "%DW")
     assert t("row2:boynton_pon")[0] == "other" and pd.isna(t("row2:boynton_pon")[1])
@@ -142,7 +142,7 @@ def test_types_units_provenance(built) -> None:
     assert f.loc["row1:boynton_nh4_flux", "source_row_ref"] == (
         "Published2016v3WorldFlux DataSet.xlsx[WorldFluxDataSet2016v3]#data_row=1:boynton_nh4_flux")
     assert f[["sd", "se"]].isna().all().all() and f.n.isna().all()
-    j = f[f.measurement_type == "J1"]
+    j = f[f.attribute.str.startswith("water_")]
     assert len(j) == 5
     ph = j[j.attribute == "water_ph"].iloc[0]
     assert ph.units_raw == "unitless" and ph.subfield == "ph" and ph.source_row_ref.endswith("#data_row=2:water_ph")
@@ -337,10 +337,10 @@ def test_roundtrip_global_build_and_determinism(built, tmp_path) -> None:
     out1, out2 = tmp_path / "a.duckdb", tmp_path / "b.duckdb"
     build_compilations([tmp_path / "ex"], out1)
     build_compilations([tmp_path / "ex"], out2)
-    q = "SELECT attribute, value, units_raw, measurement_type FROM measurement_fact ORDER BY measurement_id"
+    q = "SELECT attribute, value, units_raw, measurement_group FROM measurement_fact ORDER BY measurement_id"
     r1 = duckdb.connect(str(out1), read_only=True).execute(q).fetchall()
     r2 = duckdb.connect(str(out2), read_only=True).execute(q).fetchall()
-    assert r1 == r2 and len(r1) == 18 and {r[3] for r in r1} == {"B1", "B5", "B9", "C1", "C3", "J1", "other"}
+    assert r1 == r2 and len(r1) == 18 and {r[3] for r in r1} == {"B1", "B6", "C1", "C3", "C5", "C7", "other"}
 
 
 def test_build_is_deterministic() -> None:

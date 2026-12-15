@@ -14,14 +14,14 @@ average over space and time, so it has no year or depth.
 
 One fact per row, in the header's unit. Nothing is converted.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `ghg_co2_estuary` | C8 `co2_flux` | 204 | g CO2 m2 d-1 |
-| `ghg_ch4_estuary` | C8 `ch4_flux` | 157 | mg CH4 m2 d-1 |
-| `ghg_n2o_estuary` | C8 `n2o_flux` | 123 | mg N2O m2 d-1 |
-| `ghg_co2_vegetation` | C8 `co2_flux` | 37 | g C m2 yr-1 |
-| `ghg_ch4_vegetation` | C8 `ch4_flux` | 162 | mg CH4 m2 d-1 |
-| `ghg_n2o_vegetation` | C8 `n2o_flux` | 55 | mg N2O m2 d-1 |
+| `ghg_co2_estuary` | C10 `C51` `co2_flux` | 204 | g CO2 m2 d-1 |
+| `ghg_ch4_estuary` | C10 `C49` `ch4_flux` | 157 | mg CH4 m2 d-1 |
+| `ghg_n2o_estuary` | C10 `C50` `n2o_flux` | 123 | mg N2O m2 d-1 |
+| `ghg_co2_vegetation` | C10 `C51` `co2_flux` | 37 | g C m2 yr-1 |
+| `ghg_ch4_vegetation` | C10 `C49` `ch4_flux` | 162 | mg CH4 m2 d-1 |
+| `ghg_n2o_vegetation` | C10 `C50` `n2o_flux` | 55 | mg N2O m2 d-1 |
 
 Estuary and vegetation fluxes are separate attributes because the exchange differs: estuary rows are water-air exchange, vegetation
 rows are ecosystem-atmosphere exchange over mangroves, marshes and seagrass. Vegetation CO2 is per year and per carbon, unlike the others,

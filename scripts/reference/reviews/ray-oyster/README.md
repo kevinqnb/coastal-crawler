@@ -15,18 +15,18 @@ One fact per (row, solute, arm) with a mean. The sediment sheet pairs a **contro
 the oyster sheet gives the oysters' own flux for 8 solutes with no control (41 facts). `value` is the mean, with `sd` and `n` from the
 paired columns.
 
-| Solute | Type / subfield | Facts (sediment / oyster) |
+| Solute | Group / type / subfield | Facts (sediment / oyster) |
 |---|---|---|
-| N2 | C4 `denitrification` | 56 / 6 |
-| NH4 | C3 `ammonium_flux` | 50 / 12 |
-| PO4 | C3 `phosphate_flux` | 24 / 5 |
-| NOx | C3 `nitrate_nitrite_flux` | 24 / 5 |
-| NO3 | C3 `nitrate_flux` (extension) | 18 / 2 |
-| NO2 | C3 `nitrite_flux` (extension) | 4 / 3 |
-| Si | C3 `silicate_flux` | 4 / none |
-| N2O | C8 `n2o_flux` | 8 / 5 |
-| CH4 | C8 `ch4_flux` | 6 / 3 |
-| CO2 | C8 `co2_flux` | 6 / none |
+| N2 | C8 `C35` `denitrification` (also measured as C36 net N2 flux; loaded under C35) | 56 / 6 |
+| NH4 | C7 `C27` `ammonium_flux` | 50 / 12 |
+| PO4 | C7 `C31` `phosphate_flux` | 24 / 5 |
+| NOx | C7 `C28` `nitrate_nitrite_flux` | 24 / 5 |
+| NO3 | C7 `C29` `nitrate_flux` | 18 / 2 |
+| NO2 | C7 `C30` `nitrite_flux` | 4 / 3 |
+| Si | C7 `C33` `silicate_flux` | 4 / none |
+| N2O | C10 `C50` `n2o_flux` | 8 / 5 |
+| CH4 | C10 `C49` `ch4_flux` | 6 / 3 |
+| CO2 | C10 `C51` `co2_flux` | 6 / none |
 
 Attributes are `ray_sediment_<solute>` and `ray_oyster_<solute>`, kept separate because the unit and the object differ.
 

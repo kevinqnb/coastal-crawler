@@ -400,7 +400,7 @@ def build_tables(rows: list[dict], layout: dict, access_date: str) -> tuple[dict
                 {
                     "source_key": SOURCE_KEY, "fact_key": f"row{i}:{attr}", "reference_key": f"ref:{ref_raw[i]}",
                     "location_key": loc_key[i], "sample_key": sample_key[i], "method_key": mkey, "attribute": attr,
-                    "measurement_type": decl.measurement_type, "subfield": sub_f, "value": float(x), "units_raw": units,
+                    "measurement_group": decl.measurement_group, "subfield": sub_f, "value": float(x), "units_raw": units,
                     "sd": sd, "se": se, "n": None, "flags": sorted(fl),
                     "source_row_ref": f"{DATA_FILE}[{SHEET}]#data_row={i}:{attr}",
                 }
@@ -448,7 +448,7 @@ def build_tables(rows: list[dict], layout: dict, access_date: str) -> tuple[dict
         "source_rows": n, "facts": len(fact), "skipped": 0, "formula_cells": layout["formula_cells"],
         "numeric_cells_by_attribute": n_cells,
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "font_colour_class_by_attribute": colour_counts,
         "value_cells_with_unlisted_font_colour": sum(v.get("other", 0) for v in other_colours.values()),

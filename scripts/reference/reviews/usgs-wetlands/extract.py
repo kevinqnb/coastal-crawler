@@ -705,7 +705,7 @@ def build_tables(
                 "sample_key": r.sample_key,
                 "method_key": r.method_key,
                 "attribute": r.attribute,
-                "measurement_type": decl.measurement_type,
+                "measurement_group": decl.measurement_group,
                 "subfield": sub,
                 "value": float(r.value),
                 "units_raw": sh.units,

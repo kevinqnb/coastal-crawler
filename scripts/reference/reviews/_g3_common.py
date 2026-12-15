@@ -88,7 +88,7 @@ def count_flags(flag_lists: Iterable[Sequence[str]]) -> dict[str, int]:
 def collapse_covariates(
     cells: Iterable[tuple[Hashable, str, float, int]],
 ) -> tuple[list[tuple[Hashable, str, float, int, bool]], int]:
-    """J1 rule 1 (INTEGRATION_PLAN 1.2): one fact per (sample, attribute, distinct value), via ``_j1_collapse.collapse_j1``.
+    """water-covariate rule 1: one fact per (sample, attribute, distinct value), via ``_j1_collapse.collapse_j1``.
 
     ``cells`` are (sample_key, attribute, value, source_row) in source row order; ``value`` is a number, or a tuple whose
     first element is the number and whose remaining elements (e.g. the unit) must also match for two values to be the same

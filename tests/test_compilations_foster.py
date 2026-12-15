@@ -118,9 +118,9 @@ def test_counts(built) -> None:
 def test_types_and_labels(built) -> None:
     tables = built[0]
     f = tables["fact"]
-    by = f.drop_duplicates("attribute").set_index("attribute")[["measurement_type", "subfield"]]
+    by = f.drop_duplicates("attribute").set_index("attribute")[["measurement_group", "subfield"]]
     assert tuple(by.loc["seagrass_biomass_above"]) == ("B2", "above_ground_biomass")
-    assert tuple(by.loc["seagrass_shoot_density"]) == ("B3", "shoot_or_stem_density")
+    assert tuple(by.loc["seagrass_shoot_density"]) == ("B2", "shoot_or_stem_density")
     assert tuple(by.loc["seagrass_production_total"]) == ("B6", "total_npp")
     loc = add_derived_labels(tables)["location"]
     assert set(loc.habitat) == {"Seagrass meadow"} and set(loc.bottom_type) == {"soft"}

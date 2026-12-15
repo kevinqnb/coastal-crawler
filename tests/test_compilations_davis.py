@@ -26,7 +26,7 @@ from coastal_crawler.compilations import (
     write_extracted,
 )
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "davis-calcification" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "davis-calcification" / "extract.py"
 _spec = importlib.util.spec_from_file_location("davis_extract", _EXTRACT)
 assert _spec and _spec.loader
 dx = importlib.util.module_from_spec(_spec)
@@ -110,11 +110,11 @@ def test_source_row(built) -> None:
 
 def test_facts(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    t = lambda k: tuple(f.loc[k, ["measurement_type", "subfield", "units_raw"]])  # noqa: E731
+    t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
     assert t("row0:davis_gnet") == ("B7", "net_ecosystem_calcification", "mmol m-2 d-1")
-    assert t("row0:davis_pnet") == ("B5", "net_ecosystem_production", "mmol m-2 d-1")
-    assert t("row0:davis_coral_cover") == ("B4", "live_hard_coral_cover", "%")
-    assert t("row0:davis_coralline_cover") == ("B4", "turf_cca_invertebrate_cover", "%")
+    assert t("row0:davis_pnet") == ("B6", "net_ecosystem_production", "mmol m-2 d-1")
+    assert t("row0:davis_coral_cover") == ("B3", "live_hard_coral_cover", "%")
+    assert t("row0:davis_coralline_cover") == ("B3", "turf_cca_invertebrate_cover", "%")
     assert f.loc["row0:davis_gnet", "value"] == 165 and f.loc["row2:davis_gnet", "value"] == -3
     assert f.loc["row1:davis_coral_cover", "value"] == 0
     assert "row1:davis_pnet" not in f.index and "row2:davis_coral_cover" not in f.index  # blank cells: no fact

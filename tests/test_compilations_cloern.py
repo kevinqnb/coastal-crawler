@@ -17,7 +17,7 @@ import pytest
 from coastal_crawler.compilations import ContractError, read_extracted, write_extracted
 
 _EXTRACT = (
-    Path(__file__).resolve().parents[1] / "data" / "compilations" / "cloern-phytoplankton" / "extract.py"
+    Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "cloern-phytoplankton" / "extract.py"
 )
 _spec = importlib.util.spec_from_file_location("cloern_extract", _EXTRACT)
 assert _spec and _spec.loader

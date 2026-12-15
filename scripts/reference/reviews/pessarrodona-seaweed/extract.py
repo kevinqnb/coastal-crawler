@@ -440,7 +440,7 @@ def build_tables(raw: pd.DataFrame, entries: list[dict], access_date: str,
             {
                 "source_key": SOURCE_KEY, "fact_key": f"row{i}:{ATTR}", "reference_key": ref_key[refs_raw[i]],
                 "location_key": loc_key[i], "sample_key": sample_key[i], "method_key": f"row{i}", "attribute": ATTR,
-                "measurement_type": decl.measurement_type, "subfield": sub_f, "value": float(value[i]),  # type: ignore[arg-type]
+                "measurement_group": decl.measurement_group, "subfield": sub_f, "value": float(value[i]),  # type: ignore[arg-type]
                 "units_raw": UNIT, "sd": np.nan if sd[i] is None else sd[i], "se": np.nan, "n": None,
                 "flags": sorted(fl), "source_row_ref": f"{DATA_FILE}#data_row={i}:{ATTR}",
             }

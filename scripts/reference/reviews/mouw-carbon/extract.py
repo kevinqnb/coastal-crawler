@@ -36,7 +36,7 @@ Context:
   * Method: one row per (attribute, ``Type``, ``Sediment trap type``). technique is ``<Type>; <trap type>`` in the file's spelling
     (``sediment_trap`` or ``th234``; trap type ``unknown`` kept).
 
-References (INTEGRATION_PLAN 1.3 and 5.14): reference_key is ``mouw_id:<ID>`` (the file's ``ID (Reference identifier)``, 43 values). The
+References: reference_key is ``mouw_id:<ID>`` (the file's ``ID (Reference identifier)``, 43 values). The
 ``Reference`` text is on every row of an ID, EXCEPT IDs 2 and 14. One citation row per cited paper: ID 7 cites two (an explicit split,
 asserted), and strings are carried as written (``bibliography_id``). A string like ``Surname et al., YYYY`` or ``Surname and Surname, YYYY``
 gets a DOI and URL only where the header's ``Related to:`` list holds exactly one citation with that first-author surname and year (and
@@ -293,7 +293,7 @@ def build_tables(header: list[str], raw: pd.DataFrame, access_date: str) -> tupl
             rows.append({
                 "source_key": SOURCE_KEY, "fact_key": f"row{i}:{attr}", "reference_key": f"mouw_id:{ids[i]}",
                 "location_key": f"{raw.iat[i, 3]}|{raw.iat[i, 4]}|{raw.iat[i, 6]}", "sample_key": f"row{i}",
-                "method_key": mk, "attribute": attr, "measurement_type": decl.measurement_type,
+                "method_key": mk, "attribute": attr, "measurement_group": decl.measurement_group,
                 "subfield": next(iter(decl.subfields)), "value": x, "units_raw": UNIT,
                 "sd": np.nan if sdv == "" else _num(sdv, f"{sdcol} row {i}"), "se": np.nan, "n": None,
                 "flags": sorted(fl), "source_row_ref": f"{DATA_REL}#data_row={i}:{attr}",
@@ -399,7 +399,7 @@ def build_tables(header: list[str], raw: pd.DataFrame, access_date: str) -> tupl
         "facts": len(fact),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "numeric_cells_by_attribute": n_cells,
         "facts_with_sd": int(fact.sd.notna().sum()),

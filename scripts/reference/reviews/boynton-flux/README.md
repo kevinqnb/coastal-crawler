@@ -13,23 +13,23 @@ sediment properties beside each flux.
 
 ## Facts (16,693)
 
-No skips. 13,449 non-J1 cells are 13,449 facts, and 3,247 J1 cells are 3,244 facts plus 3 collapsed repeats. Units are the header spellings.
+No skips. 13,449 non-covariate cells are 13,449 facts, and 3,247 water-covariate cells are 3,244 facts plus 3 collapsed repeats. Units are the header spellings.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `boynton_soc` | B5 `total_o2_uptake` | 2,365 | umol/m2/hr |
-| `boynton_nh4_flux` | C3 `ammonium_flux` | 2,313 | umol/m2/hr |
-| `boynton_po4_flux` | C3 `phosphate_flux` | 1,823 | umol/m2/hr |
-| `boynton_no2_flux` | C3 `nitrite_flux` (extension) | 155 | umol/m2/hr |
-| `boynton_no3_flux` | C3 `nitrate_flux` (extension) | 1,296 | umol/m2/hr |
-| `boynton_no23_flux` | C3 `nitrate_nitrite_flux` | 585 | umol/m2/hr |
-| `boynton_dsi_flux` | C3 `silicate_flux` | 1,135 | umol/m2/hr |
-| `boynton_water_respiration` | B9 `community_respiration` | 154 | gO2/m2/day |
-| `boynton_sediment_chl_a` | B1 `sediment_chlorophyll_a` | 1,021 | mg/m2 |
-| `boynton_poc` | C1 `organic_carbon` | 1,454 | %DW |
+| `boynton_soc` | B6 `B21` `total_o2_uptake` | 2,365 | umol/m2/hr |
+| `boynton_nh4_flux` | C7 `C27` `ammonium_flux` | 2,313 | umol/m2/hr |
+| `boynton_po4_flux` | C7 `C31` `phosphate_flux` | 1,823 | umol/m2/hr |
+| `boynton_no2_flux` | C7 `C30` `nitrite_flux` | 155 | umol/m2/hr |
+| `boynton_no3_flux` | C7 `C29` `nitrate_flux` | 1,296 | umol/m2/hr |
+| `boynton_no23_flux` | C7 `C28` `nitrate_nitrite_flux` | 585 | umol/m2/hr |
+| `boynton_dsi_flux` | C7 `C33` `silicate_flux` | 1,135 | umol/m2/hr |
+| `boynton_water_respiration` | B6 `B21` `community_respiration` | 154 | gO2/m2/day |
+| `boynton_sediment_chl_a` | B1 `B01` `sediment_chlorophyll_a` | 1,021 | mg/m2 |
+| `boynton_poc` | C1 `C01` `organic_carbon` | 1,454 | %DW |
 | `boynton_pon`, `boynton_pp` | `other` (particulate organic N, particulate P) | 721 / 427 | %DW |
-| `water_ammonium`, `water_phosphate`, `water_nitrate`, `water_nitrate_nitrite`, `water_silicate` | J1 bottom-water concentrations | 990 / 841 / 495 / 584 / 285 | uM |
-| `water_ph` | J1 `ph` | 49 | unitless |
+| `water_ammonium`, `water_phosphate`, `water_nitrate`, `water_nitrate_nitrite`, `water_silicate` | C3 bottom-water concentrations | 990 / 841 / 495 / 584 / 285 | uM |
+| `water_ph` | C5 `C22` `ph` | 49 | unitless |
 
 POC, PON and PP are percent of dry weight (headers and Table 2 agree; the plan's "mg C m-2" was wrong). PON and PP are `other` because
 particulate N and P are not total N or P. "Usually top 1 cm" is text in `depth_notes`. 24 rows have only `ND` values and give no fact.
@@ -46,10 +46,10 @@ not put on fluxes.
 
 - **Samples (2,731).** The plan's key (reference, station, coordinates, date) cannot be stored, because rows inside it differ in salinity,
   temperature, oxygen, month and season, which all sit on one sample row. So the key adds raw `Month`, `Year`, `SEASON`, `Salinity`,
-  `Temp` and `DO` (2,715 samples under the plan's key). Each J1 attribute gets one fact per sample and distinct value. Repeats collapse (3),
-  and a sample with two different values keeps both with `covariate_conflict` (36 facts, 16 pairs). Under the plan's key the J1 count would be
+  `Temp` and `DO` (2,715 samples under the plan's key). Each water-covariate attribute gets one fact per sample and distinct value. Repeats collapse (3),
+  and a sample with two different values keeps both with `covariate_conflict` (36 facts, 16 pairs). Under the plan's key the water covariate count would be
   3,241, as the plan predicted.
-- **Sample slots:** `Salinity` gives `water_salinity`, `Temp` gives `water_temperature_c`, and `DO` gives `bottom_water_o2` (a slot, not J1,
+- **Sample slots:** `Salinity` gives `water_salinity`, `Temp` gives `water_temperature_c`, and `DO` gives `bottom_water_o2` (a slot, not water covariate,
   because it sits beside a benthic rate). Water depth is `location.water_depth_m`.
 - **Locations (1,208):** keyed on region, estuary, station, coordinates, depth, state, country and system description. There are 713
   estuary-station pairs. The free-text system description is kept as raw `geomorphic_setting` but not mapped to a setting. **Habitat is
@@ -79,8 +79,8 @@ not put on fluxes.
 
 ## Row accounting
 
-2,879 rows; 13,449 non-J1 cells = 13,449 facts; 3,247 J1 cells = 3,244 facts + 3 collapsed; the `ND` and `OSN` cells give neither. All facts
-were checked back to their raw cells, and every J1 cell has a fact. Three one-study checks (Grenz 2000: 243 facts, Fisher 1982: 29, Bailey
+2,879 rows; 13,449 non-covariate cells = 13,449 facts; 3,247 water-covariate cells = 3,244 facts + 3 collapsed; the `ND` and `OSN` cells give neither. All facts
+were checked back to their raw cells, and every water covariate cell has a fact. Three one-study checks (Grenz 2000: 243 facts, Fisher 1982: 29, Bailey
 2003: 900) matched their predictions, and two runs give identical tables.
 
 ## Overlap

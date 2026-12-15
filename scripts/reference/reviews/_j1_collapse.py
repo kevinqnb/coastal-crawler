@@ -1,4 +1,4 @@
-"""The J1 collapse rule (INTEGRATION_PLAN 1.2 rule 1), written once for every compilation that carries water
+"""The water-covariate collapse rule, written once for every compilation that carries water
 chemistry beside a rate: boynton-flux, fulweiler-nfix (via ``_g3_common.collapse_covariates``) and tang-nitrification,
 shao-nfix, francesco-phytoplankton (via ``_g4_common``, which re-exports ``J1Cell`` and ``collapse_j1``).
 
@@ -16,7 +16,7 @@ from coastal_crawler.compilations import ContractError
 
 @dataclass(frozen=True)
 class J1Cell:
-    """One non-blank, numeric J1 cell, in the fixed raw order (``order`` is the position in that order)."""
+    """One non-blank, numeric water-covariate cell, in the fixed raw order (``order`` is the position in that order)."""
 
     order: int
     sample_key: str
@@ -37,7 +37,7 @@ class J1Fact:
 def collapse_j1(cells: Sequence[J1Cell]) -> tuple[list[J1Fact], dict]:
     """INTEGRATION_PLAN 1.2 rule 1: one fact per (sample_key, attribute, distinct value).
 
-    A J1 value belongs to the sample, not to the rate row. Cells of one (sample_key, attribute) with exactly equal
+    A water-covariate value belongs to the sample, not to the rate row. Cells of one (sample_key, attribute) with exactly equal
     values (no tolerance) collapse into the first of them in ``order``; if the group holds two or more different
     values, one fact per different value is kept and each carries ``covariate_conflict``. Nothing is averaged or
     dropped. Returns the facts (in ``order`` of their representative cell) and counts.
@@ -45,7 +45,7 @@ def collapse_j1(cells: Sequence[J1Cell]) -> tuple[list[J1Fact], dict]:
     groups: dict[tuple[str, str], dict[tuple, list[J1Cell]]] = {}
     for c in sorted(cells, key=lambda c: c.order):
         if not math.isfinite(c.value):
-            raise ContractError(f"J1 cell {c.ref}: non-finite value")
+            raise ContractError(f"water-covariate cell {c.ref}: non-finite value")
         groups.setdefault((c.sample_key, c.attribute), {}).setdefault((c.value, c.variant), []).append(c)
     facts: list[J1Fact] = []
     n_conflict_groups = 0
@@ -66,5 +66,5 @@ def collapse_j1(cells: Sequence[J1Cell]) -> tuple[list[J1Fact], dict]:
         "conflict_facts": n_conflict_facts,
     }
     if counts["cells"] != counts["facts"] + counts["collapsed_repeats"]:
-        raise ContractError(f"J1 collapse does not account for every cell: {counts}")
+        raise ContractError(f"water-covariate collapse does not account for every cell: {counts}")
     return facts, counts

@@ -16,12 +16,12 @@ abyss. One row is one deployment with the fluxes of several analytes.
 
 One fact per numeric cell of seven flux columns, all `mg/m**2/day`. `sd` comes from the paired column where the file has one (834 facts).
 
-| Attribute | Type / subfield | Facts |
+| Attribute | Group / type / subfield | Facts |
 |---|---|---|
-| `mouw_poc_flux` | C6 `poc_flux` | 14,055 |
-| `mouw_pon_flux` | C6 `pon_flux` | 12,067 |
-| `mouw_total_mass_flux` | C6 `total_mass_flux` | 13,418 |
-| `mouw_caco3_flux` | C6 `biogenic_silica_carbonate_flux` | 5,627 |
+| `mouw_poc_flux` | C9 `C44` `poc_flux` | 14,055 |
+| `mouw_pon_flux` | C9 `C45` `pon_flux` | 12,067 |
+| `mouw_total_mass_flux` | C9 `C46` `total_mass_flux` | 13,418 |
+| `mouw_caco3_flux` | C9 `C48` `biogenic_silica_carbonate_flux` | 5,627 |
 | `mouw_psi_flux` (particulate Si) | same | 8,046 |
 | `mouw_psio2_flux` | same | 3,515 |
 | `mouw_psioh4_flux` | same | 317 |

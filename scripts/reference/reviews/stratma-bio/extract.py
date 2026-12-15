@@ -686,7 +686,7 @@ def build_tables(
             "sample_key": d.sample_key,
             "method_key": d.method_key,
             "attribute": d.attribute,
-            "measurement_type": d.attribute.map(lambda a: ATTRIBUTE_DECL[a].measurement_type),
+            "measurement_group": d.attribute.map(lambda a: ATTRIBUTE_DECL[a].measurement_group),
             "subfield": d.table.map({t: TABLES_SPEC[t]["subfield"] for t in TABLES_SPEC}),
             "value": d.value_v,
             "units_raw": d.unit,

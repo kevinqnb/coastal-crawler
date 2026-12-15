@@ -16,7 +16,7 @@ import pytest
 
 from coastal_crawler.compilations import ContractError, add_derived_labels, validate_tables
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "tang-nitrification" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "tang-nitrification" / "extract.py"
 _spec = importlib.util.spec_from_file_location("tang_extract", _EXTRACT)
 assert _spec and _spec.loader
 tg = importlib.util.module_from_spec(_spec)
@@ -150,7 +150,7 @@ def test_j1_one_fact_per_sample(built) -> None:
 def test_rate_facts_and_units(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     k = "volumetric ammonia oxidation#0:tang_ammonia_oxidation"
-    assert tuple(f.loc[k, ["measurement_type", "subfield", "units_raw", "value", "sd"]]) == ("C5", "ammonia_oxidation", "nmol N L-1 d-1", 1.5, 0.5)
+    assert tuple(f.loc[k, ["measurement_group", "subfield", "units_raw", "value", "sd"]]) == ("C8", "ammonia_oxidation", "nmol N L-1 d-1", 1.5, 0.5)
     assert f.loc["volumetric nitrite oxidation#1:tang_nitrite_oxidation", "subfield"] == "nitrite_oxidation"
     assert pd.isna(f.loc["volumetric ammonia oxidation#1:tang_ammonia_oxidation", "sd"])
     z = f.loc["volumetric ammonia oxidation#3:tang_ammonia_oxidation"]
@@ -158,7 +158,7 @@ def test_rate_facts_and_units(built) -> None:
     assert f.loc[k, "source_row_ref"] == f"{tg.DATA_FILE}[volumetric ammonia oxidation]#data_row=0:tang_ammonia_oxidation"
     assert "volumetric ammonia oxidation#2:tang_ammonia_oxidation" not in f.index  # BDL -> skip, no fact
     ph = f.loc["volumetric ammonia oxidation#2:water_ph"]
-    assert (ph.measurement_type, ph.subfield, ph.units_raw, ph.value) == ("J1", "ph", "unitless", 7.9)
+    assert (ph.measurement_group, ph.subfield, ph.units_raw, ph.value) == ("C5", "ph", "unitless", 7.9)
     n = built[0]["fact"]
     assert set(n[n.attribute.str.startswith("water_") & (n.attribute != "water_ph")].units_raw) == {"μM"}  # U+03BC
 

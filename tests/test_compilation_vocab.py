@@ -9,7 +9,7 @@ from coastal_crawler.compilations import vocab as v
 
 
 def _fact(**kw) -> pd.DataFrame:
-    row = dict(attribute="scoc_tou", measurement_type="B5", subfield="total_o2_uptake",
+    row = dict(attribute="scoc_tou", measurement_group="B6", subfield="total_o2_uptake",
                units_raw="mmol O2 m-2 d-1")
     row.update(kw)
     return pd.DataFrame([row])
@@ -26,7 +26,7 @@ def test_good_fact_passes_and_none_subfield_allowed():
 
 @pytest.mark.parametrize("kw,match", [
     (dict(attribute="not_declared"), "no declaration"),
-    (dict(measurement_type="C1"), "measurement_type"),
+    (dict(measurement_group="C1"), "measurement_group"),
     (dict(subfield="diffusive_o2_uptake"), "subfields"),
     (dict(subfield=None), "subfields"),
     (dict(units_raw="mmol O2 m-2 h-1"), "units_raw"),
@@ -37,14 +37,20 @@ def test_bad_facts_raise(kw, match):
 
 
 def test_other_needs_note(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl(v.OTHER, frozenset({None}), frozenset({"u"})))
+    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl(v.OTHER, {None: None}, frozenset({"u"})))
     with pytest.raises(v.VocabError, match="needs a note"):
         v.check_attribute_decls()
 
 
-def test_undeclared_extension_subfield_raises(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("B5", frozenset({"made_up"}), frozenset({"u"})))
-    with pytest.raises(v.VocabError, match="made_up"):
+def test_type_id_none_needs_note(monkeypatch):
+    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("B6", {"made_up": None}, frozenset({"u"})))
+    with pytest.raises(v.VocabError, match="needs a note"):
+        v.check_attribute_decls()
+
+
+def test_malformed_type_id_raises(monkeypatch):
+    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("B6", {"made_up": "b99"}, frozenset({"u"})))
+    with pytest.raises(v.VocabError, match="not a Sheet type ID"):
         v.check_attribute_decls()
 
 
@@ -96,52 +102,41 @@ def test_label_map_rejects_bad_rows(tmp_path):
         v.load_label_maps(p)
 
 
-# ---------------------------------------------------------------- J1 and Water column
+# ---------------------------------------------------------------- Sheet groups and type IDs
 
 
-def test_j1_known_answer():
-    assert v.MEASUREMENT_TYPES["J1"] == ("Joined fields", "chemical", "state")
-    assert v.STANDARD_SUBFIELDS["J1"] == frozenset({
-        "nitrate", "nitrite", "ammonium", "phosphate", "silicate", "nitrate_nitrite", "din",
-        "ph", "dissolved_oxygen", "chlorophyll_a"})
-    assert len(v.MEASUREMENT_TYPES) == 22
+def test_groups_match_sheet_numbering_known_answer():
+    # the Sheet's numbering: C8 = nitrogen transformations, C10 = greenhouse-gas fluxes, B6 = metabolism and production
+    assert v.MEASUREMENT_GROUPS["C8"] == ("Nitrogen transformations", "chemical")
+    assert v.MEASUREMENT_GROUPS["C10"] == ("Greenhouse-gas fluxes", "chemical")
+    assert v.MEASUREMENT_GROUPS["B6"] == ("Metabolism and production", "biological")
+    assert len(v.MEASUREMENT_GROUPS) == 24 and "J1" not in v.MEASUREMENT_GROUPS
 
 
-def test_c3_extension_subfields_known_answer():
-    new = {("C3", "nitrite_flux"), ("C3", "nitrate_flux"), ("C4", "total_n2_production"),
-           ("C1", "soil_carbon_density"), ("C1", "total_inorganic_carbon")}
-    assert new <= set(v.EXTENSION_SUBFIELDS)
-    assert all(v.EXTENSION_SUBFIELDS[k] for k in new)  # each has a written reason
-    for t, s in new:
-        assert s in v.type_subfields(t)
-    v.check_attribute_decls()  # no extension duplicates a standard subfield
+def test_derive_type_ids_known_answer():
+    f = pd.DataFrame([
+        dict(attribute="scoc_dou", subfield="diffusive_o2_uptake"),
+        dict(attribute="fraction_carbon", subfield="organic_carbon"),
+        dict(attribute="fraction_carbon", subfield="total_carbon"),  # no Sheet type
+        dict(attribute="usgs_productivity", subfield=None),  # unknown method: no Sheet type
+        dict(attribute="usgs_productivity", subfield="litterfall"),
+        dict(attribute="scoc_unspecified", subfield=None),  # None subfield with a type
+        dict(attribute="water_nitrate", subfield="nitrate"),
+    ])
+    out = v.derive_type_ids(f)["type_id"].tolist()
+    assert out == ["B21", "C01", None, None, "B28", "B21", "C15"]
 
 
-def _j1_decl(subfield: str) -> v.AttrDecl:
-    return v.AttrDecl("J1", frozenset({subfield}), frozenset({"uM"}))
+def test_derive_type_ids_undeclared_subfield_raises():
+    with pytest.raises(v.VocabError, match="not declared"):
+        v.derive_type_ids(pd.DataFrame([dict(attribute="scoc_tou", subfield="diffusive_o2_uptake")]))
 
 
-def test_j1_attribute_accepted_with_legal_subfield(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "water_nitrate", _j1_decl("nitrate"))
-    v.check_attribute_decls()
-    v.check_facts(_fact(attribute="water_nitrate", measurement_type="J1", subfield="nitrate",
-                        units_raw="uM"))
-
-
-def test_j1_attribute_rejects_other_types_subfield(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "water_x", _j1_decl("ammonium_flux"))  # a C3 subfield
-    with pytest.raises(v.VocabError, match="ammonium_flux"):
-        v.check_attribute_decls()
-
-
-def test_j1_fact_with_wrong_subfield_or_type_raises(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "water_nitrate", _j1_decl("nitrate"))
-    with pytest.raises(v.VocabError, match="subfields"):
-        v.check_facts(_fact(attribute="water_nitrate", measurement_type="J1",
-                            subfield="ammonium", units_raw="uM"))
-    with pytest.raises(v.VocabError, match="measurement_type"):
-        v.check_facts(_fact(attribute="water_nitrate", measurement_type="C2",
-                            subfield="nitrate", units_raw="uM"))
+def test_water_covariates_are_c3_not_a_joined_group():
+    for a, sub, tid in (("water_nitrate", "nitrate", "C15"), ("water_ammonium", "ammonium", "C12"),
+                        ("water_o2", "dissolved_oxygen", "C07")):
+        d = v.ATTRIBUTES[a]
+        assert d.measurement_group == "C3" and dict(d.types) == {sub: tid}
 
 
 def _wc_map(tmp_path):

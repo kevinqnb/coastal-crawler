@@ -202,7 +202,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
     bw_num = [float(v) if is_num(v) else None for v in bw]  # type: ignore[arg-type]
     bw_text = [None if (is_blank(v) or is_num(v)) else norm_ws(str(v)) for v in bw]
     def loc_key(i: int) -> str:
-        # every raw label that feeds a derived label is part of the key (INTEGRATION_PLAN 3.10): the same coordinates carry
+        # every raw label that feeds a derived label is part of the key: the same coordinates carry
         # different Depth range labels in 25 cases
         lab = "" if is_blank(rng[i]) else norm_ws(str(rng[i]))
         return f"{'' if lat[i] is None else repr(lat[i])}|{'' if lon[i] is None else repr(lon[i])}|{depth[i]!r}|{lab}"
@@ -244,7 +244,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
             rows.append({
                 "source_key": SOURCE_KEY, "fact_key": f"row{i}:{attr}", "reference_key": f"ref:{ref_of[i]}",
                 "location_key": loc_key(i),
-                "sample_key": f"row{i}", "method_key": mk, "attribute": attr, "measurement_type": decl.measurement_type,
+                "sample_key": f"row{i}", "method_key": mk, "attribute": attr, "measurement_group": decl.measurement_group,
                 "subfield": next(iter(decl.subfields)), "value": x, "units_raw": unit, "sd": np.nan, "se": np.nan,
                 "n": nv, "flags": fl, "source_row_ref": f"{DATA_FILE}[{sheet_name}]#sheet_row={r}:{attr}",
             })
@@ -342,7 +342,7 @@ def build_tables(raw: pd.DataFrame, access_date: str) -> tuple[dict[str, pd.Data
         "facts": len(fact),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
         "facts_by_type_subfield": {
-            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_type", "subfield"]).size().items()
+            f"{t}|{s}": int(c) for (t, s), c in fact.groupby(["measurement_group", "subfield"]).size().items()
         },
         "numeric_cells_by_attribute": n_cells,
         "skipped": len(skips),

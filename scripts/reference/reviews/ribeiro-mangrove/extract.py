@@ -175,6 +175,8 @@ def build_tables(entries: list[dict], access_date: str) -> tuple[dict[str, pd.Da
     # location has no derived columns to supply from extract.py: write_extracted derives them (zero rows)
     tables["location"] = tables["location"].drop(columns=[
         c for c in ("habitat", "bottom_type", "setting", "salinity_zone", "modification_class") if c in tables["location"].columns])
+    # fact has no derived column to supply either (type_id): write_extracted derives it (zero rows)
+    tables["fact"] = tables["fact"].drop(columns=["type_id"])
     if len(reference) != len(entries) or len(citation) != len(entries):
         raise ContractError("reference/citation rows differ from the parsed entries")
     pt: dict[str, int] = {}

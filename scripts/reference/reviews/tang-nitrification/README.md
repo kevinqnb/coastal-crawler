@@ -11,31 +11,31 @@ nutrients and oxygen. 72 reference strings, 2,589 distinct samples.
 
 ## Facts (9,890)
 
-2,941 rates + 6,949 water-chemistry (J1) facts. Units are the header's. Nothing is converted.
+2,941 rates + 6,949 water-chemistry (`water_*`) facts. Units are the header's. Nothing is converted.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `tang_ammonia_oxidation` | C5 `ammonia_oxidation` | 2,065 | nmol N L-1 d-1 |
-| `tang_nitrite_oxidation` | C5 `nitrite_oxidation` | 876 | nmol N L-1 d-1 |
-| `water_ammonium` | J1 `ammonium` | 1,824 | μM |
-| `water_nitrite` | J1 `nitrite` | 1,890 | μM |
-| `water_nitrate` | J1 `nitrate` | 2,062 | μM |
-| `water_o2` | J1 `dissolved_oxygen` | 1,107 | μM |
-| `water_ph` | J1 `ph` | 66 | unitless |
+| `tang_ammonia_oxidation` | C8 `C41` `ammonia_oxidation` | 2,065 | nmol N L-1 d-1 |
+| `tang_nitrite_oxidation` | C8 `C42` `nitrite_oxidation` | 876 | nmol N L-1 d-1 |
+| `water_ammonium` | C3 `C12` `ammonium` | 1,824 | μM |
+| `water_nitrite` | C3 `C16` `nitrite` | 1,890 | μM |
+| `water_nitrate` | C3 `C15` `nitrate` | 2,062 | μM |
+| `water_o2` | C3 `C07` `dissolved_oxygen` | 1,107 | μM |
+| `water_ph` | C5 `C22` `ph` | 66 | unitless |
 
 `sd` is the sheet's rate SD where it is a number (1,612 facts). 34 rows have an SD but no rate fact (the rate is `BDL` or `NM`), and that SD is
 not loaded on its own.
 
 ## Water chemistry: one fact per sample and attribute
 
-The ammonia and nitrite sheets repeat the same samples with the same ambient values, so a J1 value belongs to the **sample**. A sample is
+The ammonia and nitrite sheets repeat the same samples with the same ambient values, so a water-covariate value belongs to the **sample**. A sample is
 latitude, longitude, depth and date. 9,235 nutrient and oxygen cells give 6,883 facts and 2,352 collapsed repeats, and the 66 pH cells are
 66 more facts. Where one sample has two different values (57 sample-attribute pairs), every value is loaded with `covariate_conflict`
 (141 facts) and nothing is averaged.
 
 - **The data source is not in the sample key,** unlike the plan's wording. Only without it do the plan's counts reproduce. The two sheets
   spell the same paper differently, and the same stations appear under two papers. The reference stays on the fact. Strings are never merged.
-- **J1 beside a skipped rate still loads:** 1,044 J1 facts sit on rows whose rate is `BDL` or `NM`.
+- **Water covariates beside a skipped rate still loads:** 1,044 water-covariate facts sit on rows whose rate is `BDL` or `NM`.
 - **pH** has 66 numbers (the plan said empty) and no unit anywhere. By your decision they are `water_ph` with units `unitless`.
 - **One literal NaN** in the oxygen column (ammonia sheet, row 516) is read as blank.
 - **Slots:** depth is `sample_depth_m`, with 14 samples lacking one (`depth_missing`), temperature is `water_temperature_c`, and salinity is
@@ -65,12 +65,12 @@ and their qPCR metadata). All are counted in the report.
 
 ## Missing codes and skips (938)
 
-Blank and `NA` give no value. `BDL` (below detection) and `NM` (not measured) in a rate or J1 column are skips.
+Blank and `NA` give no value. `BDL` (below detection) and `NM` (not measured) in a rate or water-covariate column are skips.
 
 | Skip | Cells |
 |---|---|
 | rates `BDL` / `NM` | ammonia 266 / 86, nitrite 119 / 15 |
-| J1 `BDL` / `NM` | 387 / 65 |
+| water covariate `BDL` / `NM` | 387 / 65 |
 
 Each `BDL` skip carries the detection-limit comments and the metadata limit where they exist. 155 of the 772 have neither.
 

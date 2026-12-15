@@ -26,7 +26,7 @@ from coastal_crawler.compilations import (
     write_extracted,
 )
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "paradis-mosaic" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "paradis-mosaic" / "extract.py"
 _spec = importlib.util.spec_from_file_location("mosaic_extract", _EXTRACT)
 assert _spec and _spec.loader
 mx = importlib.util.module_from_spec(_spec)
@@ -309,12 +309,12 @@ def test_skips_carry_detail(built) -> None:
 
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    t = lambda k: tuple(f.loc[k, ["measurement_type", "subfield", "units_raw", "attribute"]])  # noqa: E731
+    t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw", "attribute"]])  # noqa: E731
     assert t("sample_composition:1:1:1:total_organic_carbon_%") == ("C1", "organic_carbon", "%", "mosaic_organic_carbon")
     assert t("sample_composition:1:1:1:total_nitrogen_%") == ("C1", "total_nitrogen", "%", "mosaic_total_nitrogen")
     assert t("sample_composition:2:1:2:OC:TN_ratio") == ("C1", "c_n_ratio", "(blank in source)", "mosaic_oc_tn_ratio")
     assert t("sample_sediment_properties:1:1:1:clay_%_2microm") == ("G1", "clay_content", "%", "mosaic_clay_lt2um")
-    assert t("sample_sediment_properties:1:1:1:dry_bulk_density_g_cm3")[:3] == ("C1", "dry_bulk_density", "g·cm-3")
+    assert t("sample_sediment_properties:1:1:1:dry_bulk_density_g_cm3")[:3] == ("G1", "dry_bulk_density", "g·cm-3")
     assert t("sample_sediment_properties:1:1:1:porosity")[2] == "-"
     assert t("sample_sediment_properties:1:1:1:mean_grain_size_microm")[:3] == ("G1", "mean_grain_size", "µm")
     r = f.loc["sample_composition:1:1:1:total_organic_carbon_%"]

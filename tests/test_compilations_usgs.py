@@ -221,7 +221,7 @@ def test_source_row(built) -> None:
 
 def test_types_subfields_units_and_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    t = lambda k: tuple(f.loc[k, ["measurement_type", "subfield", "units_raw"]])  # noqa: E731
+    t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
     assert t("Height:row0:usgs_canopy_height") == ("B3", "canopy_height", "m")
     assert t("Biomass:row0:usgs_aboveground_biomass") == ("B2", "above_ground_biomass", "t/ha")
     assert t("soil_C_density:row0:usgs_soil_c_density") == ("C1", "soil_carbon_density", "g/cm3")

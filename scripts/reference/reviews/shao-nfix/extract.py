@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shao et al. global ocean diazotroph database v2 -> compilation-contract tables (phase 1: N2 fixation rates and J1 water values).
+"""Shao et al. global ocean diazotroph database v2 -> compilation-contract tables (phase 1: N2 fixation rates and water-covariate water values).
 
 Shao, Z., Xu, Y., Wang, H., Luo, W., Wang, L., Huang, Y., et al. (2023): Version 2 of the global ocean diazotroph database. figshare,
 doi:10.6084/m9.figshare.21677687.v3 (paper: Earth System Science Data 2023). Only ``DiazotrophsDatabase-20240109.xlsx`` (version
@@ -19,9 +19,9 @@ nothing is summed. ``Cell_Specific`` sheet: 16 organism triples (rate per cell, 
 (fmol N fmol N-1 d-1). The organism is ``sample.taxon`` with ``taxon_rank`` from ``TAXA`` (free text: genus, clade, phylum, cell_type,
 functional_group, host_of_clade).
 
-J1: nitrate (``Nitrate (µM)``, U+00B5), phosphate (``Phosphate (µM)``) and chlorophyll a (``Chlorophyll-a (mg m-3)``) give
+water-covariate: nitrate (``Nitrate (µM)``, U+00B5), phosphate (``Phosphate (µM)``) and chlorophyll a (``Chlorophyll-a (mg m-3)``) give
 ``water_nitrate``, ``water_phosphate`` and ``water_chl_a``. On the integral sheets the near-surface columns are used for the same
-attributes. The J1 sample key is reference | latitude | longitude | date | depth | family (volumetric, integral or cell). Equal values of
+attributes. The water-covariate sample key is reference | latitude | longitude | date | depth | family (volumetric, integral or cell). Equal values of
 one sample and attribute collapse (value, comparator and sd must all be equal), and different values are all loaded with
 ``covariate_conflict``. Fe, NPP and the C fixation column are not loaded (phase 2, counted). Temperature and salinity go to the sample
 slots on the volumetric and cell sheets only. On the integral sheets they are near-surface values of an integral sample and are not loaded.
@@ -489,7 +489,7 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
                 return {
                     "source_key": SOURCE_KEY, "fact_key": f"{code}#{i}:{label}", "reference_key": refkey,
                     "location_key": f"{lat!r}|{lon!r}", "sample_key": skey, "method_key": mk, "attribute": attr,
-                    "measurement_type": decl.measurement_type, "subfield": next(iter(decl.subfields)),
+                    "measurement_group": decl.measurement_group, "subfield": next(iter(decl.subfields)),
                     "value": info["value"], "value_comparator": comp, "units_raw": unit, "sd": sd, "se": np.nan, "n": None,
                     "flags": sorted(set(fl)), "source_row_ref": f"{DATA_FILE}[{sheet}]#data_row={i}:{label}",
                 }
@@ -520,7 +520,7 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
                     fl.append("qc_rejected_by_source")
                 f = make_fact(attr, j, unit, info, kind, taxon, skey, method_key(attr, taxon), fl)
                 if attr == "shao_cellular_n_content":
-                    f["measurement_type"], f["subfield"] = "other", None
+                    f["measurement_group"], f["subfield"] = "other", None
                 facts.append(f)
             for attr, j in j1_cols.items():
                 v = row[j]
@@ -543,7 +543,7 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
             if is_cell and not is_blank(row[64] if len(row) > 64 else ""):
                 unused_cells[f"{sheet}|(unnamed column 64)"] += 1
 
-    # ---- J1 facts through the collapse
+    # ---- water-covariate facts through the collapse
     j1_facts, j1_counts = collapse_j1(j1_cells)
     for jf in j1_facts:
         c = jf.cell
@@ -573,7 +573,7 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
         facts.append({
             "source_key": SOURCE_KEY, "fact_key": f"{code}#{i}:{c.attribute}", "reference_key": refkey,
             "location_key": f"{lat!r}|{lon!r}", "sample_key": c.sample_key, "method_key": mkey, "attribute": c.attribute,
-            "measurement_type": decl.measurement_type, "subfield": next(iter(decl.subfields)), "value": c.value,
+            "measurement_group": decl.measurement_group, "subfield": next(iter(decl.subfields)), "value": c.value,
             "value_comparator": comp, "units_raw": unit, "sd": sd, "se": np.nan, "n": None,
             "flags": sorted(fl), "source_row_ref": c.ref,
         })
@@ -677,7 +677,7 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
         "source_rows_by_sheet": {s: len(raw[s]) - 1 for s in [*RATE_SHEETS, CELL_SHEET]},
         "facts": len(fact),
         "facts_by_attribute": fact.attribute.value_counts().sort_index().to_dict(),
-        "facts_by_type_subfield": {f"{t}|{s}": int(c) for (t, s), c in fact.fillna({"subfield": ""}).groupby(["measurement_type", "subfield"]).size().items()},
+        "facts_by_type_subfield": {f"{t}|{s}": int(c) for (t, s), c in fact.fillna({"subfield": ""}).groupby(["measurement_group", "subfield"]).size().items()},
         "facts_by_sheet": fact.fact_key.str.split("#").str[0].value_counts().sort_index().to_dict(),
         "cells_in": n_cells_in,
         "j1_collapse": j1_counts,

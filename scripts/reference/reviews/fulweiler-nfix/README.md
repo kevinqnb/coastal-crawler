@@ -16,14 +16,14 @@ habitat.
 
 ## Facts (9,940)
 
-4,793 rates + 5,147 water-chemistry (J1) facts, with 4 skips.
+4,793 rates + 5,147 water-chemistry (`water_*`) facts, with 4 skips.
 
-| Attribute | Type / subfield | Facts |
+| Attribute | Group / type / subfield | Facts |
 |---|---|---|
-| `fulweiler_n2fix_water` (substrate `wc`) | C5 `n2_fixation` | 1,776 |
-| `fulweiler_n2fix_benthic` (`benthos` and `other`) | C7 `n2_fixation` | 3,017 |
-| `water_ammonium`, `water_nitrate`, `water_nitrite`, `water_nitrate_nitrite`, `water_din`, `water_phosphate` | J1 | 787 / 664 / 226 / 417 / 244 / 874 |
-| `water_o2`, `water_chl_a`, `water_ph` | J1 | 539 / 969 / 427 |
+| `fulweiler_n2fix_water` (substrate `wc`) | C8 `C43` `n2_fixation` | 1,776 |
+| `fulweiler_n2fix_benthic` (`benthos` and `other`) | C8 `C43` `n2_fixation` | 3,017 |
+| `water_ammonium`, `water_nitrate`, `water_nitrite`, `water_nitrate_nitrite`, `water_din`, `water_phosphate` | C3 (nitrate, ammonium, nitrite, nitrate+nitrite, phosphate; `water_din` has no Sheet type) | 787 / 664 / 226 / 417 / 244 / 874 |
+| `water_o2`, `water_chl_a`, `water_ph` | `water_o2` C3 `C07`, `water_chl_a` B1 `B01`, `water_ph` C5 `C22` | 539 / 969 / 427 |
 
 ## The fact carries the source's harmonised value
 
@@ -54,7 +54,7 @@ raises. `n` comes from `nfix_n` (68 blank).
 - **References:** `R1` to `R267` is the key. DOIs (262 of 267), authors, title and year come from the references file. The DOI of an
   associated data archive is in the method params.
 
-## Water chemistry (J1)
+## Water chemistry (`water_*`)
 
 Nine ancillary columns: ammonium, nitrate, nitrite, nitrate+nitrite, DIN, phosphate, oxygen, chlorophyll a and pH (`unitless` from the data
 dictionary). Units are the source's own spellings, so each attribute holds 2 to 13 of them, and some are areal or percent. They are **not
@@ -76,8 +76,8 @@ Conductivity, PAR, flow, residence time, water-table depth, primary production, 
 
 ## Row accounting
 
-4,793 rate rows = 4,793 rate facts. 6,036 J1 cells = 5,147 facts + 885 collapsed + 4 skipped. All 9,940 facts were checked back to their raw
-cells, the J1 count was predicted independently (5,147) and matched, three one-study checks matched, and two runs give identical tables.
+4,793 rate rows = 4,793 rate facts. 6,036 water-chemistry cells = 5,147 facts + 885 collapsed + 4 skipped. All 9,940 facts were checked back to their raw
+cells, the water-chemistry count was predicted independently (5,147) and matched, three one-study checks matched, and two runs give identical tables.
 
 ## Overlap
 

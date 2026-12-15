@@ -1,4 +1,4 @@
-"""The shared J1 collapse rule (INTEGRATION_PLAN 1.2 rule 1): ``data/compilations/_j1_collapse.py``, used directly by the
+"""The shared J1 collapse rule: ``scripts/reference/reviews/_j1_collapse.py``, used directly by the
 water-column compilations and through ``_g3_common.collapse_covariates`` by Boynton and Fulweiler.
 
 Hand-built cells with expected output stated in comments, and an equivalence test against a frozen copy of the
@@ -12,7 +12,7 @@ import random
 
 import pytest
 
-from coastal_crawler.compilations import ContractError  # also puts data/compilations on sys.path
+from coastal_crawler.compilations import ContractError  # also puts scripts/reference/reviews on sys.path
 from _g3_common import collapse_covariates  # noqa: E402
 from _g4_common import J1Cell as G4J1Cell  # noqa: E402
 from _g4_common import collapse_j1 as g4_collapse_j1  # noqa: E402

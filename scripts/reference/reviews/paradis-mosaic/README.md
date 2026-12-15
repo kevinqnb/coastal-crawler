@@ -35,17 +35,17 @@ minutes.
 
 One fact per non-null value cell. Units are the source's own.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `mosaic_organic_carbon` | C1 `organic_carbon` | 33,073 | % |
-| `mosaic_total_carbon` | C1 `total_carbon` | 13,900 | % |
-| `mosaic_total_inorganic_carbon` | C1 `total_inorganic_carbon` | 12,300 | % |
-| `mosaic_caco3` | C1 `carbonate` | 14,880 | % |
-| `mosaic_loi_organic_matter` | C1 `loi_organic_matter` | 2,730 | % |
-| `mosaic_total_nitrogen` | C1 `total_nitrogen` | 10,658 | % |
-| `mosaic_oc_tn_ratio` | C1 `c_n_ratio` | 9,998 | `(blank in source)` |
-| `mosaic_dry_bulk_density` | C1 `dry_bulk_density` | 2,067 | g·cm-3 |
-| `mosaic_porosity`, `_water_content` | C1 `porosity`, `water_content` | 2,186 / 1,445 | `-`, % |
+| `mosaic_organic_carbon` | C1 `C01` `organic_carbon` | 33,073 | % |
+| `mosaic_total_carbon` | C1 (no type) `total_carbon` | 13,900 | % |
+| `mosaic_total_inorganic_carbon` | C1 `C05` `total_inorganic_carbon` | 12,300 | % |
+| `mosaic_caco3` | C1 `C05` `carbonate` | 14,880 | % |
+| `mosaic_loi_organic_matter` | C1 `C02` `loi_organic_matter` | 2,730 | % |
+| `mosaic_total_nitrogen` | C1 `C03` `total_nitrogen` | 10,658 | % |
+| `mosaic_oc_tn_ratio` | C1 `C04` `c_n_ratio` | 9,998 | `(blank in source)` |
+| `mosaic_dry_bulk_density` | G1 `G06` `dry_bulk_density` | 2,067 | g·cm-3 |
+| `mosaic_porosity`, `_water_content` | G1 `G07` `porosity`, `G08` `water_content` | 2,186 / 1,445 | `-`, % |
 | `mosaic_gravel_content`, `_sand_`, `_silt_` | G1 content | 5,503 / 8,333 / 7,366 | % |
 | `mosaic_clay_lt4um`, `_clay_lt2um`, `_mud_content` | G1 clay and mud content | 4,334 / 3,012 / 3,165 | % |
 | `mosaic_mean_`, `_median_`, `_mode_grain_size` | G1 grain size | 2,139 / 708 / 76 | µm |

@@ -17,12 +17,12 @@ The same design as Foster: 6,658 rows (study, site, genus, year), 405 distinct `
 One fact per non-blank measurement cell. Attributes, types and subfields are Foster's; only the unit spelling differs.
 The plan quoted 14,271 values, but this file has 14,266.
 
-| Attribute | Type / subfield | Facts | Units |
+| Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
 | `seagrass_biomass_above`, `_below`, `_total` | B2 above, below, total biomass | 3,386 / 2,008 / 2,696 | g/m**2 |
-| `seagrass_shoot_density` | B3 `shoot_or_stem_density` | 3,209 | #/m**2 |
-| `seagrass_leaf_density` | B3 `leaf_density` | 146 | #/m**2 |
-| `seagrass_percent_cover` | B3 `percent_cover` | 1,285 | `%` |
+| `seagrass_shoot_density` | B2 `B05` `shoot_or_stem_density` | 3,209 | #/m**2 |
+| `seagrass_leaf_density` | B2 `B05` `leaf_density` | 146 | #/m**2 |
+| `seagrass_percent_cover` | B3 `B06` `percent_cover` | 1,285 | `%` |
 | `seagrass_production_above`, `_below` | B6 above, below ground NPP | 265 / 125 | g/m**2/day |
 | `seagrass_production_total`, `_shoot`, `_leaf` | B6 total, shoot, leaf production | 258 / 151 / 737 | g/m**2/day |
 

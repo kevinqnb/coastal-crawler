@@ -132,15 +132,15 @@ def test_source_row(built) -> None:
 
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    t = lambda k: tuple(f.loc[k, ["measurement_type", "subfield", "units_raw"]])  # noqa: E731
-    assert t("row0:chang_denitrification") == ("C4", "denitrification", R)
-    assert t("row2:chang_anammox") == ("C4", "anammox", R)
-    assert t("row3:chang_total_n2_production") == ("C4", "total_n2_production", R)
+    t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
+    assert t("row0:chang_denitrification") == ("C8", "denitrification", R)
+    assert t("row2:chang_anammox") == ("C8", "anammox", R)
+    assert t("row3:chang_total_n2_production") == ("C8", "total_n2_production", R)
     assert t("row0:chang_organic_carbon") == ("C1", "organic_carbon", "%")
     assert t("row2:chang_o2_penetration_depth") == ("C2", "o2_penetration_depth", "mm")
-    assert t("row0:water_nitrate") == ("J1", "nitrate", "μM")
-    assert t("row4:water_ammonium") == ("J1", "ammonium", "μM")
-    assert t("row0:water_o2") == ("J1", "dissolved_oxygen", "μM")
+    assert t("row0:water_nitrate") == ("C3", "nitrate", "μM")
+    assert t("row4:water_ammonium") == ("C3", "ammonium", "μM")
+    assert t("row0:water_o2") == ("C3", "dissolved_oxygen", "μM")
     assert f.loc["row2:chang_total_n2_production", "value"] == 15.02
     assert f.loc["row0:water_nitrate", "value"] == 0.0  # a real zero is a fact
     assert "row0:water_ammonium" not in f.index and "row1:water_o2" not in f.index  # na -> no fact
@@ -366,12 +366,39 @@ def test_roundtrip_global_build_and_determinism(built, tmp_path) -> None:
     build_compilations([tmp_path / "ex"], out1)
     build_compilations([tmp_path / "ex"], out2)
     q = (
-        "SELECT f.value, f.attribute, f.units_raw, f.measurement_type, l.habitat, l.water_depth_m "
+        "SELECT f.value, f.attribute, f.units_raw, f.measurement_group, l.habitat, l.water_depth_m "
         "FROM measurement_fact f JOIN location_dim l USING (location_id) ORDER BY f.measurement_id"
     )
     r1 = duckdb.connect(str(out1), read_only=True).execute(q).fetchall()
     r2 = duckdb.connect(str(out2), read_only=True).execute(q).fetchall()
-    assert r1 == r2 and len(r1) == 22 and {r[3] for r in r1} == {"C1", "C2", "C4", "J1"}
+    assert r1 == r2 and len(r1) == 22 and {r[3] for r in r1} == {"C1", "C2", "C3", "C8"}
+
+
+def test_type_id_derived_known_answer_and_guarded(built, tmp_path) -> None:
+    tables, _, _ = built
+    write_extracted(tables, tmp_path / "ex")
+    back = read_extracted(tmp_path / "ex")
+    f = back["fact"].set_index("fact_key")
+    ids = lambda k: f.loc[k, "type_id"]  # noqa: E731
+    assert ids("row0:chang_denitrification") == "C35" and ids("row2:chang_anammox") == "C37"
+    assert ids("row0:chang_organic_carbon") == "C01" and ids("row2:chang_o2_penetration_depth") == "C09"
+    assert ids("row0:water_nitrate") == "C15" and ids("row4:water_ammonium") == "C12"
+    assert pd.isna(ids("row3:chang_total_n2_production"))  # the Sheet has no type for it (declared with a note)
+    # an extract.py must not supply it
+    with pytest.raises(ContractError, match="derived columns supplied"):
+        write_extracted({**tables, "fact": tables["fact"].assign(type_id="C35")}, tmp_path / "ex2")
+    # parquet whose type_id disagrees with the declarations is stale
+    stale = back["fact"].copy()
+    stale.loc[stale.fact_key == "row0:chang_denitrification", "type_id"] = "C37"
+    d = tmp_path / "ex3"
+    import shutil
+
+    shutil.copytree(tmp_path / "ex", d)
+    con = duckdb.connect()
+    con.register("t", stale)
+    con.execute(f"COPY (SELECT * REPLACE (CAST(value_comparator AS VARCHAR) AS value_comparator) FROM t) TO '{d}/fact.parquet' (FORMAT parquet)")
+    with pytest.raises(ContractError, match="stale"):
+        read_extracted(d)
 
 
 def test_build_is_deterministic() -> None:

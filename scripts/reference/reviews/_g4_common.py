@@ -1,7 +1,7 @@
 """Helpers shared by the group-4 (water-column) compilations: tang-nitrification, shao-nfix, mouw-carbon,
 francesco-phytoplankton, jorgensen-oxygen.
 
-Kept apart from the per-compilation ``extract.py`` files. The J1 collapse rule itself lives in ``_j1_collapse.py`` (shared
+Kept apart from the per-compilation ``extract.py`` files. The water-covariate collapse rule itself lives in ``_j1_collapse.py`` (shared
 with group 3's compilations); ``J1Cell`` and ``collapse_j1`` are re-exported here. Pure functions, no I/O.
 """
 

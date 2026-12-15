@@ -111,7 +111,7 @@ Jorgensen's own labels, passed through as flags.
 | Flag | Meaning | Facts (where) | What to do |
 |---|---|---|---|
 | `duplicate_source_row` | The row is identical to another row in the source (every member of the group is flagged). Some may be genuine replicates. | **2,176**: stratma-bio 1,398, strydom-seagrass 283, foster-seagrass 236, fulweiler-nfix 173, 3 more | Keep one per group if you need to remove duplicates. |
-| `covariate_conflict` | One sample has two different values of the same water-chemistry (J1) attribute. Both are loaded. | **580**: fulweiler-nfix 268, tang-nitrification 141, shao-nfix 133, boynton-flux 36, 1 more | Choose one or average, deliberately. |
+| `covariate_conflict` | One sample has two different values of the same water-chemistry (`water_*`) attribute. Both are loaded. | **580**: fulweiler-nfix 268, tang-nitrification 141, shao-nfix 133, boynton-flux 36, 1 more | Choose one or average, deliberately. |
 
 ## References
 

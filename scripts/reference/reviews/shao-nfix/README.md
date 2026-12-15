@@ -15,20 +15,20 @@ Shao, Z., Xu, Y., Wang, H., Luo, W., Wang, L., Huang, Y., et al. (2023). *Versio
 
 | Group | Attributes | Facts |
 |---|---|---|
-| Rates by fraction (C5 `n2_fixation`) | `shao_n2fix_total` 10,479, `_whole_seawater` 9,306, `_trichodesmium` 1,027, `_lt10um` 663, `_heterocyst` 342, `_gt10um` 235, `_light` 149, `_dark` 162 | 22,363 |
+| Rates by fraction (C8 `C43` `n2_fixation`) | `shao_n2fix_total` 10,479, `_whole_seawater` 9,306, `_trichodesmium` 1,027, `_lt10um` 663, `_heterocyst` 342, `_gt10um` 235, `_light` 149, `_dark` 162 | 22,363 |
 | Per-cell rates (Cell_Specific sheet) | `shao_n2fix_per_cell` 512, `shao_n2fix_per_cellular_n` 537 | 1,049 |
 | Cell nitrogen content (`other`) | `shao_cellular_n_content` | 515 |
-| Water chemistry (J1) | `water_nitrate` 3,014, `water_phosphate` 2,912, `water_chl_a` 2,371 | 8,297 |
+| Water chemistry (`water_*`) | `water_nitrate` 3,014, `water_phosphate` 2,912, `water_chl_a` 2,371 | 8,297 |
 
 - **Units** are the sheet headers': `μmol N m-3 d-1` and `m-3 h-1` (volumetric sheets), `μmol N m-2 d-1` and `m-2 h-1` (integral sheets, with the
-  U+03BC micro sign), and `fmol N cell-1 d-1` and `fmol N fmol N-1 d-1` (per-cell sheet). The J1 nitrate and phosphate use `µM` (U+00B5), a
+  U+03BC micro sign), and `fmol N cell-1 d-1` and `fmol N fmol N-1 d-1` (per-cell sheet). The water nitrate and phosphate use `µM` (U+00B5), a
   separate declared string from Chang and Tang's `μM`. The `Total` and the fractions sit in the same row, so do not sum them. The light and dark
   attributes also set `method.light_dark`.
 - **Cell_Specific sheet:** each organism has three columns: a rate per cell, the cell's nitrogen content, and the rate relative to that
   nitrogen. The organism is `sample.taxon`, with `taxon_rank` `genus` (Trichodesmium, Richelia, Calothrix), `clade` (UCYN-A, A1, A2, B, C),
   `host_of_clade`, `cell_type`, `phylum` or `functional_group`. Nitrogen content is `other`, with a note. Its Notes cells (organism names and
   numbers) are copied verbatim and not parsed.
-- **Water chemistry (J1):** one fact per sample and attribute, using the shared collapse code. 8,374 cells give 8,297 facts and 77 collapsed
+- **Water chemistry (`water_*`):** one fact per sample and attribute, using the shared collapse code. 8,374 cells give 8,297 facts and 77 collapsed
   repeats. 64 sample-attribute groups hold different values, so 133 facts carry `covariate_conflict`. The sample key is reference,
   coordinates, date, depth and sheet family. On the integral sheets, the near-surface nitrate, phosphate and chlorophyll are used.
 

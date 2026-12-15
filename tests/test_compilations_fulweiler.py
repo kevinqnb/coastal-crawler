@@ -24,7 +24,7 @@ from coastal_crawler.compilations import (
     write_extracted,
 )
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "fulweiler-nfix" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "fulweiler-nfix" / "extract.py"
 _spec = importlib.util.spec_from_file_location("fulweiler_extract", _EXTRACT)
 assert _spec and _spec.loader
 fx = importlib.util.module_from_spec(_spec)
@@ -160,9 +160,9 @@ def test_source_row(built) -> None:
 
 def test_rate_facts(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    t = lambda k: tuple(f.loc[k, ["measurement_type", "subfield", "attribute", "units_raw"]])  # noqa: E731
-    assert t("N1:fulweiler_n2fix_benthic") == ("C7", "n2_fixation", "fulweiler_n2fix_benthic", M2)
-    assert t("N3:fulweiler_n2fix_water") == ("C5", "n2_fixation", "fulweiler_n2fix_water", L1)
+    t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "attribute", "units_raw"]])  # noqa: E731
+    assert t("N1:fulweiler_n2fix_benthic") == ("C8", "n2_fixation", "fulweiler_n2fix_benthic", M2)
+    assert t("N3:fulweiler_n2fix_water") == ("C8", "n2_fixation", "fulweiler_n2fix_water", L1)
     assert t("N5:fulweiler_n2fix_benthic")[3] == "umol-n g-1 h-1"  # 'other' substrate -> benthic attribute
     assert f.loc["N1:fulweiler_n2fix_benthic", "value"] == 1.5 and f.loc["N3:fulweiler_n2fix_water", "value"] == 3e-6
     assert f.loc["N1:fulweiler_n2fix_benthic", "sd"] == 0.2 and pd.isna(f.loc["N1:fulweiler_n2fix_benthic", "se"])
@@ -202,7 +202,7 @@ def test_flags(built) -> None:
 def test_j1(built) -> None:
     tables, _, _ = built
     f = tables["fact"]
-    j = f[f.measurement_type == "J1"].set_index(["attribute", "value"])
+    j = f[f.attribute.str.startswith("water_")].set_index(["attribute", "value"])
     assert j.loc[("water_ammonium", 1.5), "units_raw"] == "um" and j.loc[("water_ammonium", 1.5), "subfield"] == "ammonium"
     assert j.loc[("water_ammonium", 1.5), "source_row_ref"] == "aquatic_N2fix_ancillary.csv#data_row=0:water_ammonium"
     assert j.loc[("water_ammonium", 4.0), "units_raw"] == "umol l-1" and j.loc[("water_ammonium", 4.0), "source_row_ref"].endswith("data_row=2:water_ammonium")
@@ -346,11 +346,11 @@ def test_roundtrip_global_build_and_determinism(built, tmp_path) -> None:
     out1, out2 = tmp_path / "a.duckdb", tmp_path / "b.duckdb"
     build_compilations([tmp_path / "ex"], out1)
     build_compilations([tmp_path / "ex"], out2)
-    q = ("SELECT f.attribute, f.value, f.units_raw, f.measurement_type, l.habitat FROM measurement_fact f "
+    q = ("SELECT f.attribute, f.value, f.units_raw, f.measurement_group, l.habitat FROM measurement_fact f "
          "JOIN location_dim l USING (location_id) ORDER BY f.measurement_id")
     r1 = duckdb.connect(str(out1), read_only=True).execute(q).fetchall()
     r2 = duckdb.connect(str(out2), read_only=True).execute(q).fetchall()
-    assert r1 == r2 and len(r1) == 12 and {r[3] for r in r1} == {"C5", "C7", "J1"}
+    assert r1 == r2 and len(r1) == 12 and {r[3] for r in r1} == {"C8", "C3", "C5"}
     assert sum(1 for r in r1 if r[4] == "Water column") == 6  # rate facts N3, N4, N6 + J1 NH4, DO, DO of sample N3/N4
 
 

@@ -635,7 +635,7 @@ def build_tables(
                 facts.append({
                     "source_key": SOURCE_KEY, "fact_key": f"{tbl}:{sid}:{mat}:{rep}:{col}", "reference_key": rkey,
                     "location_key": f"core:{cid}", "sample_key": f"sample:{sid}", "method_key": mkey,
-                    "attribute": spec.attribute, "measurement_type": decl.measurement_type,
+                    "attribute": spec.attribute, "measurement_group": decl.measurement_group,
                     "subfield": next(iter(decl.subfields)), "value": value, "units_raw": units, "sd": np.nan if err_val is None else err_val, "se": np.nan,
                     "n": None, "flags": sorted(flags), "source_row_ref": ref,
                 })

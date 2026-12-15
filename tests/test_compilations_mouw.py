@@ -15,7 +15,7 @@ import pytest
 
 from coastal_crawler.compilations import ContractError, add_derived_labels, validate_tables
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "mouw-carbon" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "mouw-carbon" / "extract.py"
 _spec = importlib.util.spec_from_file_location("mouw_extract", _EXTRACT)
 assert _spec and _spec.loader
 mw = importlib.util.module_from_spec(_spec)
@@ -114,7 +114,7 @@ def test_counts(built) -> None:
 def test_values_units_sd_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     r = f.loc["row1:mouw_total_mass_flux"]
-    assert (r.measurement_type, r.subfield, r.units_raw, r.value, r.sd) == ("C6", "total_mass_flux", "mg/m**2/day", 160.15, 2.0)
+    assert (r.measurement_group, r.subfield, r.units_raw, r.value, r.sd) == ("C9", "total_mass_flux", "mg/m**2/day", 160.15, 2.0)
     assert f.loc["row1:mouw_poc_flux", "sd"] == 0.5 and pd.isna(f.loc["row1:mouw_pon_flux", "sd"])
     assert f.loc["row2:mouw_caco3_flux", "subfield"] == "biogenic_silica_carbonate_flux"
     assert f.loc["row1:mouw_psi_flux", "source_row_ref"] == "datasets/GO_flux.tab#data_row=1:mouw_psi_flux"

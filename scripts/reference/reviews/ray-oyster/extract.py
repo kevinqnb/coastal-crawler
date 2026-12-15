@@ -295,7 +295,7 @@ def build_tables(sed: pd.DataFrame, oy: pd.DataFrame, access_date: str) -> tuple
                         "sample_key": skey,
                         "method_key": mkey,
                         "attribute": attr,
-                        "measurement_type": decl.measurement_type,
+                        "measurement_group": decl.measurement_group,
                         "subfield": next(iter(decl.subfields)),
                         "value": value,
                         "units_raw": sh["units"],

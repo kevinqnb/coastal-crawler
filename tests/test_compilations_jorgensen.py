@@ -15,7 +15,7 @@ import pytest
 
 from coastal_crawler.compilations import ContractError, add_derived_labels, validate_tables
 
-_EXTRACT = Path(__file__).resolve().parents[1] / "data" / "compilations" / "jorgensen-oxygen" / "extract.py"
+_EXTRACT = Path(__file__).resolve().parents[1] / "scripts" / "reference" / "reviews" / "jorgensen-oxygen" / "extract.py"
 _spec = importlib.util.spec_from_file_location("jorgensen_extract", _EXTRACT)
 assert _spec and _spec.loader
 jo = importlib.util.module_from_spec(_spec)
@@ -84,8 +84,8 @@ def test_counts(built) -> None:
 def test_values_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     r = f.loc["row2:jorgensen_dou"]
-    assert (r.measurement_type, r.subfield, r.units_raw, r.value) == ("B5", "diffusive_o2_uptake", "mmol m-2 d-1", 1.0)
-    assert tuple(f.loc["row2:jorgensen_opd", ["measurement_type", "subfield", "units_raw", "value"]]) == ("C2", "o2_penetration_depth", "mm", 3.5)
+    assert (r.measurement_group, r.subfield, r.units_raw, r.value) == ("B6", "diffusive_o2_uptake", "mmol m-2 d-1", 1.0)
+    assert tuple(f.loc["row2:jorgensen_opd", ["measurement_group", "subfield", "units_raw", "value"]]) == ("C2", "o2_penetration_depth", "mm", 3.5)
     assert f.loc["row0:jorgensen_tou", "source_row_ref"] == f"{jo.DATA_FILE}[Sheet1]#sheet_row=5:jorgensen_tou"
     assert f.loc["row5:jorgensen_tou", "source_row_ref"].endswith("#sheet_row=16:jorgensen_tou")
     assert "row3:jorgensen_opd" not in f.index and "row3:jorgensen_dou" in f.index
