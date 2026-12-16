@@ -15,4 +15,4 @@ kind: build
 The compilations layer now follows the Sheet's measurement groups (renumbered; `J1` and the macrofauna group are gone) and adds a derived `fact.type_id` for the Sheet's fine-grained type, declared per (attribute, subfield) in `compilation_vocab.ATTRIBUTES` and NULL, with a written note, where the Sheet has no type. `fact.measurement_type` is renamed `measurement_group`. `src/coastal_crawler/compilations.py` derives and checks `type_id` on write and read. All nine compilations were re-extracted and rebuilt; per-(source, attribute, subfield) fact counts and value sums are identical to the previous build. The compilations README and the per-source READMEs and docstrings were refreshed for the new layout, and the stale integration plan was deleted. The review tab was updated from the built data and pushed. No config files were touched (not a run).
 
 ### Commits
-20bcc3b Align compilations vocabulary with the shared vocabulary Sheet
+0abe50f Align compilations vocabulary with the shared vocabulary Sheet
