@@ -3,32 +3,32 @@ cloern-phytoplankton,cloern_appp_median,B23,K10,const:phytoplankton (community),
 cloern-phytoplankton,cloern_appp_median,B23,K01,col:method.technique,
 cloern-phytoplankton,cloern_appp_median,B23,K12,none,the whole phytoplankton community is measured; no part or pool is given
 cloern-phytoplankton,cloern_appp_median,B23,K06,none,annual depth-integrated production; the table gives no integration depth
-cloern-phytoplankton,cloern_appp_median,B23,K04,none,depth-integrated annual value; no sampling depth is given
+cloern-phytoplankton,cloern_appp_median,B23,K04,na,an annual depth-integrated value is not taken at one sampling depth
 cloern-phytoplankton,cloern_appp_median,B23,K13,none,units are g C; no mass basis is stated
 tang-nitrification,tang_ammonia_oxidation,C41,K02,const:water column,rates are measured on seawater samples; the source states no other medium
 tang-nitrification,tang_ammonia_oxidation,C41,K01,col:method.technique,the metadata sheet's Method column
-tang-nitrification,tang_ammonia_oxidation,C41,K06,none,volumetric rates (per litre); the source gives no integration depth
+tang-nitrification,tang_ammonia_oxidation,C41,K06,na,a volumetric rate (per litre of water) has no integration depth
 tang-nitrification,tang_ammonia_oxidation,C41,K17,none,"the metadata sheet's 'Substrate kinetic experiment' flag is per study (a kinetic series was run), not per rate, so it is not an assay type for each rate; related keys (Substrate kinetic experiment, Final tracer concentration, in-situ light/temperature simulation) are listed in section 6"
 tang-nitrification,tang_ammonia_oxidation,C41,K29,params:Incubation time (hours)|h,"text kept as given: some entries are time series (0, 6, 12, 24 and 48) or ranges (3 to 6)"
-tang-nitrification,tang_ammonia_oxidation,C41,K30,params:Tracer,the Tracer column only; the tracer concentration (Final tracer concentration (nM)) and enrichment (Tracer enrichment (%)) are not included in this row (see section 6)
+tang-nitrification,tang_ammonia_oxidation,C41,K30,params:Tracer+Final tracer concentration (nM)+Tracer enrichment (%),"composite: the tracer with its concentration and enrichment, each part verbatim and labelled by the source header; reported if any part is present"
 tang-nitrification,tang_nitrite_oxidation,C42,K02,const:water column,rates are measured on seawater samples; the source states no other medium
 tang-nitrification,tang_nitrite_oxidation,C42,K01,col:method.technique,the metadata sheet's Method column
-tang-nitrification,tang_nitrite_oxidation,C42,K06,none,volumetric rates (per litre); the source gives no integration depth
+tang-nitrification,tang_nitrite_oxidation,C42,K06,na,a volumetric rate (per litre of water) has no integration depth
 tang-nitrification,tang_nitrite_oxidation,C42,K17,none,"the metadata sheet's 'Substrate kinetic experiment' flag is per study (a kinetic series was run), not per rate, so it is not an assay type for each rate; related keys (Substrate kinetic experiment, Final tracer concentration, in-situ light/temperature simulation) are listed in section 6"
 tang-nitrification,tang_nitrite_oxidation,C42,K29,params:Incubation time (hours)|h,"text kept as given: some entries are time series (0, 6, 12, 24 and 48) or ranges (3 to 6)"
-tang-nitrification,tang_nitrite_oxidation,C42,K30,params:Tracer,the Tracer column only; the tracer concentration (Final tracer concentration (nM)) and enrichment (Tracer enrichment (%)) are not included in this row (see section 6)
+tang-nitrification,tang_nitrite_oxidation,C42,K30,params:Tracer+Final tracer concentration (nM)+Tracer enrichment (%),"composite: the tracer with its concentration and enrichment, each part verbatim and labelled by the source header; reported if any part is present"
 tang-nitrification,water_ammonium,C12,K02,const:water column,seawater samples
 tang-nitrification,water_ammonium,C12,K03,none,the source gives a depth (K04) but no water-column position category
 tang-nitrification,water_ammonium,C12,K04,col:sample.sample_depth_m|m,the Depth (m) column
-tang-nitrification,water_ammonium,C12,K05,none,water-column sample; no sediment depth interval
+tang-nitrification,water_ammonium,C12,K05,na,a water-column sample has no sediment depth interval
 tang-nitrification,water_nitrate,C15,K02,const:water column,seawater samples
 tang-nitrification,water_nitrate,C15,K03,none,the source gives a depth (K04) but no water-column position category
 tang-nitrification,water_nitrate,C15,K04,col:sample.sample_depth_m|m,the Depth (m) column
-tang-nitrification,water_nitrate,C15,K05,none,water-column sample; no sediment depth interval
+tang-nitrification,water_nitrate,C15,K05,na,a water-column sample has no sediment depth interval
 tang-nitrification,water_nitrite,C16,K02,const:water column,seawater samples
 tang-nitrification,water_nitrite,C16,K03,none,the source gives a depth (K04) but no water-column position category
 tang-nitrification,water_nitrite,C16,K04,col:sample.sample_depth_m|m,the Depth (m) column
-tang-nitrification,water_nitrite,C16,K05,none,water-column sample; no sediment depth interval
+tang-nitrification,water_nitrite,C16,K05,na,a water-column sample has no sediment depth interval
 tang-nitrification,water_o2,C07,K02,const:water column,seawater samples
 tang-nitrification,water_o2,C07,K03,const:at a stated depth,"K04 (sampling depth) is reported on all 1107 dissolved-oxygen facts, so the position is 'at a stated depth'; kept as none for the other water types because 13-14 of their facts have no depth"
 tang-nitrification,water_o2,C07,K04,col:sample.sample_depth_m|m,the Depth (m) column
@@ -37,5 +37,5 @@ tang-nitrification,water_ph,C22,K21,none,the pH column states no scale
 tang-nitrification,water_ph,C22,K02,const:water column,seawater samples
 tang-nitrification,water_ph,C22,K09,none,no temperature at which pH was measured is given
 tang-nitrification,water_ph,C22,K03,none,the source gives a depth (K04) but no water-column position category
-tang-nitrification,water_ph,C22,K05,none,water-column sample; no sediment depth interval
+tang-nitrification,water_ph,C22,K05,na,a water-column sample has no sediment depth interval
 tang-nitrification,water_ph,C22,K01,none,no pH method column

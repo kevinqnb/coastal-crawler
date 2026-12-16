@@ -34,7 +34,8 @@ STATUSES = frozenset({REPORTED, NOT_REPORTED})
 # why a not_reported row has no value. ``unresolved_in_extraction``: the source may well give it but our own join
 # failed (e.g. a method row that could not be matched), which is not the same as the source leaving it blank.
 NOT_REPORTED_DETAILS = frozenset(
-    {"blank_in_source", "no_field_in_source", "not_stated_in_paper", "model_omitted", "unresolved_in_extraction"}
+    {"blank_in_source", "no_field_in_source", "not_applicable", "not_stated_in_paper", "model_omitted",
+     "unresolved_in_extraction"}
 )
 # where a reported value came from
 ORIGINS = frozenset({"row", "attribute", "subfield", "derived", "model"})

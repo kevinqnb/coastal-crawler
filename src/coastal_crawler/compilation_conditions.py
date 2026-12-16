@@ -66,7 +66,7 @@ class MapError(Exception):
 
 @dataclass(frozen=True)
 class FieldSpec:
-    kind: str  # none / const / subfield / col / range / params
+    kind: str  # none / na / const / subfield / col / range / params (one key, or several joined as a composite)
     raw: str
     table: str | None = None
     columns: tuple[str, ...] = ()  # column names (col: one, range: two) or the params key
@@ -76,8 +76,8 @@ class FieldSpec:
 
 def parse_field(raw: str) -> FieldSpec:
     """Parse one field cell of the map; raise MapError on anything outside the grammar."""
-    if raw == "none":
-        return FieldSpec("none", raw)
+    if raw in ("none", "na"):
+        return FieldSpec(raw, raw)
     if raw == "subfield":
         return FieldSpec("subfield", raw)
     kind, sep, rest = raw.partition(":")
@@ -90,9 +90,14 @@ def parse_field(raw: str) -> FieldSpec:
         raise MapError(f"bad field {raw!r}: empty units")
     u = units or None
     if kind == "params":
-        if body == "":
+        keys = tuple(body.split("+"))
+        if any(k == "" for k in keys):
             raise MapError(f"bad field {raw!r}")
-        return FieldSpec("params", raw, table="method", columns=(body,), units=u)
+        if len(keys) > 1 and u is not None:
+            raise MapError(f"bad field {raw!r}: a composite (several keys) cannot declare units")
+        if len(set(keys)) != len(keys):
+            raise MapError(f"bad field {raw!r}: repeated key")
+        return FieldSpec("params", raw, table="method", columns=keys, units=u)
     if kind in ("col", "range"):
         table, dot, cols = body.partition(".")
         names = tuple(cols.split(","))
@@ -132,7 +137,7 @@ def load_condition_map(path: Path = CONDITION_MAP_CSV) -> dict[MapKey, MapRow]:
             spec = parse_field(field)
         except MapError as e:
             raise MapError(f"{path} line {i}: {e}") from e
-        if spec.kind in ("none", "const") and note.strip() == "":
+        if spec.kind in ("none", "na", "const") and note.strip() == "":
             raise MapError(f"{path} line {i}: a {spec.kind} row needs a note saying why")
         out[key] = MapRow(spec, note)
     return out
@@ -213,6 +218,8 @@ def evaluate_field(
     idx = facts.index
     if spec.kind == "none":
         return _not_reported(idx, "no_field_in_source", spec.raw)
+    if spec.kind == "na":
+        return _not_reported(idx, "not_applicable", spec.raw)
     if spec.kind == "const":
         return _frame(idx, status="reported", detail=None, origin="attribute", value_text=spec.text, value_num=None,
                       value_lo=None, value_hi=None, units_raw=None, source_field=spec.raw)
@@ -234,11 +241,25 @@ def evaluate_field(
         blank_detail: pd.Series | str = facts["method.method_status"].map(_METHOD_BLANK_DETAIL)
     else:
         blank_detail = "blank_in_source"
+    def as_value(v: object) -> object:
+        if v is None or isinstance(v, (str, int, float)) and not isinstance(v, bool):
+            return v
+        return str(v).lower() if isinstance(v, bool) else json.dumps(v, sort_keys=True)
+
+    if spec.kind == "params" and len(spec.columns) > 1:
+        # composite: each present part verbatim and labelled by its key; reported if any part is present
+        def join(d: dict[str, object]) -> str | None:
+            parts = []
+            for key in spec.columns:
+                v = as_value(d.get(key))
+                if v is None or (isinstance(v, float) and v != v) or (isinstance(v, str) and v.strip() == ""):
+                    continue
+                parts.append(f"{key}={v}")
+            return "; ".join(parts) or None
+
+        return _num_or_text(params.map(join).astype(object), None, spec.raw, blank_detail)
     if spec.kind == "params":
-        vals = params.map(lambda d: d.get(spec.columns[0]))
-        vals = vals.map(lambda v: v if v is None or isinstance(v, (str, int, float)) and not isinstance(v, bool)
-                        else (str(v).lower() if isinstance(v, bool) else json.dumps(v, sort_keys=True)))
-        return _num_or_text(vals, spec.units, spec.raw, blank_detail)
+        return _num_or_text(params.map(lambda d: as_value(d.get(spec.columns[0]))), spec.units, spec.raw, blank_detail)
     assert spec.table is not None
     if spec.kind == "col":
         return _num_or_text(col(spec.table, spec.columns[0]), spec.units, spec.raw, blank_detail)

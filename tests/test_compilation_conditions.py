@@ -59,7 +59,8 @@ def cmap(over: dict | None = None) -> dict:
 
 
 def derive(**kw):
-    return derive_source_conditions(GLOB, "S", kw.pop("cmap", None) or cmap(), TC, **kw)
+    g = kw.pop("g", GLOB)
+    return derive_source_conditions(g, "S", kw.pop("cmap", None) or cmap(), TC, **kw)
 
 
 def row(df, mid, k):
@@ -121,6 +122,31 @@ def test_none_const_and_subfield():
     assert (row(df, 2, "K05")["value_text"], row(df, 2, "K05")["origin"]) == ("part", "subfield")
 
 
+def test_na_is_not_applicable_and_needs_a_note(tmp_path):
+    df = derive(cmap=cmap({("S", "a1", "T1", "K09"): "na"}))
+    r = row(df, 1, "K09")
+    assert (r["status"], r["detail"], r["origin"], r["source_field"]) == ("not_reported", "not_applicable", None, "na")
+    assert row(df, 2, "K09")["detail"] == "not_applicable"  # whatever the method join did: it does not apply
+    p = tmp_path / "m.csv"
+    p.write_text("source_key,attribute,type_id,condition_id,field,note\nS,a,T1,K01,na,\n")
+    with pytest.raises(MapError, match="needs a note"):
+        load_condition_map(p)
+
+
+def test_composite_params_joins_labelled_parts_verbatim():
+    g = {**GLOB, "method": GLOB["method"].assign(params=[
+        json.dumps({"dur": "24", "note": "x"}), json.dumps({"dur": "", "note": "only note"}), "{}"])}
+    df = derive(g=g, cmap=cmap({("S", "a1", "T1", "K09"): "params:dur+note+absent"}))
+    a, b = row(df, 1, "K09"), row(df, 2, "K09")
+    assert (a["status"], a["value_text"], a["units_raw"], a["origin"]) == ("reported", "dur=24; note=x", None, "row")
+    assert (b["status"], b["value_text"]) == ("reported", "note=only note")  # blank part left out, one is enough
+    assert a["source_field"] == "params:dur+note+absent"
+    g = {**GLOB, "method": GLOB["method"].assign(params=["{}", "{}", "{}"])}
+    df = derive(g=g, cmap=cmap({("S", "a1", "T1", "K09"): "params:dur+note"}))
+    assert (row(df, 1, "K09")["status"], row(df, 1, "K09")["detail"]) == ("not_reported", "blank_in_source")
+    assert row(df, 2, "K09")["detail"] == "unresolved_in_extraction"  # all parts missing, join failed
+
+
 def test_output_is_ordered_and_deterministic():
     a, b = derive(), derive()
     assert a.equals(b)
@@ -159,7 +185,7 @@ def test_unknown_source_status_and_untyped_fact_raise():
 
 
 @pytest.mark.parametrize("raw", ["", "nope", "col:method", "col:bogus.x", "col:method.a,b", "range:sample.a",
-                                 "params:", "col:sample.x|", "const:"])
+                                 "params:", "col:sample.x|", "const:", "params:a+", "params:+a", "params:a+b|h", "params:a+a"])
 def test_parse_field_rejects(raw):
     with pytest.raises(MapError):
         parse_field(raw)

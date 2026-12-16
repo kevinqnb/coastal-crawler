@@ -174,3 +174,10 @@ def test_committed_files_load_and_are_self_consistent():
     assert all(TYPE_ID_PATTERN.fullmatch(t) for t in tc.type_ids)
     assert all(CONDITION_ID_PATTERN.fullmatch(k) for k in tc.condition_ids)
     assert any(tc.required_for(t) for t in tc.type_ids)
+
+
+def test_not_applicable_is_a_valid_not_reported_detail():
+    rows = [nrep("f1", "K01", "not_applicable"), nrep("f1", "K05")]
+    assert validate_condition_rows({"f1": "T1"}, rows, TC) == []
+    bad = [nrep("f1", "K01", "not_applicable_typo"), nrep("f1", "K05")]
+    assert [v.code for v in validate_condition_rows({"f1": "T1"}, bad, TC)] == ["bad_detail"]
