@@ -113,8 +113,8 @@ The shared vocabulary Sheet is the source of truth for measurement groups and ty
 Sheet). Because the Sheet renumbers, a code means what the Sheet says it means at the time of the build; a fact whose group disagrees with its
 declaration raises.
 
-**Measurement groups** (`fact.measurement_group`: a Sheet group ID, such as `C8`, `C10` or `B6`, or `other`; 24 groups in four domains:
-geological G, chemical C, biological B, physical P). **Measurement types** (`fact.type_id`: a Sheet type ID such as `C35`, `B03` or `G06`) sit
+**Measurement groups** (`fact.measurement_group`: a Sheet group ID, `Gr1` to `Gr24`, or `other`; 24 groups in four domains:
+geological, chemical, biological, physical, recorded in the Sheet's Domain column). **Measurement types** (`fact.type_id`: a Sheet type ID such as `C35`, `B03` or `G06`) sit
 one level below. Which group a type belongs to is recorded in the Sheet, not here. `type_id` is derived from the attribute declaration and the
 fact's `subfield`; an `extract.py` supplies only `measurement_group` and `subfield` (supplying `type_id` raises), and `read_extracted` recomputes it
 and raises if the parquet is stale.
@@ -125,7 +125,7 @@ written note; such facts keep their group. These are the candidates for new Shee
 group".
 
 **Water covariates.** Water concentrations measured beside a rate (nitrate, nitrite, ammonium, phosphate, silicate, nitrate+nitrite, DIN, pH,
-dissolved oxygen, chlorophyll a) are `water_*` attributes, typed as the Sheet types for those quantities (groups C3, C5 and B1). The Sheet has no
+dissolved oxygen, chlorophyll a) are `water_*` attributes, typed as the Sheet types for those quantities (groups Gr5, Gr7 and Gr13). The Sheet has no
 separate joined-fields group; the `water_` prefix marks them as covariates that can later be set beside, or replaced by, the External Data layers
 (WOD, GLODAP). **Only water concentrations go here** (water column, overlying or bottom water). Sediment values are other types, and bottom-water
 O2 beside a benthic rate stays in the `bottom_water_o2` slot. `water_*` attributes are shared across compilations, and each adds its own verbatim

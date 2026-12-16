@@ -310,13 +310,13 @@ def test_skips_carry_detail(built) -> None:
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw", "attribute"]])  # noqa: E731
-    assert t("sample_composition:1:1:1:total_organic_carbon_%") == ("C1", "organic_carbon", "%", "mosaic_organic_carbon")
-    assert t("sample_composition:1:1:1:total_nitrogen_%") == ("C1", "total_nitrogen", "%", "mosaic_total_nitrogen")
-    assert t("sample_composition:2:1:2:OC:TN_ratio") == ("C1", "c_n_ratio", "(blank in source)", "mosaic_oc_tn_ratio")
-    assert t("sample_sediment_properties:1:1:1:clay_%_2microm") == ("G1", "clay_content", "%", "mosaic_clay_lt2um")
-    assert t("sample_sediment_properties:1:1:1:dry_bulk_density_g_cm3")[:3] == ("G1", "dry_bulk_density", "g·cm-3")
+    assert t("sample_composition:1:1:1:total_organic_carbon_%") == ("Gr3", "organic_carbon", "%", "mosaic_organic_carbon")
+    assert t("sample_composition:1:1:1:total_nitrogen_%") == ("Gr3", "total_nitrogen", "%", "mosaic_total_nitrogen")
+    assert t("sample_composition:2:1:2:OC:TN_ratio") == ("Gr3", "c_n_ratio", "(blank in source)", "mosaic_oc_tn_ratio")
+    assert t("sample_sediment_properties:1:1:1:clay_%_2microm") == ("Gr1", "clay_content", "%", "mosaic_clay_lt2um")
+    assert t("sample_sediment_properties:1:1:1:dry_bulk_density_g_cm3")[:3] == ("Gr1", "dry_bulk_density", "g·cm-3")
     assert t("sample_sediment_properties:1:1:1:porosity")[2] == "-"
-    assert t("sample_sediment_properties:1:1:1:mean_grain_size_microm")[:3] == ("G1", "mean_grain_size", "µm")
+    assert t("sample_sediment_properties:1:1:1:mean_grain_size_microm")[:3] == ("Gr1", "mean_grain_size", "µm")
     r = f.loc["sample_composition:1:1:1:total_organic_carbon_%"]
     assert r.value == 1.5 and r.sd == 0.2 and pd.isna(r.se) and pd.isna(r.n)
     assert r.source_row_ref == "mosaic_ESSD[sample_composition]#data_row=0:total_organic_carbon_%"

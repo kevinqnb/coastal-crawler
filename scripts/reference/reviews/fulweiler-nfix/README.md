@@ -20,10 +20,10 @@ habitat.
 
 | Attribute | Group / type / subfield | Facts |
 |---|---|---|
-| `fulweiler_n2fix_water` (substrate `wc`) | C8 `C43` `n2_fixation` | 1,776 |
-| `fulweiler_n2fix_benthic` (`benthos` and `other`) | C8 `C43` `n2_fixation` | 3,017 |
-| `water_ammonium`, `water_nitrate`, `water_nitrite`, `water_nitrate_nitrite`, `water_din`, `water_phosphate` | C3 (nitrate, ammonium, nitrite, nitrate+nitrite, phosphate; `water_din` is C63) | 787 / 664 / 226 / 417 / 244 / 874 |
-| `water_o2`, `water_chl_a`, `water_ph` | `water_o2` C3 `C07`, `water_chl_a` B1 `B01`, `water_ph` C5 `C22` | 539 / 969 / 427 |
+| `fulweiler_n2fix_water` (substrate `wc`) | Gr10 `C43` `n2_fixation` | 1,776 |
+| `fulweiler_n2fix_benthic` (`benthos` and `other`) | Gr10 `C43` `n2_fixation` | 3,017 |
+| `water_ammonium`, `water_nitrate`, `water_nitrite`, `water_nitrate_nitrite`, `water_din`, `water_phosphate` | Gr5 (nitrate, ammonium, nitrite, nitrate+nitrite, phosphate; `water_din` is C63) | 787 / 664 / 226 / 417 / 244 / 874 |
+| `water_o2`, `water_chl_a`, `water_ph` | `water_o2` Gr5 `C07`, `water_chl_a` Gr13 `B01`, `water_ph` Gr7 `C22` | 539 / 969 / 427 |
 
 ## The fact carries the source's harmonised value
 

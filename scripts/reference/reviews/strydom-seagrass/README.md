@@ -19,12 +19,12 @@ The plan quoted 14,271 values, but this file has 14,266.
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `seagrass_biomass_above`, `_below`, `_total` | B2 above, below, total biomass | 3,386 / 2,008 / 2,696 | g/m**2 |
-| `seagrass_shoot_density` | B2 `B05` `shoot_or_stem_density` | 3,209 | #/m**2 |
-| `seagrass_leaf_density` | B2 `B05` `leaf_density` | 146 | #/m**2 |
-| `seagrass_percent_cover` | B3 `B06` `percent_cover` | 1,285 | `%` |
-| `seagrass_production_above`, `_below` | B6 above, below ground NPP | 265 / 125 | g/m**2/day |
-| `seagrass_production_total`, `_shoot`, `_leaf` | B6 total, shoot, leaf production | 258 / 151 / 737 | g/m**2/day |
+| `seagrass_biomass_above`, `_below`, `_total` | Gr14 above, below, total biomass | 3,386 / 2,008 / 2,696 | g/m**2 |
+| `seagrass_shoot_density` | Gr14 `B05` `shoot_or_stem_density` | 3,209 | #/m**2 |
+| `seagrass_leaf_density` | Gr14 `B05` `leaf_density` | 146 | #/m**2 |
+| `seagrass_percent_cover` | Gr15 `B06` `percent_cover` | 1,285 | `%` |
+| `seagrass_production_above`, `_below` | Gr18 above, below ground NPP | 265 / 125 | g/m**2/day |
+| `seagrass_production_total`, `_shoot`, `_leaf` | Gr18 total, shoot, leaf production | 258 / 151 / 737 | g/m**2/day |
 
 PANGAEA's names say dry mass. Unit spellings are not merged with Foster's (`g DW m-2` vs `g/m**2`), so comparing the two is a
 downstream conversion.

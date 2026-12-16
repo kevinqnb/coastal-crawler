@@ -37,8 +37,8 @@ state SD or SE", and ``method.params`` keeps ``error_value``, ``error_column`` a
 cell is blank or skipped is skipped with reason ``error_without_fact``.
 
 ATTRIBUTES. ``mosaic_*`` (see ``compilation_vocab.ATTRIBUTES``): organic carbon, total carbon, TIC, CaCO3, LOI organic matter, total
-nitrogen, OC:TN, dry bulk density, porosity and water content (C1); gravel, sand, silt, clay (<4 um and <2 um), mud and mean, median and
-mode grain size (G1); organic and inorganic nitrogen, OC:ON, total and organic P, total S and biogenic silica (SiO2, opal) as ``other``.
+nitrogen, OC:TN, organic and inorganic nitrogen, OC:ON, total and organic P, total S and biogenic silica (Gr3); dry bulk density, porosity,
+water content, gravel, sand, silt, clay (<4 um and <2 um), mud and mean, median and mode grain size (Gr1).
 Units are the source's (``sample_analysis_units``), verbatim: ``%``, ``g·cm-3``, ``-`` (porosity) and ``µm`` (U+00B5). A blank unit (OC:TN
 and OC:ON ratios) gives ``(blank in source)``. ``clay_%_2microm`` has unit ``µm`` in the dump and DatasetS2 although it is a percentage
 content (its description is "Content of clay (< 2 um)", and DatasetS1 sums it with the other percentages to 100). It is declared ``%``, a

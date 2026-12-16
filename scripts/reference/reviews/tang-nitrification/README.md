@@ -15,13 +15,13 @@ nutrients and oxygen. 72 reference strings, 2,589 distinct samples.
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `tang_ammonia_oxidation` | C8 `C41` `ammonia_oxidation` | 2,065 | nmol N L-1 d-1 |
-| `tang_nitrite_oxidation` | C8 `C42` `nitrite_oxidation` | 876 | nmol N L-1 d-1 |
-| `water_ammonium` | C3 `C12` `ammonium` | 1,824 | μM |
-| `water_nitrite` | C3 `C16` `nitrite` | 1,890 | μM |
-| `water_nitrate` | C3 `C15` `nitrate` | 2,062 | μM |
-| `water_o2` | C3 `C07` `dissolved_oxygen` | 1,107 | μM |
-| `water_ph` | C5 `C22` `ph` | 66 | unitless |
+| `tang_ammonia_oxidation` | Gr10 `C41` `ammonia_oxidation` | 2,065 | nmol N L-1 d-1 |
+| `tang_nitrite_oxidation` | Gr10 `C42` `nitrite_oxidation` | 876 | nmol N L-1 d-1 |
+| `water_ammonium` | Gr5 `C12` `ammonium` | 1,824 | μM |
+| `water_nitrite` | Gr5 `C16` `nitrite` | 1,890 | μM |
+| `water_nitrate` | Gr5 `C15` `nitrate` | 2,062 | μM |
+| `water_o2` | Gr5 `C07` `dissolved_oxygen` | 1,107 | μM |
+| `water_ph` | Gr7 `C22` `ph` | 66 | unitless |
 
 `sd` is the sheet's rate SD where it is a number (1,612 facts). 34 rows have an SD but no rate fact (the rate is `BDL` or `NM`), and that SD is
 not loaded on its own.

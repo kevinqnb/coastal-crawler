@@ -14,10 +14,10 @@ repeat). The selection codes sit in column 0 of the data rows themselves, as num
 
 Grain: one fact per numeric cell of three columns, with one sample per data row (``row<n>``, n = 0-based index among the data rows, section
 and blank rows excluded):
-  TOU  jorgensen_tou  B5 total_o2_uptake       ``mmol m-2 d-1`` (header unit under TOU)
-  DOU  jorgensen_dou  B5 diffusive_o2_uptake   ``mmol m-2 d-1`` (the DOU unit cell is blank. The description says "O2 fluxes are presented
+  TOU  jorgensen_tou  Gr18 total_o2_uptake       ``mmol m-2 d-1`` (header unit under TOU)
+  DOU  jorgensen_dou  Gr18 diffusive_o2_uptake   ``mmol m-2 d-1`` (the DOU unit cell is blank. The description says "O2 fluxes are presented
        in mmol m-2 d-1", asserted to be present, and TOU's unit is applied)
-  OPD  jorgensen_opd  C2 o2_penetration_depth  ``mm``
+  OPD  jorgensen_opd  Gr4 o2_penetration_depth  ``mm``
 ``N`` (the number of values averaged) is the ``n`` of every fact of its row. One OPD cell reads ``3,8`` (a decimal comma, or a list;
 undecidable). It is a skip with reason ``unparseable_value``, kept in the skip report. Every other cell of the three columns is a number.
 

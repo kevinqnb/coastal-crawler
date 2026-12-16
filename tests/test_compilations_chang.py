@@ -133,14 +133,14 @@ def test_source_row(built) -> None:
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
-    assert t("row0:chang_denitrification") == ("C8", "denitrification", R)
-    assert t("row2:chang_anammox") == ("C8", "anammox", R)
-    assert t("row3:chang_total_n2_production") == ("C8", "total_n2_production", R)
-    assert t("row0:chang_organic_carbon") == ("C1", "organic_carbon", "%")
-    assert t("row2:chang_o2_penetration_depth") == ("C2", "o2_penetration_depth", "mm")
-    assert t("row0:water_nitrate") == ("C3", "nitrate", "μM")
-    assert t("row4:water_ammonium") == ("C3", "ammonium", "μM")
-    assert t("row0:water_o2") == ("C3", "dissolved_oxygen", "μM")
+    assert t("row0:chang_denitrification") == ("Gr10", "denitrification", R)
+    assert t("row2:chang_anammox") == ("Gr10", "anammox", R)
+    assert t("row3:chang_total_n2_production") == ("Gr10", "total_n2_production", R)
+    assert t("row0:chang_organic_carbon") == ("Gr3", "organic_carbon", "%")
+    assert t("row2:chang_o2_penetration_depth") == ("Gr4", "o2_penetration_depth", "mm")
+    assert t("row0:water_nitrate") == ("Gr5", "nitrate", "μM")
+    assert t("row4:water_ammonium") == ("Gr5", "ammonium", "μM")
+    assert t("row0:water_o2") == ("Gr5", "dissolved_oxygen", "μM")
     assert f.loc["row2:chang_total_n2_production", "value"] == 15.02
     assert f.loc["row0:water_nitrate", "value"] == 0.0  # a real zero is a fact
     assert "row0:water_ammonium" not in f.index and "row1:water_o2" not in f.index  # na -> no fact
@@ -371,7 +371,7 @@ def test_roundtrip_global_build_and_determinism(built, tmp_path) -> None:
     )
     r1 = duckdb.connect(str(out1), read_only=True).execute(q).fetchall()
     r2 = duckdb.connect(str(out2), read_only=True).execute(q).fetchall()
-    assert r1 == r2 and len(r1) == 22 and {r[3] for r in r1} == {"C1", "C2", "C3", "C8"}
+    assert r1 == r2 and len(r1) == 22 and {r[3] for r in r1} == {"Gr3", "Gr4", "Gr5", "Gr10"}
 
 
 def test_type_id_derived_known_answer_and_guarded(built, tmp_path) -> None:

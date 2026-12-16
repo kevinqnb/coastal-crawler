@@ -161,8 +161,8 @@ def test_source_row(built) -> None:
 def test_rate_facts(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "attribute", "units_raw"]])  # noqa: E731
-    assert t("N1:fulweiler_n2fix_benthic") == ("C8", "n2_fixation", "fulweiler_n2fix_benthic", M2)
-    assert t("N3:fulweiler_n2fix_water") == ("C8", "n2_fixation", "fulweiler_n2fix_water", L1)
+    assert t("N1:fulweiler_n2fix_benthic") == ("Gr10", "n2_fixation", "fulweiler_n2fix_benthic", M2)
+    assert t("N3:fulweiler_n2fix_water") == ("Gr10", "n2_fixation", "fulweiler_n2fix_water", L1)
     assert t("N5:fulweiler_n2fix_benthic")[3] == "umol-n g-1 h-1"  # 'other' substrate -> benthic attribute
     assert f.loc["N1:fulweiler_n2fix_benthic", "value"] == 1.5 and f.loc["N3:fulweiler_n2fix_water", "value"] == 3e-6
     assert f.loc["N1:fulweiler_n2fix_benthic", "sd"] == 0.2 and pd.isna(f.loc["N1:fulweiler_n2fix_benthic", "se"])
@@ -350,7 +350,7 @@ def test_roundtrip_global_build_and_determinism(built, tmp_path) -> None:
          "JOIN location_dim l USING (location_id) ORDER BY f.measurement_id")
     r1 = duckdb.connect(str(out1), read_only=True).execute(q).fetchall()
     r2 = duckdb.connect(str(out2), read_only=True).execute(q).fetchall()
-    assert r1 == r2 and len(r1) == 12 and {r[3] for r in r1} == {"C8", "C3", "C5"}
+    assert r1 == r2 and len(r1) == 12 and {r[3] for r in r1} == {"Gr10", "Gr5", "Gr7"}
     assert sum(1 for r in r1 if r[4] == "Water column") == 6  # rate facts N3, N4, N6 + J1 NH4, DO, DO of sample N3/N4
 
 

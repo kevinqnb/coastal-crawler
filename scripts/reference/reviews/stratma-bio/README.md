@@ -14,8 +14,8 @@ one community value at a station and size class. It follows the same design as `
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `benbio_biomass` | B2 `B03` `total_biomass` | 11,792 | per-row `unit` column: `g WM/ m2` 7,051, `g DM/ m2` 2,715, `g C/ m2` 1,115, `g AFDM/ m2` 911 |
-| `benden_density` | B2 `B05` `total_density` | 51,558 | `ind/ m2` |
+| `benbio_biomass` | Gr14 `B03` `total_biomass` | 11,792 | per-row `unit` column: `g WM/ m2` 7,051, `g DM/ m2` 2,715, `g C/ m2` 1,115, `g AFDM/ m2` 911 |
+| `benden_density` | Gr14 `B05` `total_density` | 51,558 | `ind/ m2` |
 
 Biomass comes in four bases (wet mass, dry mass, carbon, ash-free dry mass). It is one attribute with the unit on every fact, so
 filter on `units_raw` before comparing. Nothing is converted. 1,677 biomass rows are `converted data` (the authors converted them

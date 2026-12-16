@@ -37,22 +37,22 @@ One fact per non-null value cell. Units are the source's own.
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `mosaic_organic_carbon` | C1 `C01` `organic_carbon` | 33,073 | % |
-| `mosaic_total_carbon` | C1 `C01` `total_carbon` (carbonates not removed) | 13,900 | % |
-| `mosaic_total_inorganic_carbon` | C1 `C05` `total_inorganic_carbon` | 12,300 | % |
-| `mosaic_caco3` | C1 `C05` `carbonate` | 14,880 | % |
-| `mosaic_loi_organic_matter` | C1 `C02` `loi_organic_matter` | 2,730 | % |
-| `mosaic_total_nitrogen` | C1 `C03` `total_nitrogen` | 10,658 | % |
-| `mosaic_oc_tn_ratio` | C1 `C04` `c_n_ratio` | 9,998 | `(blank in source)` |
-| `mosaic_dry_bulk_density` | G1 `G06` `dry_bulk_density` | 2,067 | g·cm-3 |
-| `mosaic_porosity`, `_water_content` | G1 `G07` `porosity`, `G08` `water_content` | 2,186 / 1,445 | `-`, % |
-| `mosaic_gravel_content`, `_sand_`, `_silt_` | G1 content | 5,503 / 8,333 / 7,366 | % |
-| `mosaic_clay_lt4um`, `_clay_lt2um`, `_mud_content` | G1 clay and mud content | 4,334 / 3,012 / 3,165 | % |
-| `mosaic_mean_`, `_median_`, `_mode_grain_size` | G1 grain size (mode is `G13`) | 2,139 / 708 / 76 | µm |
-| organic N, inorganic N | C1 `C03` `organic_nitrogen`, `inorganic_nitrogen` | 1,235 / 158 | % |
-| OC:ON ratio | C1 `C04` `organic_c_organic_n_ratio` | 2,289 | blank |
-| total P, organic P, biogenic silica | C1 `C52`, `C52` `organic_phosphorus`, `C53` | 930 / 21 / 1,434 | % |
-| total sulphur | C1 `C62` | 3,181 | % |
+| `mosaic_organic_carbon` | Gr3 `C01` `organic_carbon` | 33,073 | % |
+| `mosaic_total_carbon` | Gr3 `C01` `total_carbon` (carbonates not removed) | 13,900 | % |
+| `mosaic_total_inorganic_carbon` | Gr3 `C05` `total_inorganic_carbon` | 12,300 | % |
+| `mosaic_caco3` | Gr3 `C05` `carbonate` | 14,880 | % |
+| `mosaic_loi_organic_matter` | Gr3 `C02` `loi_organic_matter` | 2,730 | % |
+| `mosaic_total_nitrogen` | Gr3 `C03` `total_nitrogen` | 10,658 | % |
+| `mosaic_oc_tn_ratio` | Gr3 `C04` `c_n_ratio` | 9,998 | `(blank in source)` |
+| `mosaic_dry_bulk_density` | Gr1 `G06` `dry_bulk_density` | 2,067 | g·cm-3 |
+| `mosaic_porosity`, `_water_content` | Gr1 `G07` `porosity`, `G08` `water_content` | 2,186 / 1,445 | `-`, % |
+| `mosaic_gravel_content`, `_sand_`, `_silt_` | Gr1 content | 5,503 / 8,333 / 7,366 | % |
+| `mosaic_clay_lt4um`, `_clay_lt2um`, `_mud_content` | Gr1 clay and mud content | 4,334 / 3,012 / 3,165 | % |
+| `mosaic_mean_`, `_median_`, `_mode_grain_size` | Gr1 grain size (mode is `G13`) | 2,139 / 708 / 76 | µm |
+| organic N, inorganic N | Gr3 `C03` `organic_nitrogen`, `inorganic_nitrogen` | 1,235 / 158 | % |
+| OC:ON ratio | Gr3 `C04` `organic_c_organic_n_ratio` | 2,289 | blank |
+| total P, organic P, biogenic silica | Gr3 `C52`, `C52` `organic_phosphorus`, `C53` | 930 / 21 / 1,434 | % |
+| total sulphur | Gr3 `C62` | 3,181 | % |
 
 The counts are a little below the raw non-null counts because of the skips and attached errors below.
 

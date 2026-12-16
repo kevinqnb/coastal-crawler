@@ -10,13 +10,13 @@ Grain: one fact per non-blank numeric cell of the nine value columns below, in t
 normalised, asserted). Nothing is converted or capped.
 
 Column -> attribute (type/subfield, unit):
-  Denitrification (umol N m-2 h-1)   chang_denitrification        C4 denitrification
-  Anammox (umol N m-2 h-1)           chang_anammox                C4 anammox
+  Denitrification (umol N m-2 h-1)   chang_denitrification        Gr10 denitrification
+  Anammox (umol N m-2 h-1)           chang_anammox                Gr10 anammox
   P14 (umol N m-2 h-1)               chang_total_n2_production    C4 total_n2_production (extension). P14 equals
                                      denitrification + anammox to rounding wherever both exist (asserted)
-  Organic carbon (%)                 chang_organic_carbon         C1 organic_carbon
-  C/N (mol:mol)                      chang_c_n_ratio              C1 c_n_ratio
-  Oxygen penetration depth (mm)      chang_o2_penetration_depth   C2 o2_penetration_depth
+  Organic carbon (%)                 chang_organic_carbon         Gr3 organic_carbon
+  C/N (mol:mol)                      chang_c_n_ratio              Gr3 c_n_ratio
+  Oxygen penetration depth (mm)      chang_o2_penetration_depth   Gr4 o2_penetration_depth
   Nitrate (uM)                       water_nitrate                water-covariate nitrate
   Ammonium (uM)                      water_ammonium               water-covariate ammonium
   Dissolved oxygen (uM)              water_o2                     water-covariate dissolved_oxygen

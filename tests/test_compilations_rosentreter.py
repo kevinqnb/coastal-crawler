@@ -170,9 +170,9 @@ def test_source_row(built) -> None:
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     by = f.drop_duplicates("attribute").set_index("attribute")[["measurement_group", "subfield"]]
-    assert tuple(by.loc["ghg_co2_estuary"]) == ("C10", "co2_flux")
-    assert tuple(by.loc["ghg_ch4_vegetation"]) == ("C10", "ch4_flux")
-    assert tuple(by.loc["ghg_n2o_estuary"]) == ("C10", "n2o_flux")
+    assert tuple(by.loc["ghg_co2_estuary"]) == ("Gr12", "co2_flux")
+    assert tuple(by.loc["ghg_ch4_vegetation"]) == ("Gr12", "ch4_flux")
+    assert tuple(by.loc["ghg_n2o_estuary"]) == ("Gr12", "n2o_flux")
     assert f.loc["Estuaries_CO2:row0:ghg_co2_estuary", "units_raw"] == "g CO2 m2 d-1"
     assert f.loc["Coastal_vegetation_CO2:row0:ghg_co2_vegetation", "units_raw"] == "g C m2 yr-1"
     assert f.loc["Coastal_vegetation_CH4:row0:ghg_ch4_vegetation", "units_raw"] == "mg CH4 m2 d-1"

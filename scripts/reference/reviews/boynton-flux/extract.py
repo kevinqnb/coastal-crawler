@@ -12,13 +12,13 @@ SAMPLE and are collapsed (see below). Units are the header's own spelling (Table
 ``units_raw``). Nothing is converted.
 
 Column -> attribute (type/subfield, header unit):
-  O2 or SOC            boynton_soc               B5 total_o2_uptake      umol/m2/hr  (NEGATIVE = into the sediment)
+  O2 or SOC            boynton_soc               Gr18 total_o2_uptake      umol/m2/hr  (NEGATIVE = into the sediment)
   NH4 / PO4 / NO2 / NO3 / NO23 / DSi Flux
-                       boynton_{nh4,po4,no2,no3,no23,dsi}_flux   C3 ammonium, phosphate, nitrite, nitrate, nitrate_nitrite, silicate
+                       boynton_{nh4,po4,no2,no3,no23,dsi}_flux   Gr9 ammonium, phosphate, nitrite, nitrate, nitrate_nitrite, silicate
                        flux      umol/m2/hr
-  RES                  boynton_water_respiration B9 community_respiration  gO2/m2/day (water-column respiration)
-  SedCHLa              boynton_sediment_chl_a    B1 sediment_chlorophyll_a mg/m2
-  POC(%DW)             boynton_poc               C1 organic_carbon        %DW (Table 2 says %DW; the plan's "mg C m-2" is wrong)
+  RES                  boynton_water_respiration Gr18 community_respiration  gO2/m2/day (water-column respiration)
+  SedCHLa              boynton_sediment_chl_a    Gr13 sediment_chlorophyll_a mg/m2
+  POC(%DW)             boynton_poc               Gr3 organic_carbon        %DW (Table 2 says %DW; the plan's "mg C m-2" is wrong)
   PON(%DW), PP(%DW)    boynton_pon, boynton_pp   other (particulate organic N and P, not total N)   %DW
   pH, NH4, PO4, NO3, NO23, DSi (bottom water)
                        water_ph (unitless), water_ammonium, water_phosphate, water_nitrate, water_nitrate_nitrite, water_silicate

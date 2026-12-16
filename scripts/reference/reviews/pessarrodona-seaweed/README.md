@@ -12,7 +12,7 @@ Net primary productivity of seaweed (macroalgal) assemblages from 229 author-yea
 
 ## Facts (1,121)
 
-One `pessarrodona_npp` fact per row (B6 `B23` `seagrass_seaweed_npp`), no skips. The value is the source's **harmonised** `Avg_NPP_kg_C_m2_y`, in
+One `pessarrodona_npp` fact per row (Gr18 `B23` `seagrass_seaweed_npp`), no skips. The value is the source's **harmonised** `Avg_NPP_kg_C_m2_y`, in
 `kg C m-2 y-1`. Values run from -0.102 to 5.47. 3 are negative and flagged. `sd` comes from `stdev_NPP_kg_C_m2_y` (389 facts). `se` and `n` are
 NULL.
 

@@ -222,11 +222,11 @@ def test_source_row(built) -> None:
 def test_types_subfields_units_and_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
-    assert t("Height:row0:usgs_canopy_height") == ("B3", "canopy_height", "m")
-    assert t("Biomass:row0:usgs_aboveground_biomass") == ("B2", "above_ground_biomass", "t/ha")
-    assert t("soil_C_density:row0:usgs_soil_c_density") == ("C1", "soil_carbon_density", "g/cm3")
-    assert t("soil_C_accumulation:row0:usgs_soil_c_accum") == ("G2", "carbon_burial", "g/m2/yr")
-    assert t("Productivity:row0:usgs_productivity") == ("B6", "litterfall", "t/ha/yr")
+    assert t("Height:row0:usgs_canopy_height") == ("Gr15", "canopy_height", "m")
+    assert t("Biomass:row0:usgs_aboveground_biomass") == ("Gr14", "above_ground_biomass", "t/ha")
+    assert t("soil_C_density:row0:usgs_soil_c_density") == ("Gr3", "soil_carbon_density", "g/cm3")
+    assert t("soil_C_accumulation:row0:usgs_soil_c_accum") == ("Gr2", "carbon_burial", "g/m2/yr")
+    assert t("Productivity:row0:usgs_productivity") == ("Gr18", "litterfall", "t/ha/yr")
     assert t("Productivity:row1:usgs_productivity")[1] == "above_ground_npp"
     assert pd.isna(f.loc["Productivity:row2:usgs_productivity", "subfield"])  # method not reported
     assert f.loc["Height:row0:usgs_canopy_height", "value"] == 1.5

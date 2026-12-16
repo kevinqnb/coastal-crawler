@@ -17,16 +17,16 @@ paired columns.
 
 | Solute | Group / type / subfield | Facts (sediment / oyster) |
 |---|---|---|
-| N2 | C8 `C35` `denitrification` (also measured as C36 net N2 flux; loaded under C35) | 56 / 6 |
-| NH4 | C7 `C27` `ammonium_flux` | 50 / 12 |
-| PO4 | C7 `C31` `phosphate_flux` | 24 / 5 |
-| NOx | C7 `C28` `nitrate_nitrite_flux` | 24 / 5 |
-| NO3 | C7 `C29` `nitrate_flux` | 18 / 2 |
-| NO2 | C7 `C30` `nitrite_flux` | 4 / 3 |
-| Si | C7 `C33` `silicate_flux` | 4 / none |
-| N2O | C10 `C50` `n2o_flux` | 8 / 5 |
-| CH4 | C10 `C49` `ch4_flux` | 6 / 3 |
-| CO2 | C10 `C51` `co2_flux` | 6 / none |
+| N2 | Gr10 `C35` `denitrification` (also measured as C36 net N2 flux; loaded under C35) | 56 / 6 |
+| NH4 | Gr9 `C27` `ammonium_flux` | 50 / 12 |
+| PO4 | Gr9 `C31` `phosphate_flux` | 24 / 5 |
+| NOx | Gr9 `C28` `nitrate_nitrite_flux` | 24 / 5 |
+| NO3 | Gr9 `C29` `nitrate_flux` | 18 / 2 |
+| NO2 | Gr9 `C30` `nitrite_flux` | 4 / 3 |
+| Si | Gr9 `C33` `silicate_flux` | 4 / none |
+| N2O | Gr12 `C50` `n2o_flux` | 8 / 5 |
+| CH4 | Gr12 `C49` `ch4_flux` | 6 / 3 |
+| CO2 | Gr12 `C51` `co2_flux` | 6 / none |
 
 Attributes are `ray_sediment_<solute>` and `ray_oyster_<solute>`, kept separate because the unit and the object differ.
 

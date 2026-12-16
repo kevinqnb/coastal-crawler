@@ -5,7 +5,7 @@ Reads the raw CCN_*.csv files in this directory and writes the tables in ``coast
 into ``extracted/`` (compilation-local keys; ``scripts/reference/reviews/build_compilations.py`` assigns global ids).
 
 Grain: one fact per non-null cell of ``dry_bulk_density``, ``fraction_organic_matter`` and ``fraction_carbon`` in
-CCN_depthseries.csv (type C1), plus one fact per core with a ``pb210_cic_accretion_rate`` in CCN_cores.csv (type G2; core-level,
+CCN_depthseries.csv (type Gr2), plus one fact per core with a ``pb210_cic_accretion_rate`` in CCN_cores.csv (type Gr2; core-level,
 so its sample has no depth interval). Other radiometric and dating columns are out of scope. Values are carried as reported.
 Suspicious values are flagged in ``fact.flags``, never changed or dropped.
 
@@ -14,11 +14,11 @@ Exclusions: only depth-series rows whose (study, site, core) key matches no row 
 applied. An unlisted reason raises.
 
 Types and subfields (``compilation_vocab.ATTRIBUTES``):
-  dry_bulk_density -> C1 dry_bulk_density
-  fraction_organic_matter -> C1 loi_organic_matter
-  fraction_carbon -> C1, subfield from the method row's ``carbon_type``: "organic carbon" -> organic_carbon,
+  dry_bulk_density -> Gr1 dry_bulk_density
+  fraction_organic_matter -> Gr3 loi_organic_matter
+  fraction_carbon -> Gr3, subfield from the method row's ``carbon_type``: "organic carbon" -> organic_carbon,
     "total carbon" -> total_carbon, anything else (including no matched method) -> carbon_unspecified
-  pb210_cic_accretion_rate -> G2 vertical_accretion. Technique is the 210Pb constant-initial-concentration model (from the
+  pb210_cic_accretion_rate -> Gr2 vertical_accretion. Technique is the 210Pb constant-initial-concentration model (from the
     column name). The cores file has no method id, so method_status is method_id_null.
 Standard labels come from ``compilation_label_maps.csv``, not from this file.
 
@@ -455,7 +455,7 @@ def _method_rows(
     return pd.DataFrame(out)
 
 
-# ---------------------------------------------------------------- accretion (G2)
+# ---------------------------------------------------------------- accretion (Gr2)
 
 
 def _accretion(
@@ -733,7 +733,7 @@ def build_tables(
         }
     )
 
-    # ---- accretion (G2) facts, core level
+    # ---- accretion (Gr2) facts, core level
     fact_method_status = fact.method_key.map(method_status).value_counts().to_dict()
     n_depth_facts = len(fact)
     acc_sample, acc_method, acc_fact = _accretion(raw["cores"], ctx, units)
@@ -782,7 +782,7 @@ def build_tables(
                 "access_date": access_date,
                 "license": None,
                 "notes": "Tidal-wetland soil carbon profiles; facts = dry_bulk_density, "
-                "fraction_organic_matter, fraction_carbon (C1) and core-level 210Pb CIC accretion (G2); "
+                "fraction_organic_matter, fraction_carbon (Gr3) and core-level 210Pb CIC accretion (Gr2); "
                 "other radiometric/dating columns out of scope.",
             }
         ]

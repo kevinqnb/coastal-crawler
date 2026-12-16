@@ -6,7 +6,7 @@ Biogeosciences 11, 2477-2501, doi:10.5194/bg-11-2477-2014; supplement doi:10.519
 directory): ``bg-11-2477-2014-supplement.pdf`` (19 pages): page 1 front matter, pages 2 to 7 Table S1 (a ruled table, read with
 pdfplumber), and pages 8 to 19 the supplement's own reference list (no DOIs in most).
 
-Grain: one fact per table row (ecosystem x measure x method), attribute ``cloern_appp_median`` (B8 ``depth_integrated_primary_production``).
+Grain: one fact per table row (ecosystem x measure x method), attribute ``cloern_appp_median`` (Gr18 ``depth_integrated_primary_production``).
 The value is the median annual phytoplankton primary production (APPP) of the ``n`` annual measurements the authors pooled for that
 ecosystem and measure type. ``n`` is the fact's ``n``, and every fact is flagged ``source_median`` (the header says "Median APPP"; for
 ``n`` = 1 the median is the one measurement). The measure (GPP gross, NPP net, U unreported) and the method (14C, O2, 13C, O2 & 14C) are

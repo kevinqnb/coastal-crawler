@@ -16,9 +16,9 @@ One fact per numeric cell of three columns. 1 cell is skipped.
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `jorgensen_tou` (total O2 uptake) | B6 `B21` `total_o2_uptake` | 3,518 | mmol m-2 d-1 |
-| `jorgensen_dou` (diffusive O2 uptake) | B6 `B21` `diffusive_o2_uptake` | 816 | mmol m-2 d-1 |
-| `jorgensen_opd` (oxygen penetration depth) | C2 `C09` `o2_penetration_depth` | 289 | mm |
+| `jorgensen_tou` (total O2 uptake) | Gr18 `B21` `total_o2_uptake` | 3,518 | mmol m-2 d-1 |
+| `jorgensen_dou` (diffusive O2 uptake) | Gr18 `B21` `diffusive_o2_uptake` | 816 | mmol m-2 d-1 |
+| `jorgensen_opd` (oxygen penetration depth) | Gr4 `C09` `o2_penetration_depth` | 289 | mm |
 
 The units row gives no unit under DOU. The description says oxygen fluxes are in mmol m-2 d-1, so DOU takes TOU's unit. `N` (472 rows) becomes
 `n` for every fact of its row, and is the number of averaged points on the averaged rows. One OPD cell reads `3,8`, which could be a decimal comma

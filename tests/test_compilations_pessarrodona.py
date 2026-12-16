@@ -132,7 +132,7 @@ def test_source_row(built) -> None:
 
 def test_facts(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
-    assert set(f.measurement_group) == {"B6"} and set(f.subfield) == {"seagrass_seaweed_npp"}
+    assert set(f.measurement_group) == {"Gr18"} and set(f.subfield) == {"seagrass_seaweed_npp"}
     assert set(f.units_raw) == {"kg C m-2 y-1"} and set(f.attribute) == {"pessarrodona_npp"}
     assert f.loc["row0:pessarrodona_npp", "value"] == 1.2 and f.loc["row0:pessarrodona_npp", "sd"] == 0.1
     assert f.loc["row1:pessarrodona_npp", "value"] == 0.0258 and pd.isna(f.loc["row1:pessarrodona_npp", "sd"])

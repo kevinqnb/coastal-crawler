@@ -257,7 +257,7 @@ TABLES: dict[str, Table] = {
             _s("sample_key", True),
             _s("method_key", True),
             _s("attribute", True),
-            _s("measurement_group", True),  # Sheet measurement group (G1..P5) or "other"
+            _s("measurement_group", True),  # Sheet measurement group (Gr1..Gr24) or "other"
             _s("subfield"),  # qualifier within the type (part, pathway); NULL = none
             _s("type_id"),  # Sheet measurement type (C35, B03, ...), derived from (attribute, subfield); NULL = none
             _d("value", True),

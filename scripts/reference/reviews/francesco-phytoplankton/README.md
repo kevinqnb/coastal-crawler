@@ -14,12 +14,12 @@ and 34 `Short reference` strings. One row is one sampling depth of a profile.
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `francesco_pp_volumetric` | B6 `B23` `primary_production_per_volume` | 37,722 | mg C m^-3 day^-1 |
-| `water_chl_a` | B1 `B01` `chlorophyll_a` | 37,721 | mg m^-3 |
-| `francesco_pp_integrated` | B6 `B23` `depth_integrated_primary_production` | 6,084 | mg C m^-2 day^-1 |
-| `francesco_pbopt` | B6 `B26` `chlorophyll_specific_production` | 6,084 | mg C mg Chla-1 h-1 |
-| `water_chl_a_integrated` | B1 `B01` `chlorophyll_a` | 6,084 | mg m^-2 |
-| `water_chl_a_total` | B1 `B01` `chlorophyll_a` | 6,084 | mg m^-2 |
+| `francesco_pp_volumetric` | Gr18 `B23` `primary_production_per_volume` | 37,722 | mg C m^-3 day^-1 |
+| `water_chl_a` | Gr13 `B01` `chlorophyll_a` | 37,721 | mg m^-3 |
+| `francesco_pp_integrated` | Gr18 `B23` `depth_integrated_primary_production` | 6,084 | mg C m^-2 day^-1 |
+| `francesco_pbopt` | Gr18 `B26` `chlorophyll_specific_production` | 6,084 | mg C mg Chla-1 h-1 |
+| `water_chl_a_integrated` | Gr13 `B01` `chlorophyll_a` | 6,084 | mg m^-2 |
+| `water_chl_a_total` | Gr13 `B01` `chlorophyll_a` | 6,084 | mg m^-2 |
 
 Units are the header spellings. The plan put the two chlorophyll integrals under one attribute, but they differ on every profile, so one attribute
 would give 6,084 false conflicts. They are separate attributes.

@@ -171,16 +171,16 @@ def test_source_row(built) -> None:
 def test_types_units_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw"]])  # noqa: E731
-    assert t("sed:row0:ray_sediment_n2:ctrl") == ("C8", "denitrification", S_UNIT)
-    assert t("sed:row0:ray_sediment_nh4:ctrl") == ("C7", "ammonium_flux", S_UNIT)
-    assert t("sed:row1:ray_sediment_n2o:oys") == ("C10", "n2o_flux", S_UNIT)
-    assert t("sed:row4:ray_sediment_si:oys") == ("C7", "silicate_flux", S_UNIT)
-    assert t("sed:row4:ray_sediment_po4:ctrl") == ("C7", "phosphate_flux", S_UNIT)
-    assert t("sed:row3:ray_sediment_no3:ctrl") == ("C7", "nitrate_flux", S_UNIT)
-    assert t("oy:row0:ray_oyster_po4:oyster") == ("C7", "phosphate_flux", O_UNIT)
-    assert t("oy:row1:ray_oyster_nox:oyster") == ("C7", "nitrate_nitrite_flux", O_UNIT)
-    assert t("oy:row1:ray_oyster_no2:oyster") == ("C7", "nitrite_flux", O_UNIT)
-    assert t("oy:row2:ray_oyster_n2o:oyster") == ("C10", "n2o_flux", O_UNIT)  # the file's umol (not nmol)
+    assert t("sed:row0:ray_sediment_n2:ctrl") == ("Gr10", "denitrification", S_UNIT)
+    assert t("sed:row0:ray_sediment_nh4:ctrl") == ("Gr9", "ammonium_flux", S_UNIT)
+    assert t("sed:row1:ray_sediment_n2o:oys") == ("Gr12", "n2o_flux", S_UNIT)
+    assert t("sed:row4:ray_sediment_si:oys") == ("Gr9", "silicate_flux", S_UNIT)
+    assert t("sed:row4:ray_sediment_po4:ctrl") == ("Gr9", "phosphate_flux", S_UNIT)
+    assert t("sed:row3:ray_sediment_no3:ctrl") == ("Gr9", "nitrate_flux", S_UNIT)
+    assert t("oy:row0:ray_oyster_po4:oyster") == ("Gr9", "phosphate_flux", O_UNIT)
+    assert t("oy:row1:ray_oyster_nox:oyster") == ("Gr9", "nitrate_nitrite_flux", O_UNIT)
+    assert t("oy:row1:ray_oyster_no2:oyster") == ("Gr9", "nitrite_flux", O_UNIT)
+    assert t("oy:row2:ray_oyster_n2o:oyster") == ("Gr12", "n2o_flux", O_UNIT)  # the file's umol (not nmol)
     assert f.loc["oy:row2:ray_oyster_n2o:oyster", "value"] == 0.000352
     v = f.loc["sed:row0:ray_sediment_n2:oys"]
     assert (v.value, v.sd, v.n) == (30, 4, 5) and pd.isna(v.se)

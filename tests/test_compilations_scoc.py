@@ -109,13 +109,13 @@ def test_values_units_and_provenance():
     f = _build()[0]["fact"].set_index("fact_key")
     assert f.loc["row3:scoc_dou", "value"] == 7.0
     assert set(f.units_raw) == {"mmol O2 m-2 d-1", "um"}
-    # B5 for the O2 rates, G1 for grain size; subfield NULL when flux type unstated
-    assert f.loc["row3:scoc_dou", "measurement_group"] == "B6" and f.loc["row3:scoc_dou", "subfield"] == "diffusive_o2_uptake"
+    # Gr18 for the O2 rates, Gr1 for grain size; subfield NULL when flux type unstated
+    assert f.loc["row3:scoc_dou", "measurement_group"] == "Gr18" and f.loc["row3:scoc_dou", "subfield"] == "diffusive_o2_uptake"
     assert f.loc["row4:scoc_aou", "subfield"] == "advective_o2_uptake"
     assert f.loc["row0:scoc_tou", "subfield"] == "total_o2_uptake"
     assert pd.isna(f.loc["row2:scoc_unspecified", "subfield"])
     g = f.loc["row3:scoc_median_grain_size"]
-    assert (g.value, g.units_raw, g.measurement_group, g.subfield) == (120.0, "um", "G1", "median_grain_size")
+    assert (g.value, g.units_raw, g.measurement_group, g.subfield) == (120.0, "um", "Gr1", "median_grain_size")
     assert f.loc["row4:scoc_median_grain_size", "value"] == 33.5
     assert "row0:scoc_median_grain_size" not in f.index  # grain size was NA
     assert g.source_row_ref == "SCOC_database_version_1.csv#data_row=3:scoc_median_grain_size"
@@ -159,7 +159,7 @@ def test_sample_and_method_labels():
     t = _build()[0]
     s = t["sample"].set_index("sample_key")
     assert s.loc["row0", "sediment_type"] == "silt"  # stripped
-    assert "median_grain_size_um" not in s.columns  # grain size is a G1 fact now
+    assert "median_grain_size_um" not in s.columns  # grain size is a Gr1 fact now
     assert s.loc["row3", "photosynthetic_sediment"] == "not investigated"  # kept as a label
     assert pd.isna(s.loc["row2", "photosynthetic_sediment"])  # NA -> NULL
     assert s.sampling_year.isna().all()

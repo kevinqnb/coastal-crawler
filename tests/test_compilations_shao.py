@@ -138,7 +138,7 @@ def test_rates_units_flags_methods(built) -> None:
     tables, _, rep = built
     f = tables["fact"].set_index("fact_key")
     r = f.loc["v24#0:shao_n2fix_total"]
-    assert (r.measurement_group, r.subfield, r.units_raw, r.value) == ("C8", "n2_fixation", "μmol N m-3 d-1", 0.0456)  # U+03BC
+    assert (r.measurement_group, r.subfield, r.units_raw, r.value) == ("Gr10", "n2_fixation", "μmol N m-3 d-1", 0.0456)  # U+03BC
     assert "converted_by_source" in r["flags"] and "qc_rejected_by_source" not in r["flags"]
     q = f.loc["v24#2:shao_n2fix_whole_seawater"]
     assert "qc_rejected_by_source" in q["flags"] and "converted_by_source" not in q["flags"]
@@ -156,7 +156,7 @@ def test_cell_specific(built) -> None:
     tables, _, _ = built
     f = tables["fact"].set_index("fact_key")
     a = f.loc["cs#0:shao_n2fix_per_cell[UCYN-A1]"]
-    assert (a.units_raw, a.value, a.measurement_group) == ("fmol N cell-1 d-1", -0.007, "C8")
+    assert (a.units_raw, a.value, a.measurement_group) == ("fmol N cell-1 d-1", -0.007, "Gr10")
     assert "cs#0:shao_cellular_n_content[UCYN-A1]" not in f.index  # the cellular N column is not loaded
     assert f.loc["cs#0:shao_n2fix_per_cellular_n[UCYN-A1]", "units_raw"] == "fmol N fmol N-1 d-1"
     s = tables["sample"].set_index("sample_key")

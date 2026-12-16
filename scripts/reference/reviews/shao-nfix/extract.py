@@ -12,7 +12,7 @@ Every sheet is read with ``header=None``. Row 0 is the header, normalised (white
 list, and any other header raises. ``data_row`` is the 0-based row below the header.
 
 Rates (main sheets, one attribute per fraction): Trichodesmium, Heterocyst, <10 um, >10 um, Whole Seawater, Total, under Light and under
-Dark give ``shao_n2fix_{trichodesmium,heterocyst,lt10um,gt10um,whole_seawater,total,light,dark}`` (C5 n2_fixation). The unit is the
+Dark give ``shao_n2fix_{trichodesmium,heterocyst,lt10um,gt10um,whole_seawater,total,light,dark}`` (Gr10 n2_fixation). The unit is the
 sheet's header unit (``μmol N m-3 d-1``, ``m-3 h-1``, ``m-2 d-1``, ``m-2 h-1``; U+03BC). Components and Total sit in the same row, so
 nothing is summed. ``Cell_Specific`` sheet: 16 organism triples (rate per cell, cellular N, rate per cellular N). The two rates give
 ``shao_n2fix_per_cell`` (fmol N cell-1 d-1) and ``shao_n2fix_per_cellular_n`` (fmol N fmol N-1 d-1). The cellular N column is

@@ -9,7 +9,7 @@ from coastal_crawler.compilations import vocab as v
 
 
 def _fact(**kw) -> pd.DataFrame:
-    row = dict(attribute="scoc_tou", measurement_group="B6", subfield="total_o2_uptake",
+    row = dict(attribute="scoc_tou", measurement_group="Gr18", subfield="total_o2_uptake",
                units_raw="mmol O2 m-2 d-1")
     row.update(kw)
     return pd.DataFrame([row])
@@ -26,7 +26,7 @@ def test_good_fact_passes_and_none_subfield_allowed():
 
 @pytest.mark.parametrize("kw,match", [
     (dict(attribute="not_declared"), "no declaration"),
-    (dict(measurement_group="C1"), "measurement_group"),
+    (dict(measurement_group="Gr3"), "measurement_group"),
     (dict(subfield="diffusive_o2_uptake"), "subfields"),
     (dict(subfield=None), "subfields"),
     (dict(units_raw="mmol O2 m-2 h-1"), "units_raw"),
@@ -43,13 +43,13 @@ def test_other_needs_note(monkeypatch):
 
 
 def test_type_id_none_needs_note(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("B6", {"made_up": None}, frozenset({"u"})))
+    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("Gr18", {"made_up": None}, frozenset({"u"})))
     with pytest.raises(v.VocabError, match="needs a note"):
         v.check_attribute_decls()
 
 
 def test_malformed_type_id_raises(monkeypatch):
-    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("B6", {"made_up": "b99"}, frozenset({"u"})))
+    monkeypatch.setitem(v.ATTRIBUTES, "x", v.AttrDecl("Gr18", {"made_up": "b99"}, frozenset({"u"})))
     with pytest.raises(v.VocabError, match="not a Sheet type ID"):
         v.check_attribute_decls()
 
@@ -106,10 +106,10 @@ def test_label_map_rejects_bad_rows(tmp_path):
 
 
 def test_groups_match_sheet_numbering_known_answer():
-    # the Sheet's numbering: C8 = nitrogen transformations, C10 = greenhouse-gas fluxes, B6 = metabolism and production
-    assert v.MEASUREMENT_GROUPS["C8"] == ("Nitrogen transformations", "chemical")
-    assert v.MEASUREMENT_GROUPS["C10"] == ("Greenhouse-gas fluxes", "chemical")
-    assert v.MEASUREMENT_GROUPS["B6"] == ("Metabolism and production", "biological")
+    # the Sheet's numbering: Gr10 = nitrogen transformations, Gr12 = greenhouse-gas fluxes, Gr18 = metabolism and production
+    assert v.MEASUREMENT_GROUPS["Gr10"] == ("Nitrogen transformations", "chemical")
+    assert v.MEASUREMENT_GROUPS["Gr12"] == ("Greenhouse-gas fluxes", "chemical")
+    assert v.MEASUREMENT_GROUPS["Gr18"] == ("Metabolism and production", "biological")
     assert len(v.MEASUREMENT_GROUPS) == 24 and "J1" not in v.MEASUREMENT_GROUPS
 
 
@@ -136,7 +136,7 @@ def test_water_covariates_are_c3_not_a_joined_group():
     for a, sub, tid in (("water_nitrate", "nitrate", "C15"), ("water_ammonium", "ammonium", "C12"),
                         ("water_o2", "dissolved_oxygen", "C07")):
         d = v.ATTRIBUTES[a]
-        assert d.measurement_group == "C3" and dict(d.types) == {sub: tid}
+        assert d.measurement_group == "Gr5" and dict(d.types) == {sub: tid}
 
 
 def _wc_map(tmp_path):

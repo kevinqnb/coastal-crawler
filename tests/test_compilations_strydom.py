@@ -136,9 +136,9 @@ def test_source_row(built) -> None:
 def test_types_units_and_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     by = f.drop_duplicates("attribute").set_index("attribute")[["measurement_group", "subfield"]]
-    assert tuple(by.loc["seagrass_biomass_above"]) == ("B2", "above_ground_biomass")
-    assert tuple(by.loc["seagrass_shoot_density"]) == ("B2", "shoot_or_stem_density")
-    assert tuple(by.loc["seagrass_production_total"]) == ("B6", "total_npp")
+    assert tuple(by.loc["seagrass_biomass_above"]) == ("Gr14", "above_ground_biomass")
+    assert tuple(by.loc["seagrass_shoot_density"]) == ("Gr14", "shoot_or_stem_density")
+    assert tuple(by.loc["seagrass_production_total"]) == ("Gr18", "total_npp")
     assert f.loc["row0:seagrass_biomass_above", "units_raw"] == "g/m**2"
     assert f.loc["row0:seagrass_shoot_density", "units_raw"] == "#/m**2"
     assert f.loc["row5:seagrass_percent_cover", "units_raw"] == "%"

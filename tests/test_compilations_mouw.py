@@ -114,7 +114,7 @@ def test_counts(built) -> None:
 def test_values_units_sd_provenance(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     r = f.loc["row1:mouw_total_mass_flux"]
-    assert (r.measurement_group, r.subfield, r.units_raw, r.value, r.sd) == ("C9", "total_mass_flux", "mg/m**2/day", 160.15, 2.0)
+    assert (r.measurement_group, r.subfield, r.units_raw, r.value, r.sd) == ("Gr11", "total_mass_flux", "mg/m**2/day", 160.15, 2.0)
     assert f.loc["row1:mouw_poc_flux", "sd"] == 0.5 and pd.isna(f.loc["row1:mouw_pon_flux", "sd"])
     assert f.loc["row2:mouw_caco3_flux", "subfield"] == "biogenic_silica_carbonate_flux"
     assert f.loc["row1:mouw_psi_flux", "source_row_ref"] == "datasets/GO_flux.tab#data_row=1:mouw_psi_flux"

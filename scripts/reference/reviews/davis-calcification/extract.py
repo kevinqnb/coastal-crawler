@@ -8,10 +8,10 @@ headers, row 3 "how data were used" per column, then 116 data rows (sheet rows 4
 Cells hold formulas (e.g. ``=6.875*24``). The CACHED values are read, and a formula with no cached value raises.
 
 Grain: one fact per non-blank numeric value cell of four columns, in the header's own unit spelling, as given:
-  Gnet (mmol m-2 d-1)    davis_gnet            B7 net_ecosystem_calcification   mmol m-2 d-1
-  Pnet (mmol m-2 d-1)    davis_pnet            B5 net_ecosystem_production      mmol m-2 d-1
-  % coral cover          davis_coral_cover     B4 live_hard_coral_cover         %
-  % Coralline            davis_coralline_cover B4 turf_cca_invertebrate_cover   %
+  Gnet (mmol m-2 d-1)    davis_gnet            Gr19 net_ecosystem_calcification   mmol m-2 d-1
+  Pnet (mmol m-2 d-1)    davis_pnet            Gr18 net_ecosystem_production      mmol m-2 d-1
+  % coral cover          davis_coral_cover     Gr15 live_hard_coral_cover         %
+  % Coralline            davis_coralline_cover Gr15 turf_cca_invertebrate_cover   %
 The sheet does not say whether Pnet is on an O2 or a C basis, so the unit string is kept verbatim.
 Not loaded (counts in the report): ``% calcifiers`` (coral + coralline, derived by the authors), PAR (the authors: not used, too many
 reporting units), aragonite saturation (avg and Stdev) and Temp Stdev (phase 2), NO3 and PO4 (no units in the sheet), TA:DIC slope,

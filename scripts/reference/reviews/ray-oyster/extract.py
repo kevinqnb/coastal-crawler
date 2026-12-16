@@ -15,8 +15,8 @@ individual and hour (per-gram rates with 2.93 g per individual). The paper's Tab
 are the file's numbers times 1000 (the Saccostrea glomerata N2O of 0.067662 is 67.66 there), so the file is in umol too.
   sediment: umol m-2 h-1 for every solute (attributes ray_sediment_<solute>)
   oyster:   umol ind-1 h-1 for every solute (attributes ray_oyster_<solute>)
-Solute -> type/subfield: N2 C4 denitrification; NH4 C3 ammonium_flux; PO4 (``P``) C3 phosphate_flux; Si C3 silicate_flux; NOx C3
-nitrate_nitrite_flux; NO3 C3 nitrate_flux and NO2 C3 nitrite_flux (extensions); N2O, CO2, CH4 C8. ``n`` is an integer. Where the authors
+Solute -> type/subfield: N2 Gr10 denitrification; NH4 Gr9 ammonium_flux; PO4 (``P``) Gr9 phosphate_flux; Si Gr9 silicate_flux; NOx Gr9
+nitrate_nitrite_flux; NO3 Gr9 nitrate_flux and NO2 Gr9 nitrite_flux (extensions); N2O, CO2, CH4 Gr12. ``n`` is an integer. Where the authors
 give 10.5 (the median of a range), n is NULL and the number is in ``method.params.n_reported``.
 
 Control or oyster: ``method.experimental_status`` is the raw label ``control`` or ``oyster`` (sediment sheet) and ``oyster (the oysters'

@@ -10,12 +10,12 @@ Grain: one fact per data row (one community oxygen consumption rate at one stati
 (``mmol O2 m-2 d-1``, read from the column header and asserted). Values are carried as reported. Suspicious values are flagged
 in ``fact.flags``, never changed or dropped.
 
-Attributes (from the TOU, DOU or AOU column; different quantities, never mixed), all type B5 with the subfield in brackets:
+Attributes (from the TOU, DOU or AOU column; different quantities, never mixed), all group Gr18 with the subfield in brackets:
   TOU -> scoc_tou (total oxygen uptake) [total_o2_uptake]
   DOU -> scoc_dou (diffusive oxygen uptake) [diffusive_o2_uptake]
   AOU -> scoc_aou (advective oxygen uptake) [advective_o2_uptake, a declared extension subfield]
   NA  -> scoc_unspecified (20 rows of one study, flux type not stated) [NULL subfield], with the flag ``flux_type_missing``
-Plus one G1 fact per row with a median grain size: scoc_median_grain_size [median_grain_size], in ``um`` (the header's "?m" is
+Plus one Gr1 fact per row with a median grain size: scoc_median_grain_size [median_grain_size], in ``um`` (the header's "?m" is
 a mangled micro sign), with its own method row per study (no method information).
 
 Standard labels come from ``compilation_label_maps.csv``: habitat is subtidal soft sediment for every ``Depth range`` label.
@@ -446,7 +446,7 @@ def build_tables(
 
     # ---- fact
     flags: list[list[str]] = []
-    loc_flags: list[list[str]] = []  # flags about the station / source row, shared by the G1 fact
+    loc_flags: list[list[str]] = []  # flags about the station / source row, shared by the Gr1 fact
     not_incl = {k for k in studies.study_key[studies.database_status != "included"]}
     _assert_habitat_from_scope(set(d.drange.dropna()))
     for r, w, dp in zip(d.itertuples(index=False), d.wrapped, dup):
@@ -499,7 +499,7 @@ def build_tables(
     )
     fact["subfield"] = fact.subfield.astype(object).where(fact.subfield.notna(), None)
 
-    # ---- G1 facts: one per data row with a median grain size (no method info: one method
+    # ---- Gr1 facts: one per data row with a median grain size (no method info: one method
     # row per study)
     g = d[d.grain_v.notna()]
     g_flags = [

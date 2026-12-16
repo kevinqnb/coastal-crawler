@@ -14,7 +14,7 @@ second-hand values from the review's literature search.
 
 ## Facts (163)
 
-One fact per table row, one attribute `cloern_appp_median` (B6 `B23` `depth_integrated_primary_production`), in `g C m-2 yr-1`. `n` is the number of
+One fact per table row, one attribute `cloern_appp_median` (Gr18 `B23` `depth_integrated_primary_production`), in `g C m-2 yr-1`. `n` is the number of
 annual measurements, and there is no SD or SE. Values run from -105 (Scheldt NPP, printed negative and flagged) to 1,890 (Tamagawa NPP). 77 rows
 have `n` = 1.
 

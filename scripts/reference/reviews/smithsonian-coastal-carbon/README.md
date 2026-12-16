@@ -8,9 +8,9 @@ It has no in-situ water data and no geomorphic setting.
 
 | Type | Attribute | Units | Facts |
 |---|---|---|---|
-| C1 | `dry_bulk_density` | g/cm3 | part of 217,099 |
-| C1 | `fraction_organic_matter`, `fraction_carbon` | fraction | part of 217,099 |
-| G2 | `pb210_cic_accretion_rate` | `centimeterPerYear` | 82 |
+| Gr1 | `dry_bulk_density` | g/cm3 | part of 217,099 |
+| Gr3 | `fraction_organic_matter`, `fraction_carbon` | fraction | part of 217,099 |
+| Gr2 | `pb210_cic_accretion_rate` | `centimeterPerYear` | 82 |
 
 - The accretion rate is one fact per core, with no depth interval. Its method is the 210Pb
   constant-initial-concentration model (`method_status` = `method_id_null`); max depth, r2 and notes are in `params`.

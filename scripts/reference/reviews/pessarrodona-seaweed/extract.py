@@ -6,7 +6,7 @@ primary productivity. figshare, doi:10.6084/m9.figshare.14882322.v5 (Scientific 
 (latin-1; 44 of its 80 columns are empty ``Unnamed`` columns), ``NPP dataset Sci Data code.R`` (not read) and
 ``References from database.pdf``.
 
-Harmonised value. One fact per row: ``pessarrodona_npp`` (B6 ``seagrass_seaweed_npp``) is the source's harmonised ``Avg_NPP_kg_C_m2_y``
+Harmonised value. One fact per row: ``pessarrodona_npp`` (Gr18 ``seagrass_seaweed_npp``) is the source's harmonised ``Avg_NPP_kg_C_m2_y``
 in ``kg C m-2 y-1`` (the header's unit), and ``sd`` is ``stdev_NPP_kg_C_m2_y`` (blank and ``NA`` give NULL). The ORIGINAL value
 (``Avg_NPP`` and ``sted_NPP`` with ``NPP_units``), ``Matter_Unit`` (DW, C, FW, O), the FW:DW and DW:C conversion factors and the rest of
 the row's method information sit in a per-source-row method row (method_key = ``row<i>``) as ``params``. ``conversion_applied`` states

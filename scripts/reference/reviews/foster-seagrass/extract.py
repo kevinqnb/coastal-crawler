@@ -15,10 +15,10 @@ Attributes (source column -> attribute, units_raw):
   Percent.cover....                          -> seagrass_percent_cover                 %
   Above/Below/Total/Shoot/Leaf.production..  -> seagrass_production_above/_below/_total/_shoot/_leaf   g DW m-2 d-1
 
-Types and subfields (``compilation_vocab.ATTRIBUTES``): biomass above, below, total -> B2 above_ground_biomass,
-below_ground_biomass, total_biomass. Shoot density -> B3 shoot_or_stem_density. Leaf density -> B3 leaf_density (extension).
-Percent cover -> B3 percent_cover. Production above, below -> B6 above_ground_npp, below_ground_npp. Production total, shoot, leaf ->
-B6 total_npp, shoot_production, leaf_production (extensions). Production is per day here, where the standard B6 lists per year,
+Types and subfields (``compilation_vocab.ATTRIBUTES``): biomass above, below, total -> Gr14 above_ground_biomass,
+below_ground_biomass, total_biomass. Shoot density -> Gr14 shoot_or_stem_density. Leaf density -> Gr14 leaf_density (extension).
+Percent cover -> Gr15 percent_cover. Production above, below -> Gr18 above_ground_npp, below_ground_npp. Production total, shoot, leaf ->
+Gr18 total_npp, shoot_production, leaf_production (extensions). Production is per day here, where the standard Gr18 lists per year,
 and is carried as reported. Standard labels via ``compilation_label_maps.csv``: habitat is Seagrass meadow (from the constant
 ``seagrass``) and setting is estuary for ``Geotype`` Estuarine (Coastal stays blank).
 

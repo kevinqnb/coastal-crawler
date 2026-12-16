@@ -17,20 +17,20 @@ No skips. 13,449 non-covariate cells are 13,449 facts, and 3,247 water-covariate
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `boynton_soc` | B6 `B21` `total_o2_uptake` | 2,365 | umol/m2/hr |
-| `boynton_nh4_flux` | C7 `C27` `ammonium_flux` | 2,313 | umol/m2/hr |
-| `boynton_po4_flux` | C7 `C31` `phosphate_flux` | 1,823 | umol/m2/hr |
-| `boynton_no2_flux` | C7 `C30` `nitrite_flux` | 155 | umol/m2/hr |
-| `boynton_no3_flux` | C7 `C29` `nitrate_flux` | 1,296 | umol/m2/hr |
-| `boynton_no23_flux` | C7 `C28` `nitrate_nitrite_flux` | 585 | umol/m2/hr |
-| `boynton_dsi_flux` | C7 `C33` `silicate_flux` | 1,135 | umol/m2/hr |
-| `boynton_water_respiration` | B6 `B21` `community_respiration` | 154 | gO2/m2/day |
-| `boynton_sediment_chl_a` | B1 `B01` `sediment_chlorophyll_a` | 1,021 | mg/m2 |
-| `boynton_poc` | C1 `C01` `organic_carbon` | 1,454 | %DW |
-| `boynton_pon` | C1 `C03` `particulate_organic_nitrogen` | 721 | %DW |
-| `boynton_pp` | C1 `C52` `particulate_phosphorus` | 427 | %DW |
-| `water_ammonium`, `water_phosphate`, `water_nitrate`, `water_nitrate_nitrite`, `water_silicate` | C3 bottom-water concentrations | 990 / 841 / 495 / 584 / 285 | uM |
-| `water_ph` | C5 `C22` `ph` | 49 | unitless |
+| `boynton_soc` | Gr18 `B21` `total_o2_uptake` | 2,365 | umol/m2/hr |
+| `boynton_nh4_flux` | Gr9 `C27` `ammonium_flux` | 2,313 | umol/m2/hr |
+| `boynton_po4_flux` | Gr9 `C31` `phosphate_flux` | 1,823 | umol/m2/hr |
+| `boynton_no2_flux` | Gr9 `C30` `nitrite_flux` | 155 | umol/m2/hr |
+| `boynton_no3_flux` | Gr9 `C29` `nitrate_flux` | 1,296 | umol/m2/hr |
+| `boynton_no23_flux` | Gr9 `C28` `nitrate_nitrite_flux` | 585 | umol/m2/hr |
+| `boynton_dsi_flux` | Gr9 `C33` `silicate_flux` | 1,135 | umol/m2/hr |
+| `boynton_water_respiration` | Gr18 `B21` `community_respiration` | 154 | gO2/m2/day |
+| `boynton_sediment_chl_a` | Gr13 `B01` `sediment_chlorophyll_a` | 1,021 | mg/m2 |
+| `boynton_poc` | Gr3 `C01` `organic_carbon` | 1,454 | %DW |
+| `boynton_pon` | Gr3 `C03` `particulate_organic_nitrogen` | 721 | %DW |
+| `boynton_pp` | Gr3 `C52` `particulate_phosphorus` | 427 | %DW |
+| `water_ammonium`, `water_phosphate`, `water_nitrate`, `water_nitrate_nitrite`, `water_silicate` | Gr5 bottom-water concentrations | 990 / 841 / 495 / 584 / 285 | uM |
+| `water_ph` | Gr7 `C22` `ph` | 49 | unitless |
 
 POC, PON and PP are percent of dry weight (headers and Table 2 agree; the plan's "mg C m-2" was wrong). PON and PP are kept in their own
 subfields (a fraction of N and P, the Sheet's condition K12) so they never mix with total N or P. "Usually top 1 cm" is text in `depth_notes`. 24 rows have only `ND` values and give no fact.

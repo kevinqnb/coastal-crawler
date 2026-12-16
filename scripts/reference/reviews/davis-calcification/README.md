@@ -17,10 +17,10 @@ One fact per numeric value cell of four columns, no skips. Nothing is converted.
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `davis_gnet` | B7 `B29` `net_ecosystem_calcification` | 116 | mmol m-2 d-1 |
-| `davis_pnet` | B6 `B24` `net_ecosystem_production` | 105 | mmol m-2 d-1 |
-| `davis_coral_cover` | B3 `B06` `live_hard_coral_cover` | 95 | % |
-| `davis_coralline_cover` | B3 `B06` `turf_cca_invertebrate_cover` | 31 | % |
+| `davis_gnet` | Gr19 `B29` `net_ecosystem_calcification` | 116 | mmol m-2 d-1 |
+| `davis_pnet` | Gr18 `B24` `net_ecosystem_production` | 105 | mmol m-2 d-1 |
+| `davis_coral_cover` | Gr15 `B06` `live_hard_coral_cover` | 95 | % |
+| `davis_coralline_cover` | Gr15 `B06` `turf_cca_invertebrate_cover` | 31 | % |
 
 The sheet does not say whether `Pnet` is on an oxygen or carbon basis, so the unit is kept as written. Negative `Gnet` and `Pnet` are real
 (net dissolution, net heterotrophy) and not flagged.

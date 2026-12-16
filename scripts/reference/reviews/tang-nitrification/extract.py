@@ -7,8 +7,8 @@ global ocean. Earth System Science Data 15, 5039-5077, doi:10.5194/essd-15-5039-
 ``Template_...xlsx`` beside it is the empty submission template and is not read.
 
 Loaded (phase 1):
-  ``volumetric ammonia oxidation`` -> ``tang_ammonia_oxidation``  C5 ammonia_oxidation, nmol N L-1 d-1
-  ``volumetric nitrite oxidation`` -> ``tang_nitrite_oxidation``  C5 nitrite_oxidation, nmol N L-1 d-1
+  ``volumetric ammonia oxidation`` -> ``tang_ammonia_oxidation``  Gr10 ammonia_oxidation, nmol N L-1 d-1
+  ``volumetric nitrite oxidation`` -> ``tang_nitrite_oxidation``  Gr10 nitrite_oxidation, nmol N L-1 d-1
   (``sd`` is the sheet's ``Standard deviation of rate`` where it is a number), and from the same rows the water-covariate water values
   ``Ammonium+ammonia`` -> ``water_ammonium``, ``Nitrite`` -> ``water_nitrite``, ``Nitrate`` -> ``water_nitrate``, ``O2`` -> ``water_o2``
   (all ``μM``, U+03BC, from the headers) and ``pH`` -> ``water_ph`` (``unitless``).

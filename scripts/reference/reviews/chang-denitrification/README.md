@@ -16,15 +16,15 @@ Units are the header's, with thin and no-break spaces read as plain spaces. Noth
 
 | Attribute | Group / type / subfield | Facts | Units |
 |---|---|---|---|
-| `chang_denitrification` | C8 `C35` `denitrification` | 466 | μmol N m−2 h−1 |
-| `chang_anammox` | C8 `C37` `anammox` | 255 | μmol N m−2 h−1 |
-| `chang_total_n2_production` (`P14`) | C8 `C64` `total_n2_production` | 473 | μmol N m−2 h−1 |
-| `chang_organic_carbon` | C1 `C01` `organic_carbon` | 283 | % |
-| `chang_c_n_ratio` | C1 `C04` `c_n_ratio` | 136 | mol:mol |
-| `chang_o2_penetration_depth` | C2 `C09` `o2_penetration_depth` | 67 | mm |
-| `water_nitrate` | C3 `C15` `nitrate` | 301 | μM |
-| `water_ammonium` | C3 `C12` `ammonium` | 246 | μM |
-| `water_o2` | C3 `C07` `dissolved_oxygen` | 268 | μM |
+| `chang_denitrification` | Gr10 `C35` `denitrification` | 466 | μmol N m−2 h−1 |
+| `chang_anammox` | Gr10 `C37` `anammox` | 255 | μmol N m−2 h−1 |
+| `chang_total_n2_production` (`P14`) | Gr10 `C64` `total_n2_production` | 473 | μmol N m−2 h−1 |
+| `chang_organic_carbon` | Gr3 `C01` `organic_carbon` | 283 | % |
+| `chang_c_n_ratio` | Gr3 `C04` `c_n_ratio` | 136 | mol:mol |
+| `chang_o2_penetration_depth` | Gr4 `C09` `o2_penetration_depth` | 67 | mm |
+| `water_nitrate` | Gr5 `C15` `nitrate` | 301 | μM |
+| `water_ammonium` | Gr5 `C12` `ammonium` | 246 | μM |
+| `water_o2` | Gr5 `C07` `dissolved_oxygen` | 268 | μM |
 
 - `P14` is total N2 production. Where both rates exist it equals denitrification + anammox to rounding (asserted within 0.05), and
   otherwise it equals denitrification. Seven rows have `P14` only, which is why it has 473 facts and denitrification 466.

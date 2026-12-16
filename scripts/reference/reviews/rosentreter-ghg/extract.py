@@ -12,12 +12,12 @@ sheet is mostly negative (uptake), so positive is read as a flux to the atmosphe
 capped, and negative values are real fluxes and not flagged.
 
 Sheet -> attribute (type/subfield, unit from the header):
-  Estuaries_CO2           ghg_co2_estuary      C8 co2_flux   g CO2 m2 d-1
-  Estuaries_CH4           ghg_ch4_estuary      C8 ch4_flux   mg CH4 m2 d-1
-  Estuaries_N2O           ghg_n2o_estuary      C8 n2o_flux   mg N2O m2 d-1
-  Coastal_vegetation_CO2  ghg_co2_vegetation   C8 co2_flux   g C m2 yr-1
-  Coastal_vegetation_CH4  ghg_ch4_vegetation   C8 ch4_flux   mg CH4 m2 d-1
-  Coastal_vegetation_N2O  ghg_n2o_vegetation   C8 n2o_flux   mg N2O m2 d-1
+  Estuaries_CO2           ghg_co2_estuary      Gr12 co2_flux   g CO2 m2 d-1
+  Estuaries_CH4           ghg_ch4_estuary      Gr12 ch4_flux   mg CH4 m2 d-1
+  Estuaries_N2O           ghg_n2o_estuary      Gr12 n2o_flux   mg N2O m2 d-1
+  Coastal_vegetation_CO2  ghg_co2_vegetation   Gr12 co2_flux   g C m2 yr-1
+  Coastal_vegetation_CH4  ghg_ch4_vegetation   Gr12 ch4_flux   mg CH4 m2 d-1
+  Coastal_vegetation_N2O  ghg_n2o_vegetation   Gr12 n2o_flux   mg N2O m2 d-1
 Estuary and vegetation fluxes are separate attributes because the exchange interface differs (water-air over estuary water versus
 ecosystem-atmosphere exchange over vegetated coast). Vegetation CO2 is per year and per C, and the others are per day.
 

@@ -11,11 +11,11 @@ Grain: one fact per data row (every row of the five data sheets has exactly one 
 ``units`` column (asserted equal to the declared unit). Nothing is converted or capped.
 
 Sheet -> attribute (type/subfield, unit):
-  Height               usgs_canopy_height        B3 canopy_height                       m
-  Biomass              usgs_aboveground_biomass  B2 above_ground_biomass                t/ha
-  Productivity         usgs_productivity         B6 litterfall | above_ground_npp | NULL  t/ha/yr
-  soil_C_density       usgs_soil_c_density       C1 soil_carbon_density (extension)     g/cm3
-  soil_C_accumulation  usgs_soil_c_accum         G2 carbon_burial                       g/m2/yr
+  Height               usgs_canopy_height        Gr15 canopy_height                       m
+  Biomass              usgs_aboveground_biomass  Gr14 above_ground_biomass                t/ha
+  Productivity         usgs_productivity         Gr18 litterfall | above_ground_npp | NULL  t/ha/yr
+  soil_C_density       usgs_soil_c_density       Gr3 soil_carbon_density (extension)     g/cm3
+  soil_C_accumulation  usgs_soil_c_accum         Gr2 carbon_burial                       g/m2/yr
 
 Productivity subfield (an exhaustive table over the 14 ``method`` strings; an unknown string raises). The xml defines the whole sheet
 as aboveground productivity, so every named method maps to ``above_ground_npp`` except the litterfall one. ``not reported`` leaves

@@ -15,7 +15,7 @@ Shao, Z., Xu, Y., Wang, H., Luo, W., Wang, L., Huang, Y., et al. (2023). *Versio
 
 | Group | Attributes | Facts |
 |---|---|---|
-| Rates by fraction (C8 `C43` `n2_fixation`) | `shao_n2fix_total` 10,479, `_whole_seawater` 9,306, `_trichodesmium` 1,027, `_lt10um` 663, `_heterocyst` 342, `_gt10um` 235, `_light` 149, `_dark` 162 | 22,363 |
+| Rates by fraction (Gr10 `C43` `n2_fixation`) | `shao_n2fix_total` 10,479, `_whole_seawater` 9,306, `_trichodesmium` 1,027, `_lt10um` 663, `_heterocyst` 342, `_gt10um` 235, `_light` 149, `_dark` 162 | 22,363 |
 | Per-cell rates (Cell_Specific sheet) | `shao_n2fix_per_cell` 512, `shao_n2fix_per_cellular_n` 537 | 1,049 |
 | Water chemistry (`water_*`) | `water_nitrate` 3,014, `water_phosphate` 2,912, `water_chl_a` 2,371 | 8,297 |
 

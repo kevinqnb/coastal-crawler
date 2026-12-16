@@ -11,12 +11,12 @@ asserted. Eight profile numbers span two (latitude, longitude, date) stations. T
 FIRST row (named in ``sample.depth_notes`` and in the report).
 
 Row-level (one fact per numeric cell):
-  Depth-resolved primary production (mg C m^-3 day^-1)  francesco_pp_volumetric   B8 primary_production_per_volume
+  Depth-resolved primary production (mg C m^-3 day^-1)  francesco_pp_volumetric   Gr18 primary_production_per_volume
   Depth-resolved chl a (mg m^-3)                         water_chl_a                water-covariate chlorophyll_a
 Profile-level values repeated on every row of a profile are loaded ONCE per profile. The extract asserts they are constant within the
 profile (exact string equality) and counts the repeats as collapsed cells:
-  Depth-integrated primary production (mg C m^-2 day^-1) francesco_pp_integrated   B8 depth_integrated_primary_production
-  Pbopt (mg C mg Chla-1 h-1)                             francesco_pbopt           B8 chlorophyll_specific_production
+  Depth-integrated primary production (mg C m^-2 day^-1) francesco_pp_integrated   Gr18 depth_integrated_primary_production
+  Pbopt (mg C mg Chla-1 h-1)                             francesco_pbopt           Gr18 chlorophyll_specific_production
   Depth-integrated chl a (mg m^-2)                       water_chl_a_integrated    water-covariate chlorophyll_a
   Total Chl a (mg m^-2)                                  water_chl_a_total         water-covariate chlorophyll_a
 The plan puts the last two under ONE attribute. They differ on every profile, so under one attribute each profile would carry a false

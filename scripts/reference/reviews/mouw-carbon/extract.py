@@ -12,13 +12,13 @@ Grain: one fact per non-blank numeric flux cell of the seven columns below (ever
 sample per source row (a trap deployment or 234Th station). Values are as in the file.
 
 Column -> attribute (type/subfield), all ``mg/m**2/day`` (the header unit, asserted), with ``sd`` from the paired std-dev column:
-  Flux tot            mouw_total_mass_flux   C6 total_mass_flux                     sd = ``Flux std dev``
-  POC flux            mouw_poc_flux          C6 poc_flux                            sd = ``POC flux std dev``
-  PON flux            mouw_pon_flux          C6 pon_flux                            sd = ``PON flux std dev``
-  CaCO3 flux          mouw_caco3_flux        C6 biogenic_silica_carbonate_flux      sd = ``CaCO3 flux std dev``
-  PSi flux            mouw_psi_flux          C6 biogenic_silica_carbonate_flux      sd = ``PSi flux std dev``
-  PSiO2 flux          mouw_psio2_flux        C6 biogenic_silica_carbonate_flux
-  PSi(OH)4 flux       mouw_psioh4_flux       C6 biogenic_silica_carbonate_flux
+  Flux tot            mouw_total_mass_flux   Gr11 total_mass_flux                     sd = ``Flux std dev``
+  POC flux            mouw_poc_flux          Gr11 poc_flux                            sd = ``POC flux std dev``
+  PON flux            mouw_pon_flux          Gr11 pon_flux                            sd = ``PON flux std dev``
+  CaCO3 flux          mouw_caco3_flux        Gr11 biogenic_silica_carbonate_flux      sd = ``CaCO3 flux std dev``
+  PSi flux            mouw_psi_flux          Gr11 biogenic_silica_carbonate_flux      sd = ``PSi flux std dev``
+  PSiO2 flux          mouw_psio2_flux        Gr11 biogenic_silica_carbonate_flux
+  PSi(OH)4 flux       mouw_psioh4_flux       Gr11 biogenic_silica_carbonate_flux
 Not loaded (phase 2 ``other`` analytes, or no plan decision; counted per column in the report): TC flux, PIC, POP, PAl, Chl, Pheop, Fe,
 Mn, Ba, Detrital and Ti, with their std-dev columns. A std-dev without a flux value never occurs (asserted). The derived ``Bathy depth``
 (ETOPO1 gridded bathymetry) is not loaded.

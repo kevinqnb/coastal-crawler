@@ -9,11 +9,11 @@ Global rates of **sediment community oxygen consumption** from the shore to the 
 
 | Type | Attribute | Units | Facts |
 |---|---|---|---|
-| B6 `B21` | `scoc_tou` (total uptake) | `mmol O2 m-2 d-1` | 2,859 |
-| B6 `B21` | `scoc_dou` (diffusive) | same | 650 |
-| B6 `B21` | `scoc_aou` (advective) | same | 11 |
-| B6 `B21` | `scoc_unspecified` (no flux type, 20 rows of one study) | same | 20 |
-| G1 | `scoc_median_grain_size` | `um` | 367 |
+| Gr18 `B21` | `scoc_tou` (total uptake) | `mmol O2 m-2 d-1` | 2,859 |
+| Gr18 `B21` | `scoc_dou` (diffusive) | same | 650 |
+| Gr18 `B21` | `scoc_aou` (advective) | same | 11 |
+| Gr18 `B21` | `scoc_unspecified` (no flux type, 20 rows of one study) | same | 20 |
+| Gr1 | `scoc_median_grain_size` | `um` | 367 |
 
 The three uptake attributes are different quantities, set by the source's flux-type column. There is one method row per study.
 

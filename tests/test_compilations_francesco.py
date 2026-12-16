@@ -89,12 +89,12 @@ def test_counts(built) -> None:
 def test_values_units_types(built) -> None:
     f = built[0]["fact"].set_index("fact_key")
     t = lambda k: tuple(f.loc[k, ["measurement_group", "subfield", "units_raw", "value"]])  # noqa: E731
-    assert t("row0:francesco_pp_volumetric") == ("B6", "primary_production_per_volume", "mg C m^-3 day^-1", 12.0)
-    assert t("row0:water_chl_a") == ("B1", "chlorophyll_a", "mg m^-3", 0.5)
-    assert t("profile1:francesco_pp_integrated") == ("B6", "depth_integrated_primary_production", "mg C m^-2 day^-1", 100.0)
-    assert t("profile1:francesco_pbopt") == ("B6", "chlorophyll_specific_production", "mg C mg Chla-1 h-1", 2.5)
-    assert t("profile2:water_chl_a_integrated") == ("B1", "chlorophyll_a", "mg m^-2", 31.0)
-    assert t("profile2:water_chl_a_total") == ("B1", "chlorophyll_a", "mg m^-2", 41.0)  # a separate attribute, no conflict
+    assert t("row0:francesco_pp_volumetric") == ("Gr18", "primary_production_per_volume", "mg C m^-3 day^-1", 12.0)
+    assert t("row0:water_chl_a") == ("Gr13", "chlorophyll_a", "mg m^-3", 0.5)
+    assert t("profile1:francesco_pp_integrated") == ("Gr18", "depth_integrated_primary_production", "mg C m^-2 day^-1", 100.0)
+    assert t("profile1:francesco_pbopt") == ("Gr18", "chlorophyll_specific_production", "mg C mg Chla-1 h-1", 2.5)
+    assert t("profile2:water_chl_a_integrated") == ("Gr13", "chlorophyll_a", "mg m^-2", 31.0)
+    assert t("profile2:water_chl_a_total") == ("Gr13", "chlorophyll_a", "mg m^-2", 41.0)  # a separate attribute, no conflict
     assert f.loc["profile1:francesco_pbopt", "source_row_ref"] == f"{fr.DATA_FILE}#data_row=0:francesco_pbopt"
     assert f.loc["profile2:francesco_pbopt", "source_row_ref"].endswith("#data_row=3:francesco_pbopt")  # first row of profile 2
 

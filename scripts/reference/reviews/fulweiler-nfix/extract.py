@@ -16,8 +16,8 @@ and its details, and the reference's extraction location. ``conversion_applied``
 ``converted_by_source``). technique is ``nfix_method`` (ARA, 15N2, N2/Ar). N2/Ar rows whose original is negative are stored positive by
 the source, and are counted in the report.
 
-Attribute by ``substrate``: ``wc`` -> ``fulweiler_n2fix_water`` (C5 n2_fixation); ``benthos`` and ``other`` (plants, stems, epiphytes)
--> ``fulweiler_n2fix_benthic`` (C7 n2_fixation). Error (``nfix_error_converted``): type ``stdev.`` goes to ``sd`` and ``std. err`` to
+Attribute by ``substrate``: ``wc`` -> ``fulweiler_n2fix_water`` (Gr10 n2_fixation); ``benthos`` and ``other`` (plants, stems, epiphytes)
+-> ``fulweiler_n2fix_benthic`` (Gr10 n2_fixation). Error (``nfix_error_converted``): type ``stdev.`` goes to ``sd`` and ``std. err`` to
 ``se``. ``C.I.`` and ``range`` are neither, so there is no sd or se, the value and type go to params, and the fact gets
 ``error_type_other``. A value with NO type (the file's code is ``NA``) is assumed to be an SD (the user's rule: default to SD, flag it,
 note it). It goes in ``sd``, the fact gets ``error_type_missing`` and its method row carries ``notes`` = ``SD_ASSUMED_NOTE``. Any other
