@@ -40,9 +40,12 @@ import compilation_vocab as vocab  # noqa: E402
 
 from coastal_crawler.compilation_conditions import (  # noqa: E402
     OUT_COLUMNS as CONDITION_COLUMNS,
+    MAPPING_RECORD,
     MapError,
+    check_mapping_record,
     derive_source_conditions,
     load_condition_map,
+    map_hash,
 )
 from coastal_crawler.conditions import TypeConditions, load_type_conditions  # noqa: E402
 
@@ -755,31 +758,41 @@ def derive_conditions(
     glob: dict[str, pd.DataFrame],
     sources: frozenset[str],
     tc: TypeConditions,
-    require_reviewed: bool = True,
-) -> pd.DataFrame:
-    """Condition rows for the opted-in sources (sorted), over the global tables. Raises ContractError on any problem."""
+    record_dirs: dict[str, Path],
+) -> tuple[pd.DataFrame, dict[str, dict[str, str]]]:
+    """Condition rows for the opted-in sources (sorted) and each source's map hash. Raises ContractError on any problem.
+
+    ``record_dirs`` maps source_key -> the directory holding its MAPPING.md, which must match the current map.
+    """
     built = set(glob["source"]["source_key"])
     unknown = sources - built
     if unknown:
         raise ContractError(f"--conditions names sources not being built: {sorted(unknown)}")
     if not sources:
-        return pd.DataFrame({c: pd.Series(dtype=object) for c in CONDITION_COLUMNS})
+        return pd.DataFrame({c: pd.Series(dtype=object) for c in CONDITION_COLUMNS}), {}
     cmap = load_condition_map()
-    parts = []
+    parts, hashes = [], {}
     for src in sorted(sources):
         try:
-            parts.append(derive_source_conditions(glob, src, cmap, tc, require_reviewed=require_reviewed))
+            sid = glob["source"].loc[glob["source"]["source_key"] == src, "source_id"].iloc[0] if src in set(glob["source"]["source_key"]) else None
+            attrs = set(glob["fact"].loc[glob["fact"]["source_id"] == sid, "attribute"])
+            hashes[src] = {
+                "map-hash": map_hash(src, cmap),
+                "type-conditions-hash": tc.snapshot_hash,
+                "declarations-hash": vocab.declarations_hash(src, attrs),
+            }
+            check_mapping_record(record_dirs[src] / MAPPING_RECORD, src, hashes[src])
+            parts.append(derive_source_conditions(glob, src, cmap, tc))
         except MapError as e:
             raise ContractError(str(e)) from e
-    return pd.concat(parts, ignore_index=True)
+    return pd.concat(parts, ignore_index=True), hashes
 
 
 def _write_condition_tables(
     con: duckdb.DuckDBPyConnection,
     cond: pd.DataFrame,
     tc: TypeConditions,
-    sources: frozenset[str],
-    require_reviewed: bool,
+    map_hashes: dict[str, dict[str, str]],
 ) -> None:
     for stmt in CONDITION_DDL:
         con.execute(stmt)
@@ -805,8 +818,7 @@ def _write_condition_tables(
     info = {
         "type_conditions_hash": tc.snapshot_hash,
         "type_conditions_generated": tc.generated,
-        "conditions_sources": json.dumps(sorted(sources)),
-        "conditions_require_reviewed": str(require_reviewed).lower(),
+        "conditions_record_hashes": json.dumps(map_hashes, sort_keys=True),
         "n_condition_rows": str(len(cond)),
     }
     con.executemany('INSERT INTO "build_info" VALUES (?, ?)', list(info.items()))
@@ -818,8 +830,7 @@ def write_duckdb(
     expected_fact_rows: int,
     condition_rows: pd.DataFrame | None = None,
     type_conditions: TypeConditions | None = None,
-    condition_sources: frozenset[str] = frozenset(),
-    require_reviewed: bool = True,
+    condition_map_hashes: dict[str, dict[str, str]] | None = None,
 ) -> None:
     """Write all global tables in one transaction to a temp file, rename into place.
 
@@ -850,7 +861,7 @@ def write_duckdb(
             raise ContractError(
                 f"fact rows in DuckDB {got[0]} != expected {expected_fact_rows}"
             )
-        _write_condition_tables(con, condition_rows, type_conditions, condition_sources, require_reviewed)
+        _write_condition_tables(con, condition_rows, type_conditions, condition_map_hashes or {})
         con.execute("COMMIT")
         con.close()
         os.replace(tmp, path)
@@ -865,7 +876,6 @@ def build_compilations(
     out_path: Path,
     allow_factless: frozenset[str] = frozenset(),
     conditions: frozenset[str] = frozenset(),
-    require_reviewed: bool = True,
 ) -> dict[str, int]:
     """Read each extract.py output dir, build global tables, write the DuckDB file.
 
@@ -874,8 +884,8 @@ def build_compilations(
     one of the sources being built and must have no facts.
 
     ``conditions``: source_keys that opt in to condition rows (``measurement_condition_fact``). Each needs a complete,
-    reviewed map in ``compilation_condition_maps.csv``; ``require_reviewed=False`` is for dry runs written to a scratch
-    path only, and is recorded in ``build_info``. Sources not named get no condition rows.
+    map in ``compilation_condition_maps.csv`` and a ``MAPPING.md`` next to its extracted/ dir whose hashes match that map
+    (the written record of how the source was mapped). Sources not named get no condition rows; ``build_info`` records which did.
     """
     per_source = [read_extracted(d, allow_factless) for d in extracted_dirs]
     built = {t["source"]["source_key"].iloc[0] for t in per_source}
@@ -887,8 +897,9 @@ def build_compilations(
     if len(glob["fact"]) != expected:
         raise ContractError(f"global fact rows {len(glob['fact'])} != sum {expected}")
     tc = load_type_conditions()
-    cond = derive_conditions(glob, conditions, tc, require_reviewed)
-    write_duckdb(out_path, glob, expected, cond, tc, conditions, require_reviewed)
+    record_dirs = {t["source"]["source_key"].iloc[0]: d.parent for t, d in zip(per_source, extracted_dirs, strict=True)}
+    cond, hashes = derive_conditions(glob, conditions, tc, record_dirs)
+    write_duckdb(out_path, glob, expected, cond, tc, hashes)
     counts = {GLOBAL_NAMES[n]: len(glob[n]) for n in TABLES}
     counts["measurement_condition_fact"] = len(cond)
     return counts

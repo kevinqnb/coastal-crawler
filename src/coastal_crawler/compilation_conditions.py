@@ -1,6 +1,6 @@
 """Condition rows for the compilations build.
 
-Takes the global tables ``assign_global_keys`` returns, plus the reviewed map
+Takes the global tables ``assign_global_keys`` returns, plus the condition map
 ``scripts/reference/reviews/compilation_condition_maps.csv``, and produces one condition row per
 (fact, condition the fact's type lists) for each source that opted in. Pure DataFrame logic, no I/O except
 reading the map; the shared rules live in :mod:`coastal_crawler.conditions`.
@@ -17,12 +17,14 @@ a missing row raises, and ``none`` is how a source states it has no such field. 
 
 Values are carried as the source gave them. A NULL or blank is not_reported; for fields that come from a method
 row the detail follows ``method_status`` (a join that failed is ``unresolved_in_extraction``, not a blank).
-``reviewed`` is a human sign-off per row; the build refuses an unreviewed row for an opted-in source.
+Every opted-in source also needs a ``MAPPING.md`` record next to its data whose embedded hash equals the hash of its
+current map rows (:func:`map_hash`), so a map cannot change without its written record being regenerated.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 from collections import Counter
@@ -42,7 +44,8 @@ from coastal_crawler.conditions import (
 CONDITION_MAP_CSV = (
     Path(__file__).resolve().parents[2] / "scripts" / "reference" / "reviews" / "compilation_condition_maps.csv"
 )
-MAP_HEADER = ["source_key", "attribute", "type_id", "condition_id", "field", "reviewed"]
+MAP_HEADER = ["source_key", "attribute", "type_id", "condition_id", "field", "note"]
+MAPPING_RECORD = "MAPPING.md"
 TABLES = ("sample", "method", "location", "fact")
 # method_status -> detail for a blank that comes from a method row
 _METHOD_BLANK_DETAIL = {
@@ -104,7 +107,7 @@ def parse_field(raw: str) -> FieldSpec:
 @dataclass(frozen=True)
 class MapRow:
     field: FieldSpec
-    reviewed: bool
+    note: str  # why: required for ``none`` and ``const`` rows, which are decisions rather than column lookups
 
 
 MapKey = tuple[str, str, str, str]  # source_key, attribute, type_id, condition_id
@@ -119,11 +122,9 @@ def load_condition_map(path: Path = CONDITION_MAP_CSV) -> dict[MapKey, MapRow]:
     for i, r in enumerate(rows[1:], start=2):
         if len(r) != len(MAP_HEADER):
             raise MapError(f"{path} line {i}: expected {len(MAP_HEADER)} columns, got {len(r)}")
-        src, attr, tid, k, field, rev = r
+        src, attr, tid, k, field, note = r
         if not CONDITION_ID_PATTERN.fullmatch(k):
             raise MapError(f"{path} line {i}: {k!r} is not a condition id")
-        if rev not in ("0", "1"):
-            raise MapError(f"{path} line {i}: reviewed must be 0 or 1, got {rev!r}")
         key = (src, attr, tid, k)
         if key in out:
             raise MapError(f"{path} line {i}: duplicate row {key}")
@@ -131,8 +132,32 @@ def load_condition_map(path: Path = CONDITION_MAP_CSV) -> dict[MapKey, MapRow]:
             spec = parse_field(field)
         except MapError as e:
             raise MapError(f"{path} line {i}: {e}") from e
-        out[key] = MapRow(spec, rev == "1")
+        if spec.kind in ("none", "const") and note.strip() == "":
+            raise MapError(f"{path} line {i}: a {spec.kind} row needs a note saying why")
+        out[key] = MapRow(spec, note)
     return out
+
+
+def map_hash(source_key: str, cmap: Mapping[MapKey, MapRow]) -> str:
+    """Hash of one source's map rows (key, field, note), independent of file order and of other sources."""
+    rows = sorted([*k, v.field.raw, v.note] for k, v in cmap.items() if k[0] == source_key)
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+RECORD_HASHES = ("map-hash", "type-conditions-hash", "declarations-hash")
+_HASH_LINE = re.compile(r"^(" + "|".join(RECORD_HASHES) + r"): ([0-9a-f]{64})$", re.MULTILINE)
+
+
+def check_mapping_record(record: Path, source_key: str, expected: Mapping[str, str]) -> None:
+    """The source's MAPPING.md must exist and carry every hash in ``expected`` (name -> current value)."""
+    if set(expected) != set(RECORD_HASHES):
+        raise MapError(f"expected hashes must be exactly {RECORD_HASHES}, got {sorted(expected)}")
+    if not record.exists():
+        raise MapError(f"{source_key}: no mapping record {record}; generate it before building condition rows")
+    found = dict(_HASH_LINE.findall(record.read_text(encoding="utf-8")))
+    for k, v in expected.items():
+        if found.get(k) != v:
+            raise MapError(f"{source_key}: {record} is stale: {k} is {found.get(k)!r}, current is {v!r}; regenerate it")
 
 
 # ------------------------------------------------------------------ evaluating a field over facts
@@ -171,7 +196,8 @@ def _num_or_text(values: pd.Series, units: str | None, field: str, blank_detail:
     out["value_num"] = num.astype(object).where(num.notna(), None)
     out["value_lo"] = None
     out["value_hi"] = None
-    out["units_raw"] = pd.Series([units] * len(values), index=values.index, dtype=object).where(~blank & is_num, None)
+    # declared units go on every reported row, text or number: "24" with |h is 24 hours, not a unitless string
+    out["units_raw"] = pd.Series([units] * len(values), index=values.index, dtype=object).where(~blank, None)
     out["source_field"] = field
     return out
 
@@ -256,13 +282,11 @@ def derive_source_conditions(
     source_key: str,
     cmap: Mapping[MapKey, MapRow],
     tc: TypeConditions,
-    require_reviewed: bool = True,
 ) -> pd.DataFrame:
     """Condition rows (columns ``OUT_COLUMNS``) for every fact of one source.
 
     Raises MapError on: a map row missing for any (attribute, type, condition) the facts need, a map row that matches
-    no fact, an unreviewed row (unless ``require_reviewed`` is off, only for dry runs that are never built from), and
-    any violation :func:`validate_condition_rows` finds.
+    no fact, and any violation :func:`validate_condition_rows` finds. The mapping record is checked by the caller.
     """
     src = glob["source"]
     ids = src.loc[src["source_key"] == source_key, "source_id"]
@@ -280,10 +304,6 @@ def derive_source_conditions(
         raise MapError(f"{source_key}: {len(missing)} map rows missing, e.g. {missing[:3]}")
     if extra:
         raise MapError(f"{source_key}: {len(extra)} map rows match no fact/type condition, e.g. {extra[:3]}")
-    if require_reviewed:
-        unrev = sorted(k for k in needed if not cmap[k].reviewed)
-        if unrev:
-            raise MapError(f"{source_key}: {len(unrev)} map rows are not reviewed, e.g. {unrev[:3]}")
     params = facts["method.params"].map(lambda p: json.loads(p) if isinstance(p, str) else {})
     frames = []
     for (attr, tid), rows in groups.items():

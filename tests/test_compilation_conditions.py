@@ -11,6 +11,8 @@ import pytest
 
 from coastal_crawler.compilation_conditions import (
     MapError,
+    check_mapping_record,
+    map_hash,
     MapRow,
     derive_source_conditions,
     load_condition_map,
@@ -39,7 +41,7 @@ GLOB = {
     "method": pd.DataFrame({
         "method_id": [1, 2, 3], "source_id": 1, "technique": ["EA", None, None],
         "method_status": ["matched", "method_id_unmatched", "method_id_null"],
-        "params": [json.dumps({"temp": 20, "note": "x"}), "{}", "{}"],
+        "params": [json.dumps({"temp": 20, "note": "x", "dur": "24", "listy": "0, 12 and 24"}), "{}", "{}"],
     }),
     "location": pd.DataFrame({"location_id": [1], "source_id": 1, "habitat": ["h"]}),
 }
@@ -51,9 +53,9 @@ FULL = {
 }
 
 
-def cmap(over: dict | None = None, reviewed: bool = True) -> dict:
+def cmap(over: dict | None = None) -> dict:
     d = {**FULL, **(over or {})}
-    return {k: MapRow(parse_field(v), reviewed) for k, v in d.items()}
+    return {k: MapRow(parse_field(v), "why") for k, v in d.items()}
 
 
 def derive(**kw):
@@ -80,6 +82,15 @@ def test_reported_values_come_through_as_given():
     assert (k5["value_lo"], k5["value_hi"], k5["units_raw"], k5["status"]) == (0.0, 5.0, "cm", "reported")
     k9 = row(df, 1, "K09")
     assert (k9["value_num"], k9["units_raw"], k9["value_text"]) == (20.0, "C", None)
+
+
+def test_declared_units_stay_on_text_values():
+    df = derive(cmap=cmap({("S", "a1", "T1", "K09"): "params:dur|h"}))
+    k = row(df, 1, "K09")  # the source gives "24" as a string: kept as given, but still hours
+    assert (k["value_text"], k["value_num"], k["units_raw"], k["status"]) == ("24", None, "h", "reported")
+    k = row(derive(cmap=cmap({("S", "a1", "T1", "K09"): "params:listy|h"})), 1, "K09")
+    assert (k["value_text"], k["units_raw"]) == ("0, 12 and 24", "h")
+    assert row(df, 2, "K09")["units_raw"] is None  # a not_reported row never carries units
 
 
 def test_blank_detail_follows_where_the_value_comes_from():
@@ -116,16 +127,13 @@ def test_output_is_ordered_and_deterministic():
     assert list(a["measurement_id"]) == sorted(a["measurement_id"])
 
 
-def test_missing_extra_and_unreviewed_rows_raise():
+def test_missing_and_extra_rows_raise():
     c = cmap()
     del c[("S", "a1", "T1", "K05")]
     with pytest.raises(MapError, match="1 map rows missing"):
         derive(cmap=c)
     with pytest.raises(MapError, match="match no fact/type condition"):
         derive(cmap=cmap({("S", "a9", "T1", "K01"): "none"}))
-    with pytest.raises(MapError, match="not reviewed"):
-        derive(cmap=cmap(reviewed=False))
-    assert len(derive(cmap=cmap(reviewed=False), require_reviewed=False)) == 7  # dry runs only
 
 
 def test_condition_not_on_the_type_is_a_missing_or_extra_map_row():
@@ -159,16 +167,44 @@ def test_parse_field_rejects(raw):
 
 def test_load_condition_map_validates(tmp_path):
     p = tmp_path / "m.csv"
-    head = "source_key,attribute,type_id,condition_id,field,reviewed\n"
-    p.write_text(head + "S,a,T1,K01,none,1\nS,a,T1,K05,col:sample.depth_min_cm|cm,0\n")
+    head = "source_key,attribute,type_id,condition_id,field,note\n"
+    p.write_text(head + "S,a,T1,K01,none,no such column\nS,a,T1,K05,col:sample.depth_min_cm|cm,\n")
     m = load_condition_map(p)
-    assert m[("S", "a", "T1", "K05")].field.units == "cm" and not m[("S", "a", "T1", "K05")].reviewed
-    for body, msg in [("S,a,T1,K01,none,1\nS,a,T1,K01,none,1\n", "duplicate"), ("S,a,T1,X1,none,1\n", "condition id"),
-                      ("S,a,T1,K01,none,yes\n", "reviewed must be"), ("S,a,T1,K01,wat,1\n", "bad field"),
-                      ("S,a,T1,K01,none\n", "expected 6 columns")]:
+    assert m[("S", "a", "T1", "K05")].field.units == "cm" and m[("S", "a", "T1", "K01")].note == "no such column"
+    for body, msg in [("S,a,T1,K01,none,x\nS,a,T1,K01,none,x\n", "duplicate"), ("S,a,T1,X1,none,x\n", "condition id"),
+                      ("S,a,T1,K01,none,\n", "needs a note"), ("S,a,T1,K01,const:v,\n", "needs a note"),
+                      ("S,a,T1,K01,wat,x\n", "bad field"), ("S,a,T1,K01,none\n", "expected 6 columns")]:
         p.write_text(head + body)
         with pytest.raises(MapError, match=msg):
             load_condition_map(p)
     p.write_text("wrong\n")
     with pytest.raises(MapError, match="header"):
         load_condition_map(p)
+
+
+def test_map_hash_is_per_source_order_free_and_sensitive_to_every_part():
+    base = cmap()
+    h = map_hash("S", base)
+    assert h == map_hash("S", dict(reversed(list(base.items()))))
+    other = {**base, ("Z", "a", "T1", "K01"): MapRow(parse_field("none"), "n")}
+    assert map_hash("S", other) == h  # another source's rows do not matter
+    changed_field = {**base, ("S", "a1", "T1", "K01"): MapRow(parse_field("none"), "why")}
+    changed_note = {**base, ("S", "a1", "T1", "K01"): MapRow(parse_field("col:method.technique"), "different")}
+    assert len({h, map_hash("S", changed_field), map_hash("S", changed_note)}) == 3
+
+
+def test_mapping_record_must_exist_and_match_every_hash(tmp_path):
+    rec = tmp_path / "MAPPING.md"
+    h = {"map-hash": map_hash("S", cmap()), "type-conditions-hash": "1" * 64, "declarations-hash": "2" * 64}
+    with pytest.raises(MapError, match="no mapping record"):
+        check_mapping_record(rec, "S", h)
+    rec.write_text("# S\n" + "".join(f"{k}: {v}\n" for k, v in h.items()))
+    check_mapping_record(rec, "S", h)  # current
+    for name in h:  # each hash is checked on its own
+        with pytest.raises(MapError, match=f"stale: {name}"):
+            check_mapping_record(rec, "S", {**h, name: "3" * 64})
+    rec.write_text("# S\nno hashes here\n")
+    with pytest.raises(MapError, match="stale"):
+        check_mapping_record(rec, "S", h)
+    with pytest.raises(MapError, match="exactly"):
+        check_mapping_record(rec, "S", {"map-hash": h["map-hash"]})

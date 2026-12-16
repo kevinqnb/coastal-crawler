@@ -1,8 +1,8 @@
 #!/bin/bash -l
 #
 # CPU-only SGE job: build the compilations DuckDB from every compilation's extracted/ parquet (full rebuild, atomic
-# rename). Condition rows are written only for the sources named in CONDITIONS (each needs a complete, reviewed map in
-# compilation_condition_maps.csv); the file's build_info table records which.
+# rename). Condition rows are written only for the sources named in CONDITIONS (each needs a complete map in
+# compilation_condition_maps.csv and a current MAPPING.md); the file's build_info table records which.
 #
 # Submit (both variables are required, nothing is defaulted):
 #   qsub -P mcnet -v OUT=data/reference/reviews/compilations.conditions-draft.duckdb,CONDITIONS=cloern-phytoplankton \

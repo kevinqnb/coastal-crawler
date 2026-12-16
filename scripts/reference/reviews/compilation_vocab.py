@@ -17,6 +17,9 @@ mechanisms, both fail-loud:
 
 from __future__ import annotations
 
+import csv
+import hashlib
+import json
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -536,6 +539,19 @@ DERIVED_LOCATION_COLUMNS = ["habitat", "bottom_type", "setting", "salinity_zone"
 
 LABEL_MAP_FILE = Path(__file__).with_name("compilation_label_maps.csv")
 _MAP_COLUMNS = ["source_key", "raw_column", "raw_label", "mapped_column", "mapped_label"]
+
+def declarations_hash(source_key: str, attributes: Iterable[str]) -> str:
+    """Hash of what a source's MAPPING.md says about attributes and labels: the declarations (group, types, units, note)
+    of the given attributes, and the source's rows of the label map. A change to either makes the record stale."""
+    decl = {
+        a: [d.measurement_group, sorted((str(k), v) for k, v in d.types.items()), sorted(d.units), d.note]
+        for a in sorted(set(attributes)) for d in [ATTRIBUTES[a]]
+    }
+    with open(LABEL_MAP_FILE, newline="", encoding="utf-8") as f:
+        labels = sorted(r for r in csv.reader(f) if r[0] == source_key)
+    payload = json.dumps({"attributes": decl, "labels": labels}, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
 
 LabelMaps = dict[tuple[str, str, str], dict[str, str | None]]
 
