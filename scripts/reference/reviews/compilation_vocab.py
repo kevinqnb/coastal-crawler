@@ -92,15 +92,16 @@ def _d(t: str, types: Mapping[str | None, str | None], units: set[str], note: st
 # attribute -> declaration. Attribute names are global (compilation-prefixed where a name
 # could clash); add one entry per attribute a new compilation emits. Each declares the Sheet group
 # (``measurement_group``), and per allowed subfield the Sheet type ID (None = the Sheet has no type for it).
-_NO_C01 = ("the Sheet's organic carbon content (C01) is organic carbon only: CCN's total carbon and carbon of "
-           "unstated type have no Sheet type")
+_C01_FORMS = ("per the Sheet, carbon measured without removing carbonates is recorded under C01 with the method: "
+              "total_carbon and carbon_unspecified stay in their own subfields so they never mix with organic carbon "
+              "(carbon_unspecified also carries the carbon_type_unknown flag)")
 ATTRIBUTES: dict[str, AttrDecl] = {
     # Coastal Carbon Library
     "dry_bulk_density": _d("G1", {"dry_bulk_density": "G06"}, {"gramsPerCubicCentimeter"}),
     "fraction_organic_matter": _d("C1", {"loi_organic_matter": "C02"}, {"dimensionless"}),
     "fraction_carbon": _d(
-        "C1", {"organic_carbon": "C01", "total_carbon": None, "carbon_unspecified": None},
-        {"dimensionless"}, _NO_C01,
+        "C1", {"organic_carbon": "C01", "total_carbon": "C01", "carbon_unspecified": "C01"},
+        {"dimensionless"}, _C01_FORMS,
     ),
     "pb210_cic_accretion_rate": _d("G2", {"vertical_accretion": "G09"}, {"centimeterPerYear"}),
     # SCOC: sediment community O2 consumption = the Sheet's dark O2 uptake (B21); the pathway (total,
@@ -147,11 +148,7 @@ ATTRIBUTES: dict[str, AttrDecl] = {
     # Chang et al. benthic N loss (units: header spellings, thin/no-break spaces as plain spaces)
     "chang_denitrification": _d("C8", {"denitrification": "C35"}, {"μmol N m−2 h−1"}),
     "chang_anammox": _d("C8", {"anammox": "C37"}, {"μmol N m−2 h−1"}),
-    "chang_total_n2_production": _d(
-        "C8", {"total_n2_production": None}, {"μmol N m−2 h−1"},
-        "Chang's total N2 production (denitrification + anammox) is not a Sheet type; the Sheet's net N2 flux (C36) "
-        "is N2 production minus N2 fixation, a different quantity",
-    ),
+    "chang_total_n2_production": _d("C8", {"total_n2_production": "C64"}, {"μmol N m−2 h−1"}),
     "chang_organic_carbon": _d("C1", {"organic_carbon": "C01"}, {"%"}),
     "chang_c_n_ratio": _d("C1", {"c_n_ratio": "C04"}, {"mol:mol"}),
     "chang_o2_penetration_depth": _d("C2", {"o2_penetration_depth": "C09"}, {"mm"}),
@@ -186,7 +183,7 @@ _WATER_TYPES = {  # subfield -> (group, Sheet type ID, note)
     "ammonium": ("C3", "C12", None), "nitrate": ("C3", "C15", None), "nitrite": ("C3", "C16", None),
     "nitrate_nitrite": ("C3", "C14", None), "phosphate": ("C3", "C17", None), "silicate": ("C3", "C18", None),
     "dissolved_oxygen": ("C3", "C07", None), "ph": ("C5", "C22", None), "chlorophyll_a": ("B1", "B01", None),
-    "din": ("C3", None, "the Sheet has no dissolved inorganic nitrogen concentration type (C32 is the DIN flux)"),
+    "din": ("C3", "C63", None),
 }
 
 
@@ -215,8 +212,8 @@ ATTRIBUTES["boynton_dsi_flux"] = _d("C7", {"silicate_flux": "C33"}, {"umol/m2/hr
 ATTRIBUTES["boynton_water_respiration"] = _d("B6", {"community_respiration": "B21"}, {"gO2/m2/day"})
 ATTRIBUTES["boynton_sediment_chl_a"] = _d("B1", {"sediment_chlorophyll_a": "B01"}, {"mg/m2"})
 ATTRIBUTES["boynton_poc"] = _d("C1", {"organic_carbon": "C01"}, {"%DW"})
-ATTRIBUTES["boynton_pon"] = _d(OTHER, {None: None}, {"%DW"}, "particulate organic nitrogen, % of dry weight (Boynton Table 2: usually top 1 cm); not total N")
-ATTRIBUTES["boynton_pp"] = _d(OTHER, {None: None}, {"%DW"}, "particulate phosphorus, % of dry weight (Boynton Table 2: usually top 1 cm)")
+ATTRIBUTES["boynton_pon"] = _d("C1", {"particulate_organic_nitrogen": "C03"}, {"%DW"})
+ATTRIBUTES["boynton_pp"] = _d("C1", {"particulate_phosphorus": "C52"}, {"%DW"})
 _water("water_ammonium", "ammonium", "uM")
 _water("water_phosphate", "phosphate", "uM")
 _water("water_nitrate", "nitrate", "uM")
@@ -285,9 +282,6 @@ for _f in ("total", "whole_seawater", "trichodesmium", "heterocyst", "lt10um", "
     ATTRIBUTES[f"shao_n2fix_{_f}"] = _d("C8", {"n2_fixation": "C43"}, {"μmol N m-3 d-1", "μmol N m-3 h-1", "μmol N m-2 d-1", "μmol N m-2 h-1"})
 ATTRIBUTES["shao_n2fix_per_cell"] = _d("C8", {"n2_fixation": "C43"}, {"fmol N cell-1 d-1"})
 ATTRIBUTES["shao_n2fix_per_cellular_n"] = _d("C8", {"n2_fixation": "C43"}, {"fmol N fmol N-1 d-1"})
-ATTRIBUTES["shao_cellular_n_content"] = _d(
-    "other", {None: None}, {"fmol N cell-1"},
-    "Shao Cell_Specific sheet: cellular N content (fmol N cell-1) of the organism, the divisor of the N-specific rate")
 
 
 def check_attribute_decls() -> None:
@@ -360,13 +354,8 @@ def check_facts(fact: pd.DataFrame) -> None:
 # g·cm-3, micro sign U+00B5 in µm). Ratios have a blank unit in the source: _MOSAIC_BLANK marks that. clay_%_2microm is
 # declared "%" although the source labels it µm (a percentage content; see paradis-mosaic/README.md).
 _MOSAIC_BLANK = "(blank in source)"
-_MOSAIC_OTHER = "MOSAIC sample_composition value with no standard measurement type"
-_MOSAIC_NO_TYPE = {  # subfield with no Sheet type -> why
-    "total_carbon": "total carbon (organic + inorganic) is not a Sheet type; C01 is organic carbon only",
-    "mode_grain_size": "the Sheet has median (G01) and mean (G02) grain size but no mode",
-}
 for _a, _t, _sub, _tid, _u, _note in (
-    ("mosaic_total_carbon", "C1", "total_carbon", None, "%", _MOSAIC_NO_TYPE["total_carbon"]),
+    ("mosaic_total_carbon", "C1", "total_carbon", "C01", "%", _C01_FORMS),
     ("mosaic_organic_carbon", "C1", "organic_carbon", "C01", "%", None),
     ("mosaic_loi_organic_matter", "C1", "loi_organic_matter", "C02", "%", None),
     ("mosaic_total_inorganic_carbon", "C1", "total_inorganic_carbon", "C05", "%", None),
@@ -384,14 +373,14 @@ for _a, _t, _sub, _tid, _u, _note in (
     ("mosaic_mud_content", "G1", "mud_content", "G04", "%", None),
     ("mosaic_mean_grain_size", "G1", "mean_grain_size", "G02", "µm", None),
     ("mosaic_median_grain_size", "G1", "median_grain_size", "G01", "µm", None),
-    ("mosaic_mode_grain_size", "G1", "mode_grain_size", None, "µm", _MOSAIC_NO_TYPE["mode_grain_size"]),
-    ("mosaic_organic_nitrogen", "other", None, None, "%", _MOSAIC_OTHER + " (organic nitrogen, % of sediment)"),
-    ("mosaic_inorganic_nitrogen", "other", None, None, "%", _MOSAIC_OTHER + " (inorganic nitrogen, % of sediment)"),
-    ("mosaic_oc_on_ratio", "other", None, None, _MOSAIC_BLANK, _MOSAIC_OTHER + " (organic carbon to organic nitrogen ratio)"),
+    ("mosaic_mode_grain_size", "G1", "mode_grain_size", "G13", "µm", None),
+    ("mosaic_organic_nitrogen", "C1", "organic_nitrogen", "C03", "%", None),
+    ("mosaic_inorganic_nitrogen", "C1", "inorganic_nitrogen", "C03", "%", None),
+    ("mosaic_oc_on_ratio", "C1", "organic_c_organic_n_ratio", "C04", _MOSAIC_BLANK, None),
     ("mosaic_biogenic_silica", "C1", None, "C53", "%", None),
     ("mosaic_total_phosphorus", "C1", None, "C52", "%", None),
-    ("mosaic_organic_phosphorus", "other", None, None, "%", _MOSAIC_OTHER + " (biogenic phosphorus, P_org_%)"),
-    ("mosaic_total_sulphur", "other", None, None, "%", _MOSAIC_OTHER + " (total sulphur)"),
+    ("mosaic_organic_phosphorus", "C1", "organic_phosphorus", "C52", "%", None),
+    ("mosaic_total_sulphur", "C1", None, "C62", "%", None),
 ):
     ATTRIBUTES[_a] = _d(_t, {_sub: _tid}, {_u}, _note)
 

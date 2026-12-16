@@ -18,7 +18,7 @@ Units are the header's, with thin and no-break spaces read as plain spaces. Noth
 |---|---|---|---|
 | `chang_denitrification` | C8 `C35` `denitrification` | 466 | μmol N m−2 h−1 |
 | `chang_anammox` | C8 `C37` `anammox` | 255 | μmol N m−2 h−1 |
-| `chang_total_n2_production` (`P14`) | C8 no Sheet type `total_n2_production` | 473 | μmol N m−2 h−1 |
+| `chang_total_n2_production` (`P14`) | C8 `C64` `total_n2_production` | 473 | μmol N m−2 h−1 |
 | `chang_organic_carbon` | C1 `C01` `organic_carbon` | 283 | % |
 | `chang_c_n_ratio` | C1 `C04` `c_n_ratio` | 136 | mol:mol |
 | `chang_o2_penetration_depth` | C2 `C09` `o2_penetration_depth` | 67 | mm |

@@ -704,7 +704,7 @@ def build_tables(
         if dup:
             f.append("duplicate_source_row")
         if att == "fraction_carbon" and (
-            method_status[mk] != "matched" or carbon_type[mk] is None
+            method_status[mk] != "matched" or pd.isna(carbon_type[mk])
         ):
             f.append("carbon_type_unknown")
         flags.append(f)

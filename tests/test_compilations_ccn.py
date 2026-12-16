@@ -162,6 +162,9 @@ class TestCcnExtract:
         assert g(0, "fraction_organic_matter").subfield == "loi_organic_matter"
         assert g(3, "fraction_carbon").subfield == "organic_carbon"  # matched method, organic carbon
         assert g(6, "fraction_carbon").subfield == "carbon_unspecified"  # ambiguous method: unknown type
+        fc = built[0]["fact"][built[0]["fact"].attribute == "fraction_carbon"]
+        assert set(fc.measurement_group) == {"C1"}
+        assert (fc.subfield == "carbon_unspecified").tolist() == fc["flags"].map(lambda x: "carbon_type_unknown" in x).tolist()
 
     def test_accretion_facts(self, built) -> None:
         t = built[0]

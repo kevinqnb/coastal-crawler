@@ -54,9 +54,9 @@ C_ROW = [""] * 65
 C_ROW[:7] = [MIL, "nanoSIMS", 24, dt.datetime(2017, 5, 4), 32.84, -117.531, 0]
 C_ROW[13], C_ROW[14], C_ROW[15] = -0.007, 0.874, -0.008
 C_ROW[60], C_ROW[63] = 0.198, "limits of detection (LOD) is 0.01"
-# expected: rate facts v24 5 (r0: lt10, whole, total; r2 whole; r3 whole), integral 2, cell 3 = 10; J1 cells: v24 r0 3 + r1 2 + r2 2, integral 1,
+# expected: rate facts v24 5 (r0: lt10, whole, total; r2 whole; r3 whole), integral 2, cell 2 = 9; J1 cells: v24 r0 3 + r1 2 + r2 2, integral 1,
 # cell 1 = 9: facts 5 + 1 + 1 = 7, collapsed 1 (r1's nitrate equals r0's), skipped 1 (r1 chl 'n.a.'); rate skips 4 (r1: bdl, malformed, n.d.,
-# nm); facts 17, skipped 5, collapsed 1, cells_in 23.
+# nm); facts 16, skipped 5, collapsed 1, cells_in 22.
 
 
 def _hdr(names: list[str]) -> list[str]:
@@ -102,14 +102,14 @@ def built():
 
 def test_counts(built) -> None:
     tables, skips, rep = built
-    assert len(tables["fact"]) == 17 == rep["facts"] and rep["skipped"] == 5 == len(skips) and rep["cells_in"] == 23
+    assert len(tables["fact"]) == 16 == rep["facts"] and rep["skipped"] == 5 == len(skips) and rep["cells_in"] == 22
     assert rep["j1_collapse"]["collapsed_repeats"] == 1 and rep["j1_collapse"]["conflict_facts"] == 0
     assert rep["facts_by_attribute"] == {
-        "shao_cellular_n_content": 1, "shao_n2fix_per_cell": 1, "shao_n2fix_per_cellular_n": 1, "shao_n2fix_total": 2,
+        "shao_n2fix_per_cell": 1, "shao_n2fix_per_cellular_n": 1, "shao_n2fix_total": 2,
         "shao_n2fix_whole_seawater": 4, "shao_n2fix_lt10um": 1, "water_chl_a": 3, "water_nitrate": 3, "water_phosphate": 1}
     assert rep["skipped_by_reason"] == {"below_detection_limit": 2, "not_measured": 2, "unparseable_value": 1}
     assert len(tables["sample"]) == 6 and len(tables["location"]) == 4 and len(tables["reference"]) == 5
-    assert len(tables["method"]) == 13 and rep["methods_with_notes"] == 9
+    assert len(tables["method"]) == 12 and rep["methods_with_notes"] == 8
     validate_tables(add_derived_labels(tables))
 
 
@@ -157,8 +157,7 @@ def test_cell_specific(built) -> None:
     f = tables["fact"].set_index("fact_key")
     a = f.loc["cs#0:shao_n2fix_per_cell[UCYN-A1]"]
     assert (a.units_raw, a.value, a.measurement_group) == ("fmol N cell-1 d-1", -0.007, "C8")
-    b = f.loc["cs#0:shao_cellular_n_content[UCYN-A1]"]
-    assert (b.measurement_group, b.units_raw, b.value) == ("other", "fmol N cell-1", 0.874) and pd.isna(b.subfield)
+    assert "cs#0:shao_cellular_n_content[UCYN-A1]" not in f.index  # the cellular N column is not loaded
     assert f.loc["cs#0:shao_n2fix_per_cellular_n[UCYN-A1]", "units_raw"] == "fmol N fmol N-1 d-1"
     s = tables["sample"].set_index("sample_key")
     ts = s[s.taxon.notna()]

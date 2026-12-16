@@ -9,15 +9,14 @@ Shao, Z., Xu, Y., Wang, H., Luo, W., Wang, L., Huang, Y., et al. (2023). *Versio
   `N2_Fixation_Integral (<24 h)` (411) and `Cell_Specific_N2_Fixation_Rate` (449). The gene and cell-count sheets are counted but not loaded
   (phase 2). `Reference List` only supplies citation titles.
 
-## Facts (32,224)
+## Facts (31,709)
 
-33,141 non-blank cells = 32,224 facts + 840 skips + 77 collapsed repeats.
+32,626 non-blank cells = 31,709 facts + 840 skips + 77 collapsed repeats.
 
 | Group | Attributes | Facts |
 |---|---|---|
 | Rates by fraction (C8 `C43` `n2_fixation`) | `shao_n2fix_total` 10,479, `_whole_seawater` 9,306, `_trichodesmium` 1,027, `_lt10um` 663, `_heterocyst` 342, `_gt10um` 235, `_light` 149, `_dark` 162 | 22,363 |
 | Per-cell rates (Cell_Specific sheet) | `shao_n2fix_per_cell` 512, `shao_n2fix_per_cellular_n` 537 | 1,049 |
-| Cell nitrogen content (`other`) | `shao_cellular_n_content` | 515 |
 | Water chemistry (`water_*`) | `water_nitrate` 3,014, `water_phosphate` 2,912, `water_chl_a` 2,371 | 8,297 |
 
 - **Units** are the sheet headers': `μmol N m-3 d-1` and `m-3 h-1` (volumetric sheets), `μmol N m-2 d-1` and `m-2 h-1` (integral sheets, with the
@@ -26,7 +25,7 @@ Shao, Z., Xu, Y., Wang, H., Luo, W., Wang, L., Huang, Y., et al. (2023). *Versio
   attributes also set `method.light_dark`.
 - **Cell_Specific sheet:** each organism has three columns: a rate per cell, the cell's nitrogen content, and the rate relative to that
   nitrogen. The organism is `sample.taxon`, with `taxon_rank` `genus` (Trichodesmium, Richelia, Calothrix), `clade` (UCYN-A, A1, A2, B, C),
-  `host_of_clade`, `cell_type`, `phylum` or `functional_group`. Nitrogen content is `other`, with a note. Its Notes cells (organism names and
+  `host_of_clade`, `cell_type`, `phylum` or `functional_group`. The nitrogen-content column is not loaded (515 cells, counted in `not_loaded_nonblank_cells`). Its Notes cells (organism names and
   numbers) are copied verbatim and not parsed.
 - **Water chemistry (`water_*`):** one fact per sample and attribute, using the shared collapse code. 8,374 cells give 8,297 facts and 77 collapsed
   repeats. 64 sample-attribute groups hold different values, so 133 facts carry `covariate_conflict`. The sample key is reference,
@@ -74,12 +73,12 @@ The gene and cell-count sheets, `Fe`, `Net Primary Production`, the C fixation c
 
 ## Flags
 
-`habitat_from_scope` 32,224, `converted_by_source` 2,821, `zero_value` 2,579, `source_mean_reported` 1,052, `covariate_conflict` 133,
+`habitat_from_scope` 31,709, `converted_by_source` 2,821, `zero_value` 2,579, `source_mean_reported` 1,052, `covariate_conflict` 133,
 `inequality` 114, `qc_rejected_by_source` 8.
 
 ## Row accounting
 
-33,141 cells = 32,224 facts + 840 skips + 77 collapsed, confirmed by an independent parse of the workbook. Every fact was re-derived from its
+32,626 cells = 31,709 facts + 840 skips + 77 collapsed, confirmed by an independent parse of the workbook. Every fact was re-derived from its
 raw cell, including its reference. A 194-row test on a block starting with an e-mail string predicted 388 facts and matched. Two runs give
 identical output.
 

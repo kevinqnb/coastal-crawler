@@ -14,9 +14,9 @@ list, and any other header raises. ``data_row`` is the 0-based row below the hea
 Rates (main sheets, one attribute per fraction): Trichodesmium, Heterocyst, <10 um, >10 um, Whole Seawater, Total, under Light and under
 Dark give ``shao_n2fix_{trichodesmium,heterocyst,lt10um,gt10um,whole_seawater,total,light,dark}`` (C5 n2_fixation). The unit is the
 sheet's header unit (``μmol N m-3 d-1``, ``m-3 h-1``, ``m-2 d-1``, ``m-2 h-1``; U+03BC). Components and Total sit in the same row, so
-nothing is summed. ``Cell_Specific`` sheet: 16 organism triples (rate per cell, cellular N, rate per cellular N). They give
-``shao_n2fix_per_cell`` (fmol N cell-1 d-1), ``shao_cellular_n_content`` (``other``, fmol N cell-1) and ``shao_n2fix_per_cellular_n``
-(fmol N fmol N-1 d-1). The organism is ``sample.taxon`` with ``taxon_rank`` from ``TAXA`` (free text: genus, clade, phylum, cell_type,
+nothing is summed. ``Cell_Specific`` sheet: 16 organism triples (rate per cell, cellular N, rate per cellular N). The two rates give
+``shao_n2fix_per_cell`` (fmol N cell-1 d-1) and ``shao_n2fix_per_cellular_n`` (fmol N fmol N-1 d-1). The cellular N column is
+not loaded (counted in ``not_loaded_nonblank_cells``). The organism is ``sample.taxon`` with ``taxon_rank`` from ``TAXA`` (free text: genus, clade, phylum, cell_type,
 functional_group, host_of_clade).
 
 water-covariate: nitrate (``Nitrate (µM)``, U+00B5), phosphate (``Phosphate (µM)``) and chlorophyll a (``Chlorophyll-a (mg m-3)``) give
@@ -348,8 +348,9 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
             for k, (lab, rank) in enumerate(TAXA):
                 c0 = 7 + 3 * k
                 rate_cols += [("shao_n2fix_per_cell", c0, "fmol N cell-1 d-1", lab, rank),
-                              ("shao_cellular_n_content", c0 + 1, "fmol N cell-1", lab, rank),
                               ("shao_n2fix_per_cellular_n", c0 + 2, "fmol N fmol N-1 d-1", lab, rank)]
+                # the organism's cellular N content (c0 + 1) is not a measurement we load; it is counted in the report
+                unused_cols[f"cellular N content [{lab}]"] = c0 + 1
         elif fam == "vol":
             slot_cols = {"temp": 15, "sal": 16}
             j1_cols = {"water_nitrate": 17, "water_phosphate": 18, "water_chl_a": 20}
@@ -519,8 +520,6 @@ def build_tables(raw: dict[str, pd.DataFrame], access_date: str) -> tuple[dict[s
                 if qc:
                     fl.append("qc_rejected_by_source")
                 f = make_fact(attr, j, unit, info, kind, taxon, skey, method_key(attr, taxon), fl)
-                if attr == "shao_cellular_n_content":
-                    f["measurement_group"], f["subfield"] = "other", None
                 facts.append(f)
             for attr, j in j1_cols.items():
                 v = row[j]

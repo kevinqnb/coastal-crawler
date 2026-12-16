@@ -27,12 +27,13 @@ No skips. 13,449 non-covariate cells are 13,449 facts, and 3,247 water-covariate
 | `boynton_water_respiration` | B6 `B21` `community_respiration` | 154 | gO2/m2/day |
 | `boynton_sediment_chl_a` | B1 `B01` `sediment_chlorophyll_a` | 1,021 | mg/m2 |
 | `boynton_poc` | C1 `C01` `organic_carbon` | 1,454 | %DW |
-| `boynton_pon`, `boynton_pp` | `other` (particulate organic N, particulate P) | 721 / 427 | %DW |
+| `boynton_pon` | C1 `C03` `particulate_organic_nitrogen` | 721 | %DW |
+| `boynton_pp` | C1 `C52` `particulate_phosphorus` | 427 | %DW |
 | `water_ammonium`, `water_phosphate`, `water_nitrate`, `water_nitrate_nitrite`, `water_silicate` | C3 bottom-water concentrations | 990 / 841 / 495 / 584 / 285 | uM |
 | `water_ph` | C5 `C22` `ph` | 49 | unitless |
 
-POC, PON and PP are percent of dry weight (headers and Table 2 agree; the plan's "mg C m-2" was wrong). PON and PP are `other` because
-particulate N and P are not total N or P. "Usually top 1 cm" is text in `depth_notes`. 24 rows have only `ND` values and give no fact.
+POC, PON and PP are percent of dry weight (headers and Table 2 agree; the plan's "mg C m-2" was wrong). PON and PP are kept in their own
+subfields (a fraction of N and P, the Sheet's condition K12) so they never mix with total N or P. "Usually top 1 cm" is text in `depth_notes`. 24 rows have only `ND` values and give no fact.
 
 ## Sign convention
 

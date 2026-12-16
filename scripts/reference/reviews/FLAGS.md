@@ -58,7 +58,7 @@ The source left something out. The fact is still loaded.
 | `year_missing` | The sampling year is missing or is a range the extract did not read as one year. | **30,308**: paradis-mosaic 29,082, tang-nitrification 419, foster-seagrass 285, boynton-flux 237, 6 more | Cannot be placed in time. |
 | `method_missing` | The source gives no method information for this row, so the method fields are NULL because they are unknown. | **44,925**: stratma-bio 44,864, usgs-wetlands 41, stratma-scoc 20 | Method-based filters will not include it. |
 | `flux_type_missing` | The flux type (total, diffusive or advective oxygen uptake) is not stated. | **20**: stratma-scoc 20 | Do not combine with typed fluxes. |
-| `carbon_type_unknown` | CCN does not say whether the carbon is organic or total. | **23,290**: smithsonian-coastal-carbon 23,290 | The subfield is `carbon_unspecified`. |
+| `carbon_type_unknown` | CCN does not say whether the carbon is organic or total. | **23,579**: smithsonian-coastal-carbon 23,579 | The subfield is `carbon_unspecified`. |
 | `salinity_units_missing` | A salinity value has no unit in the source. | **1,796**: fulweiler-nfix 1,796 | Do not compare with salinities of known unit. |
 | `o2_units_ambiguous` | The bottom-water oxygen column mixes µM and % saturation, so the unit is not certain. | **1,422**: jorgensen-oxygen 1,422 | Check before using the oxygen value. |
 

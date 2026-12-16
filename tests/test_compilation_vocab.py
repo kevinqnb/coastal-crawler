@@ -117,14 +117,14 @@ def test_derive_type_ids_known_answer():
     f = pd.DataFrame([
         dict(attribute="scoc_dou", subfield="diffusive_o2_uptake"),
         dict(attribute="fraction_carbon", subfield="organic_carbon"),
-        dict(attribute="fraction_carbon", subfield="total_carbon"),  # no Sheet type
+        dict(attribute="fraction_carbon", subfield="total_carbon"),  # recorded under C01 (carbonates not removed)
         dict(attribute="usgs_productivity", subfield=None),  # unknown method: no Sheet type
         dict(attribute="usgs_productivity", subfield="litterfall"),
         dict(attribute="scoc_unspecified", subfield=None),  # None subfield with a type
         dict(attribute="water_nitrate", subfield="nitrate"),
     ])
     out = v.derive_type_ids(f)["type_id"].tolist()
-    assert out == ["B21", "C01", None, None, "B28", "B21", "C15"]
+    assert out == ["B21", "C01", "C01", None, "B28", "B21", "C15"]
 
 
 def test_derive_type_ids_undeclared_subfield_raises():

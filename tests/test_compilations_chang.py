@@ -383,7 +383,7 @@ def test_type_id_derived_known_answer_and_guarded(built, tmp_path) -> None:
     assert ids("row0:chang_denitrification") == "C35" and ids("row2:chang_anammox") == "C37"
     assert ids("row0:chang_organic_carbon") == "C01" and ids("row2:chang_o2_penetration_depth") == "C09"
     assert ids("row0:water_nitrate") == "C15" and ids("row4:water_ammonium") == "C12"
-    assert pd.isna(ids("row3:chang_total_n2_production"))  # the Sheet has no type for it (declared with a note)
+    assert ids("row3:chang_total_n2_production") == "C64"
     # an extract.py must not supply it
     with pytest.raises(ContractError, match="derived columns supplied"):
         write_extracted({**tables, "fact": tables["fact"].assign(type_id="C35")}, tmp_path / "ex2")

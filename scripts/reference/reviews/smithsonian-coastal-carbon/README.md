@@ -48,7 +48,7 @@ Suggested matches are in `skip_report.jsonl` and were not applied.
 ## Things to know
 
 - **`fraction_carbon` mixes quantities** (organic vs total carbon, measured vs modeled from loss on ignition).
-  The subfield follows the method row's `carbon_type`; otherwise it is `carbon_unspecified`.
+  The subfield follows the method row's `carbon_type`; otherwise it is `carbon_unspecified`. All three carbon subfields are Sheet type C01 (carbonates not removed is recorded by the subfield); `carbon_unspecified` facts carry the `carbon_type_unknown` flag.
 - **Method information is partial:** 69% of facts have a matched method row. The others have NULL technique fields.
 - **Sparse context:** month is 42% filled and elevation 17%. `sd`, `se` and `n` are NULL.
 - `modification_status` leaves out blank `impact_class` rows.
