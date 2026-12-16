@@ -21,13 +21,14 @@ One fact per data row, in the sheet's own unit. Nothing is converted.
 |---|---|---|---|
 | `usgs_canopy_height` | B3 `B07` `canopy_height` | 258 | m |
 | `usgs_aboveground_biomass` | B2 `B03` `above_ground_biomass` | 225 | t/ha |
-| `usgs_productivity` | B6 `litterfall` (`B28`) 36, `above_ground_npp` (`B23`) 142, no type 13 | 191 | t/ha/yr |
+| `usgs_productivity` | B6 `litterfall` (`B28`) 36, `above_ground_npp` (`B23`) 142, method not reported (`B23`, subfield NULL) 13 | 191 | t/ha/yr |
 | `usgs_soil_c_density` | C1 `C01` `soil_carbon_density` | 532 | g/cm3 |
 | `usgs_soil_c_accum` | G2 `G12` `carbon_burial` | 279 | g/m2/yr |
 
 **Productivity subfield:** the method `litterfall, recorded monthly over at least 1 year` gives `litterfall`. Every other named method
 gives `above_ground_npp`, because the release defines the sheet as aboveground productivity. `not reported` leaves the subfield
-empty (13 facts). An unknown method string raises.
+empty (13 facts); their type is still B23, because the release defines the whole sheet as above-ground productivity (an assumption: 20% of the
+rows with a named method are litterfall). They carry `method_missing`. An unknown method string raises.
 
 ## How it maps
 

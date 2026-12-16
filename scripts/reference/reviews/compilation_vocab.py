@@ -132,8 +132,9 @@ ATTRIBUTES: dict[str, AttrDecl] = {
     "usgs_canopy_height": _d("B3", {"canopy_height": "B07"}, {"m"}),
     "usgs_aboveground_biomass": _d("B2", {"above_ground_biomass": "B03"}, {"t/ha"}),
     "usgs_productivity": _d(
-        "B6", {"litterfall": "B28", "above_ground_npp": "B23", None: None}, {"t/ha/yr"},
-        "13 rows state no method, so whether they are litterfall or NPP is unknown and no Sheet type is guessed",
+        "B6", {"litterfall": "B28", "above_ground_npp": "B23", None: "B23"}, {"t/ha/yr"},
+        "13 rows state no method (subfield NULL, flagged method_missing); typed as NPP because the release defines the whole "
+        "sheet as above-ground productivity, though 20% of the rows with a named method are litterfall",
     ),
     "usgs_soil_c_density": _d("C1", {"soil_carbon_density": "C01"}, {"g/cm3"}),
     "usgs_soil_c_accum": _d("G2", {"carbon_burial": "G12"}, {"g/m2/yr"}),
