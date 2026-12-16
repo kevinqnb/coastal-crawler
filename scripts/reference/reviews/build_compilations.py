@@ -28,9 +28,16 @@ def main() -> None:
         "--allow-factless", action="append", default=[], metavar="SOURCE_KEY",
         help="source_key allowed to have no facts (repeatable); raises if it has any",
     )
+    ap.add_argument(
+        "--conditions", action="append", default=[], metavar="SOURCE_KEY",
+        help="source_key that gets condition rows (repeatable); needs a complete reviewed map in "
+             "compilation_condition_maps.csv. Sources not named have none; build_info records which do.",
+    )
     ap.add_argument("extracted_dirs", type=Path, nargs="+")
     args = ap.parse_args()
-    counts = build_compilations(args.extracted_dirs, args.out, frozenset(args.allow_factless))
+    counts = build_compilations(
+        args.extracted_dirs, args.out, frozenset(args.allow_factless), frozenset(args.conditions)
+    )
     print(json.dumps(counts, indent=2))
 
 

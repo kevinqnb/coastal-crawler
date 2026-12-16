@@ -155,6 +155,24 @@ with one empty-label row (`<source>,habitat_type,,habitat,`), because the build 
 Every distinct raw label needs a row in the label map (blank means no equivalent), and an unlisted label raises. `write_extracted` adds the derived
 columns (an `extract.py` must not supply them), and `read_extracted` recomputes them and raises if the parquet is stale against the map.
 
+## Measurement conditions
+
+Each measurement type in the shared Sheet lists the conditions (K IDs) that describe how a value was obtained, each required or optional. The build can
+write one row per (fact, condition its type lists) to `measurement_condition_fact`, required **and** optional, for the sources named with
+`--conditions SOURCE` (repeatable). Sources not named have no condition rows, and `build_info` in the built file records which have them, whether the
+reviewed gate was on, and the hash of the type-conditions file.
+
+- **Shared rules:** `src/coastal_crawler/conditions.py` (type -> conditions lookup from `src/coastal_crawler/type_conditions.csv`, the row contract, and
+  `validate_condition_rows`, which returns violations and never raises; this build raises on any). The same module is meant for papers extracted by the
+  pipeline later. `type_conditions.csv` is generated from the Sheet snapshot by an untracked script; `type_condition_dim` in the built file is its copy.
+- **Status:** `reported`, or `not_reported` with a detail: `blank_in_source` (the field exists, empty), `no_field_in_source` (the source has no such field),
+  `unresolved_in_extraction` (a method row did not join, so the source may well say it), and, for papers, `not_stated_in_paper` and `model_omitted`.
+- **Map:** `compilation_condition_maps.csv`, one row per (source, attribute, type, condition), every cell required. Fields: `none`, `const:<text>`,
+  `subfield`, `col:<table>.<column>[|units]`, `range:<table>.<min>,<max>[|units]`, `params:<key>[|units]`. A missing row, a row matching no fact, or a
+  `reviewed=0` row for an opted-in source raises. Values are carried as given. **A map row is a research decision; only a human sets `reviewed=1`.**
+- **Derivation** is in `build_compilations` (`compilation_conditions.py`), not in `extract.py`, so a source needs no re-extraction to opt in.
+- **Job:** `build_all_job.sh` (qsub) runs the full build; `OUT` and `CONDITIONS` are required.
+
 ## Compilations
 
 One README per compilation: citation, what it holds, facts, mapping, flags and things to know. Counts are as built, and each `extract_report.json` has

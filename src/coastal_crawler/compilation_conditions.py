@@ -1,0 +1,321 @@
+"""Condition rows for the compilations build.
+
+Takes the global tables ``assign_global_keys`` returns, plus the reviewed map
+``scripts/reference/reviews/compilation_condition_maps.csv``, and produces one condition row per
+(fact, condition the fact's type lists) for each source that opted in. Pure DataFrame logic, no I/O except
+reading the map; the shared rules live in :mod:`coastal_crawler.conditions`.
+
+The map is keyed (source, attribute, type_id, condition_id) and every cell of that grid must have a row:
+a missing row raises, and ``none`` is how a source states it has no such field. Field kinds:
+
+    none                          the source has no such field            -> not_reported / no_field_in_source
+    const:<text>                  the same for every fact of the attribute -> reported, origin attribute
+    subfield                      fact.subfield
+    col:<table>.<column>[|units]  a column of sample / method / location / fact
+    range:<table>.<min>,<max>[|units]   two columns -> value_lo / value_hi
+    params:<key>[|units]          a key of method.params (JSON)
+
+Values are carried as the source gave them. A NULL or blank is not_reported; for fields that come from a method
+row the detail follows ``method_status`` (a join that failed is ``unresolved_in_extraction``, not a blank).
+``reviewed`` is a human sign-off per row; the build refuses an unreviewed row for an opted-in source.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+from collections import Counter
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from coastal_crawler.conditions import (
+    CONDITION_ID_PATTERN,
+    ConditionRow,
+    TypeConditions,
+    validate_condition_rows,
+)
+
+CONDITION_MAP_CSV = (
+    Path(__file__).resolve().parents[2] / "scripts" / "reference" / "reviews" / "compilation_condition_maps.csv"
+)
+MAP_HEADER = ["source_key", "attribute", "type_id", "condition_id", "field", "reviewed"]
+TABLES = ("sample", "method", "location", "fact")
+# method_status -> detail for a blank that comes from a method row
+_METHOD_BLANK_DETAIL = {
+    "matched": "blank_in_source",
+    "method_id_null": "blank_in_source",
+    "method_id_unmatched": "unresolved_in_extraction",
+    "ambiguous_duplicate_method_id": "unresolved_in_extraction",
+}
+OUT_COLUMNS = [
+    "measurement_id", "condition_id", "status", "detail", "origin", "value_text", "value_num", "value_lo",
+    "value_hi", "units_raw", "source_field",
+]
+
+
+class MapError(Exception):
+    """The condition map, or a derivation against it, is invalid."""
+
+
+@dataclass(frozen=True)
+class FieldSpec:
+    kind: str  # none / const / subfield / col / range / params
+    raw: str
+    table: str | None = None
+    columns: tuple[str, ...] = ()  # column names (col: one, range: two) or the params key
+    text: str | None = None  # const only
+    units: str | None = None
+
+
+def parse_field(raw: str) -> FieldSpec:
+    """Parse one field cell of the map; raise MapError on anything outside the grammar."""
+    if raw == "none":
+        return FieldSpec("none", raw)
+    if raw == "subfield":
+        return FieldSpec("subfield", raw)
+    kind, sep, rest = raw.partition(":")
+    if not sep or rest == "":
+        raise MapError(f"bad field {raw!r}")
+    if kind == "const":
+        return FieldSpec("const", raw, text=rest)
+    body, bar, units = rest.partition("|")
+    if bar and units == "":
+        raise MapError(f"bad field {raw!r}: empty units")
+    u = units or None
+    if kind == "params":
+        if body == "":
+            raise MapError(f"bad field {raw!r}")
+        return FieldSpec("params", raw, table="method", columns=(body,), units=u)
+    if kind in ("col", "range"):
+        table, dot, cols = body.partition(".")
+        names = tuple(cols.split(","))
+        if table not in TABLES or not dot or any(not n for n in names):
+            raise MapError(f"bad field {raw!r}: want <table>.<column>, table in {TABLES}")
+        if len(names) != (1 if kind == "col" else 2):
+            raise MapError(f"bad field {raw!r}: {kind}: needs {'one column' if kind == 'col' else 'two columns'}")
+        return FieldSpec(kind, raw, table=table, columns=names, units=u)
+    raise MapError(f"bad field {raw!r}: unknown kind {kind!r}")
+
+
+@dataclass(frozen=True)
+class MapRow:
+    field: FieldSpec
+    reviewed: bool
+
+
+MapKey = tuple[str, str, str, str]  # source_key, attribute, type_id, condition_id
+
+
+def load_condition_map(path: Path = CONDITION_MAP_CSV) -> dict[MapKey, MapRow]:
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    if not rows or rows[0] != MAP_HEADER:
+        raise MapError(f"{path}: header must be {MAP_HEADER}")
+    out: dict[MapKey, MapRow] = {}
+    for i, r in enumerate(rows[1:], start=2):
+        if len(r) != len(MAP_HEADER):
+            raise MapError(f"{path} line {i}: expected {len(MAP_HEADER)} columns, got {len(r)}")
+        src, attr, tid, k, field, rev = r
+        if not CONDITION_ID_PATTERN.fullmatch(k):
+            raise MapError(f"{path} line {i}: {k!r} is not a condition id")
+        if rev not in ("0", "1"):
+            raise MapError(f"{path} line {i}: reviewed must be 0 or 1, got {rev!r}")
+        key = (src, attr, tid, k)
+        if key in out:
+            raise MapError(f"{path} line {i}: duplicate row {key}")
+        try:
+            spec = parse_field(field)
+        except MapError as e:
+            raise MapError(f"{path} line {i}: {e}") from e
+        out[key] = MapRow(spec, rev == "1")
+    return out
+
+
+# ------------------------------------------------------------------ evaluating a field over facts
+
+
+def _blank(s: pd.Series) -> pd.Series:
+    b = s.isna()
+    if s.dtype == object:
+        b = b | s.map(lambda v: isinstance(v, str) and v.strip() == "")
+    return b
+
+
+def _frame(n_index: pd.Index, **cols: object) -> pd.DataFrame:
+    return pd.DataFrame(cols, index=n_index)
+
+
+def _not_reported(idx: pd.Index, detail: pd.Series | str, field: str) -> pd.DataFrame:
+    return _frame(idx, status="not_reported", detail=detail, origin=None, value_text=None, value_num=None,
+                  value_lo=None, value_hi=None, units_raw=None, source_field=field)
+
+
+def _num_or_text(values: pd.Series, units: str | None, field: str, blank_detail: pd.Series | str) -> pd.DataFrame:
+    """Reported rows where the value is present, not_reported where blank. Numbers stay numbers, the rest is text."""
+    blank = _blank(values)
+    is_num = values.map(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)) | (
+        pd.api.types.is_numeric_dtype(values) and not pd.api.types.is_bool_dtype(values)
+    )
+    num = pd.to_numeric(values.where(is_num & ~blank), errors="coerce")
+    text = values.where(~is_num & ~blank).map(lambda v: None if v is None or (isinstance(v, float) and v != v) else str(v))
+    out = pd.DataFrame(index=values.index)
+    out["status"] = (~blank).map({True: "reported", False: "not_reported"})
+    detail = pd.Series(blank_detail, index=values.index) if isinstance(blank_detail, str) else blank_detail
+    out["detail"] = detail.astype(object).where(blank, None)
+    out["origin"] = pd.Series(["row"] * len(values), index=values.index).where(~blank, None)
+    out["value_text"] = text
+    out["value_num"] = num.astype(object).where(num.notna(), None)
+    out["value_lo"] = None
+    out["value_hi"] = None
+    out["units_raw"] = pd.Series([units] * len(values), index=values.index, dtype=object).where(~blank & is_num, None)
+    out["source_field"] = field
+    return out
+
+
+def evaluate_field(
+    spec: FieldSpec, facts: pd.DataFrame, params: pd.Series
+) -> pd.DataFrame:
+    """Condition columns (status ... source_field) for every row of ``facts`` under one field spec.
+
+    ``facts`` carries fact columns plus ``sample.*`` / ``method.*`` / ``location.*`` joined columns and
+    ``method.method_status``; ``params`` is the parsed method.params dict per fact row.
+    """
+    idx = facts.index
+    if spec.kind == "none":
+        return _not_reported(idx, "no_field_in_source", spec.raw)
+    if spec.kind == "const":
+        return _frame(idx, status="reported", detail=None, origin="attribute", value_text=spec.text, value_num=None,
+                      value_lo=None, value_hi=None, units_raw=None, source_field=spec.raw)
+    if spec.kind == "subfield":
+        out = _num_or_text(facts["subfield"], None, spec.raw, "blank_in_source")
+        out["origin"] = out["origin"].where(out["origin"].isna(), "subfield")
+        return out
+
+    def col(table: str, name: str) -> pd.Series:
+        key = name if table == "fact" else f"{table}.{name}"
+        if key not in facts.columns:
+            raise MapError(f"{spec.raw}: no column {key!r}")
+        return facts[key]
+
+    if spec.table == "method":
+        bad = set(facts["method.method_status"]) - set(_METHOD_BLANK_DETAIL)
+        if bad:
+            raise MapError(f"unknown method_status {sorted(bad)}")
+        blank_detail: pd.Series | str = facts["method.method_status"].map(_METHOD_BLANK_DETAIL)
+    else:
+        blank_detail = "blank_in_source"
+    if spec.kind == "params":
+        vals = params.map(lambda d: d.get(spec.columns[0]))
+        vals = vals.map(lambda v: v if v is None or isinstance(v, (str, int, float)) and not isinstance(v, bool)
+                        else (str(v).lower() if isinstance(v, bool) else json.dumps(v, sort_keys=True)))
+        return _num_or_text(vals, spec.units, spec.raw, blank_detail)
+    assert spec.table is not None
+    if spec.kind == "col":
+        return _num_or_text(col(spec.table, spec.columns[0]), spec.units, spec.raw, blank_detail)
+    lo, hi = (pd.to_numeric(col(spec.table, c), errors="raise") for c in spec.columns)
+    none_ = lo.isna() & hi.isna()
+    half = lo.isna() ^ hi.isna()
+    if half.any():
+        raise MapError(f"{spec.raw}: {int(half.sum())} facts have only one end of the range")
+    out = _not_reported(idx, blank_detail, spec.raw)
+    ok = ~none_
+    out.loc[ok, "status"] = "reported"
+    out.loc[ok, "detail"] = None
+    out.loc[ok, "origin"] = "row"
+    out["value_lo"] = lo.astype(object).where(ok, None)
+    out["value_hi"] = hi.astype(object).where(ok, None)
+    out["units_raw"] = pd.Series([spec.units] * len(idx), index=idx, dtype=object).where(ok, None)
+    return out
+
+
+# ------------------------------------------------------------------ one source
+
+
+def _joined(glob: Mapping[str, pd.DataFrame], source_id: int) -> pd.DataFrame:
+    fact = glob["fact"]
+    fact = fact[fact["source_id"] == source_id]
+    out = fact[["measurement_id", "sample_id", "method_id", "location_id", "attribute", "subfield", "type_id"]].copy()
+    for table, key in (("sample", "sample_id"), ("method", "method_id"), ("location", "location_id")):
+        dim = glob[table]
+        dim = dim[dim["source_id"] == source_id]
+        dim = dim.drop(columns=["source_id", *[c for c in ("source_key",) if c in dim.columns]]).add_prefix(f"{table}.")
+        dim = dim.rename(columns={f"{table}.{key}": key})
+        merged = out.merge(dim, how="left", on=key, validate="m:1")
+        if len(merged) != len(out) or merged[key].isna().any():
+            raise MapError(f"{table} join changed or lost rows")
+        out = merged
+    return out.reset_index(drop=True)
+
+
+def derive_source_conditions(
+    glob: Mapping[str, pd.DataFrame],
+    source_key: str,
+    cmap: Mapping[MapKey, MapRow],
+    tc: TypeConditions,
+    require_reviewed: bool = True,
+) -> pd.DataFrame:
+    """Condition rows (columns ``OUT_COLUMNS``) for every fact of one source.
+
+    Raises MapError on: a map row missing for any (attribute, type, condition) the facts need, a map row that matches
+    no fact, an unreviewed row (unless ``require_reviewed`` is off, only for dry runs that are never built from), and
+    any violation :func:`validate_condition_rows` finds.
+    """
+    src = glob["source"]
+    ids = src.loc[src["source_key"] == source_key, "source_id"]
+    if len(ids) != 1:
+        raise MapError(f"source {source_key!r} is not in the build")
+    facts = _joined(glob, int(ids.iloc[0]))
+    if facts["type_id"].isna().any():
+        raise MapError(f"{source_key}: {int(facts['type_id'].isna().sum())} facts have no Sheet type; "
+                       "conditions are defined per type")
+    groups = facts.groupby(["attribute", "type_id"], sort=True).groups
+    needed = {(source_key, a, t, k) for (a, t) in groups for k in tc.conditions_for(str(t))}
+    mine = {k for k in cmap if k[0] == source_key}
+    missing, extra = sorted(needed - mine), sorted(mine - needed)
+    if missing:
+        raise MapError(f"{source_key}: {len(missing)} map rows missing, e.g. {missing[:3]}")
+    if extra:
+        raise MapError(f"{source_key}: {len(extra)} map rows match no fact/type condition, e.g. {extra[:3]}")
+    if require_reviewed:
+        unrev = sorted(k for k in needed if not cmap[k].reviewed)
+        if unrev:
+            raise MapError(f"{source_key}: {len(unrev)} map rows are not reviewed, e.g. {unrev[:3]}")
+    params = facts["method.params"].map(lambda p: json.loads(p) if isinstance(p, str) else {})
+    frames = []
+    for (attr, tid), rows in groups.items():
+        sub = facts.loc[rows]
+        for k in tc.conditions_for(str(tid)):
+            part = evaluate_field(cmap[(source_key, str(attr), str(tid), k)].field, sub, params.loc[rows])
+            part.insert(0, "condition_id", k)
+            part.insert(0, "measurement_id", sub["measurement_id"].to_numpy())
+            frames.append(part)
+    cond = pd.concat(frames, ignore_index=True)[OUT_COLUMNS]
+    cond = cond.sort_values(["measurement_id", "condition_id"], kind="stable").reset_index(drop=True)
+    _check(facts, cond, tc, source_key)
+    return cond
+
+
+def _check(facts: pd.DataFrame, cond: pd.DataFrame, tc: TypeConditions, source_key: str) -> None:
+    def rows() -> Iterator[ConditionRow]:
+        for r in cond.itertuples(index=False):
+            yield ConditionRow(
+                fact_id=r.measurement_id, condition_id=r.condition_id, status=r.status,
+                detail=None if pd.isna(r.detail) else r.detail, origin=None if pd.isna(r.origin) else r.origin,
+                value_text=None if pd.isna(r.value_text) else r.value_text,
+                value_num=None if pd.isna(r.value_num) else float(r.value_num),
+                value_lo=None if pd.isna(r.value_lo) else float(r.value_lo),
+                value_hi=None if pd.isna(r.value_hi) else float(r.value_hi),
+                units_raw=None if pd.isna(r.units_raw) else r.units_raw, source_field=r.source_field,
+            )
+
+    fact_types = dict(zip(facts["measurement_id"], facts["type_id"], strict=True))
+    bad = validate_condition_rows(fact_types, rows(), tc)
+    if bad:
+        by = Counter(v.code for v in bad)
+        raise MapError(f"{source_key}: {len(bad)} condition violations {dict(by)}, first: {bad[0]}")
+    if len(cond) != sum(len(tc.conditions_for(str(t))) for t in facts["type_id"]):
+        raise MapError(f"{source_key}: condition row count does not equal sum of per-type condition counts")

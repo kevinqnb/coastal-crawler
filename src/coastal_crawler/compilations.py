@@ -22,6 +22,7 @@ parquet is read/written through DuckDB (no pyarrow dependency).
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -36,6 +37,14 @@ import pandas as pd
 COMPILATIONS_DIR = Path(__file__).resolve().parents[2] / "scripts" / "reference" / "reviews"
 sys.path.insert(0, str(COMPILATIONS_DIR))
 import compilation_vocab as vocab  # noqa: E402
+
+from coastal_crawler.compilation_conditions import (  # noqa: E402
+    OUT_COLUMNS as CONDITION_COLUMNS,
+    MapError,
+    derive_source_conditions,
+    load_condition_map,
+)
+from coastal_crawler.conditions import TypeConditions, load_type_conditions  # noqa: E402
 
 
 class ContractError(Exception):
@@ -716,12 +725,111 @@ def _bulk_insert(
         raise ContractError(f"{table}: loaded {got[0]} rows, expected {len(df)}")
 
 
+CONDITION_DDL = [
+    """CREATE OR REPLACE TABLE "measurement_condition_fact" (
+    "measurement_id" INTEGER NOT NULL,
+    "condition_id" VARCHAR NOT NULL,
+    "status" VARCHAR NOT NULL,
+    "detail" VARCHAR,
+    "origin" VARCHAR,
+    "value_text" VARCHAR,
+    "value_num" DOUBLE,
+    "value_lo" DOUBLE,
+    "value_hi" DOUBLE,
+    "units_raw" VARCHAR,
+    "source_field" VARCHAR,
+    PRIMARY KEY ("measurement_id", "condition_id"),
+    FOREIGN KEY ("measurement_id") REFERENCES "measurement_fact" ("measurement_id")
+)""",
+    """CREATE OR REPLACE TABLE "type_condition_dim" (
+    "type_id" VARCHAR NOT NULL,
+    "condition_id" VARCHAR NOT NULL,
+    "required" BOOLEAN NOT NULL,
+    PRIMARY KEY ("type_id", "condition_id")
+)""",
+    """CREATE OR REPLACE TABLE "build_info" ("key" VARCHAR PRIMARY KEY, "value" VARCHAR NOT NULL)""",
+]
+
+
+def derive_conditions(
+    glob: dict[str, pd.DataFrame],
+    sources: frozenset[str],
+    tc: TypeConditions,
+    require_reviewed: bool = True,
+) -> pd.DataFrame:
+    """Condition rows for the opted-in sources (sorted), over the global tables. Raises ContractError on any problem."""
+    built = set(glob["source"]["source_key"])
+    unknown = sources - built
+    if unknown:
+        raise ContractError(f"--conditions names sources not being built: {sorted(unknown)}")
+    if not sources:
+        return pd.DataFrame({c: pd.Series(dtype=object) for c in CONDITION_COLUMNS})
+    cmap = load_condition_map()
+    parts = []
+    for src in sorted(sources):
+        try:
+            parts.append(derive_source_conditions(glob, src, cmap, tc, require_reviewed=require_reviewed))
+        except MapError as e:
+            raise ContractError(str(e)) from e
+    return pd.concat(parts, ignore_index=True)
+
+
+def _write_condition_tables(
+    con: duckdb.DuckDBPyConnection,
+    cond: pd.DataFrame,
+    tc: TypeConditions,
+    sources: frozenset[str],
+    require_reviewed: bool,
+) -> None:
+    for stmt in CONDITION_DDL:
+        con.execute(stmt)
+    if len(cond):
+        clean = cond.astype(object).where(cond.notna(), None)
+        con.register("_cond_src", clean)
+        try:
+            sel = ", ".join(
+                f'CAST("{c}" AS {t}) AS "{c}"' for c, t in
+                [("measurement_id", "INTEGER"), ("condition_id", "VARCHAR"), ("status", "VARCHAR"), ("detail", "VARCHAR"),
+                 ("origin", "VARCHAR"), ("value_text", "VARCHAR"), ("value_num", "DOUBLE"), ("value_lo", "DOUBLE"),
+                 ("value_hi", "DOUBLE"), ("units_raw", "VARCHAR"), ("source_field", "VARCHAR")]
+            )
+            con.execute(f'INSERT INTO "measurement_condition_fact" SELECT {sel} FROM _cond_src')
+        finally:
+            con.unregister("_cond_src")
+    got = con.execute('SELECT count(*) FROM "measurement_condition_fact"').fetchone()
+    assert got is not None
+    if got[0] != len(cond):
+        raise ContractError(f"measurement_condition_fact: loaded {got[0]} rows, expected {len(cond)}")
+    pairs = [(t, k, req) for t, conds in tc.pairs.items() for k, req in conds.items()]
+    con.executemany('INSERT INTO "type_condition_dim" VALUES (?, ?, ?)', pairs)
+    info = {
+        "type_conditions_hash": tc.snapshot_hash,
+        "type_conditions_generated": tc.generated,
+        "conditions_sources": json.dumps(sorted(sources)),
+        "conditions_require_reviewed": str(require_reviewed).lower(),
+        "n_condition_rows": str(len(cond)),
+    }
+    con.executemany('INSERT INTO "build_info" VALUES (?, ?)', list(info.items()))
+
+
 def write_duckdb(
     path: Path,
     global_tables: dict[str, pd.DataFrame],
     expected_fact_rows: int,
+    condition_rows: pd.DataFrame | None = None,
+    type_conditions: TypeConditions | None = None,
+    condition_sources: frozenset[str] = frozenset(),
+    require_reviewed: bool = True,
 ) -> None:
-    """Write all global tables in one transaction to a temp file, rename into place."""
+    """Write all global tables in one transaction to a temp file, rename into place.
+
+    The condition tables are always created (empty when no source opted in), and ``build_info`` records which
+    sources have condition rows, so a partial build is visible in the file.
+    """
+    if condition_rows is None:
+        condition_rows = pd.DataFrame({c: pd.Series(dtype=object) for c in CONDITION_COLUMNS})
+    if type_conditions is None:
+        type_conditions = load_type_conditions()
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_str = tempfile.mkstemp(
         dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
@@ -742,6 +850,7 @@ def write_duckdb(
             raise ContractError(
                 f"fact rows in DuckDB {got[0]} != expected {expected_fact_rows}"
             )
+        _write_condition_tables(con, condition_rows, type_conditions, condition_sources, require_reviewed)
         con.execute("COMMIT")
         con.close()
         os.replace(tmp, path)
@@ -752,13 +861,21 @@ def write_duckdb(
 
 
 def build_compilations(
-    extracted_dirs: list[Path], out_path: Path, allow_factless: frozenset[str] = frozenset()
+    extracted_dirs: list[Path],
+    out_path: Path,
+    allow_factless: frozenset[str] = frozenset(),
+    conditions: frozenset[str] = frozenset(),
+    require_reviewed: bool = True,
 ) -> dict[str, int]:
     """Read each extract.py output dir, build global tables, write the DuckDB file.
 
     ``allow_factless``: source_keys exempt from the empty-fact-table check and from the
     habitat-label-map requirement (only when their location table is empty); each must be
     one of the sources being built and must have no facts.
+
+    ``conditions``: source_keys that opt in to condition rows (``measurement_condition_fact``). Each needs a complete,
+    reviewed map in ``compilation_condition_maps.csv``; ``require_reviewed=False`` is for dry runs written to a scratch
+    path only, and is recorded in ``build_info``. Sources not named get no condition rows.
     """
     per_source = [read_extracted(d, allow_factless) for d in extracted_dirs]
     built = {t["source"]["source_key"].iloc[0] for t in per_source}
@@ -769,5 +886,9 @@ def build_compilations(
     expected = sum(len(t["fact"]) for t in per_source)
     if len(glob["fact"]) != expected:
         raise ContractError(f"global fact rows {len(glob['fact'])} != sum {expected}")
-    write_duckdb(out_path, glob, expected)
-    return {GLOBAL_NAMES[n]: len(glob[n]) for n in TABLES}
+    tc = load_type_conditions()
+    cond = derive_conditions(glob, conditions, tc, require_reviewed)
+    write_duckdb(out_path, glob, expected, cond, tc, conditions, require_reviewed)
+    counts = {GLOBAL_NAMES[n]: len(glob[n]) for n in TABLES}
+    counts["measurement_condition_fact"] = len(cond)
+    return counts

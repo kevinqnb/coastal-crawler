@@ -1,0 +1,41 @@
+source_key,attribute,type_id,condition_id,field,reviewed
+cloern-phytoplankton,cloern_appp_median,B23,K10,const:phytoplankton (community),1
+cloern-phytoplankton,cloern_appp_median,B23,K01,col:method.technique,1
+cloern-phytoplankton,cloern_appp_median,B23,K12,none,1
+cloern-phytoplankton,cloern_appp_median,B23,K06,none,1
+cloern-phytoplankton,cloern_appp_median,B23,K04,none,1
+cloern-phytoplankton,cloern_appp_median,B23,K13,none,1
+tang-nitrification,tang_ammonia_oxidation,C41,K02,const:water column,0
+tang-nitrification,tang_ammonia_oxidation,C41,K01,col:method.technique,0
+tang-nitrification,tang_ammonia_oxidation,C41,K06,none,0
+tang-nitrification,tang_ammonia_oxidation,C41,K17,none,0
+tang-nitrification,tang_ammonia_oxidation,C41,K29,params:Incubation time (hours)|h,0
+tang-nitrification,tang_ammonia_oxidation,C41,K30,params:Tracer,0
+tang-nitrification,tang_nitrite_oxidation,C42,K02,const:water column,0
+tang-nitrification,tang_nitrite_oxidation,C42,K01,col:method.technique,0
+tang-nitrification,tang_nitrite_oxidation,C42,K06,none,0
+tang-nitrification,tang_nitrite_oxidation,C42,K17,none,0
+tang-nitrification,tang_nitrite_oxidation,C42,K29,params:Incubation time (hours)|h,0
+tang-nitrification,tang_nitrite_oxidation,C42,K30,params:Tracer,0
+tang-nitrification,water_ammonium,C12,K02,const:water column,0
+tang-nitrification,water_ammonium,C12,K03,none,0
+tang-nitrification,water_ammonium,C12,K04,col:sample.sample_depth_m|m,0
+tang-nitrification,water_ammonium,C12,K05,none,0
+tang-nitrification,water_nitrate,C15,K02,const:water column,0
+tang-nitrification,water_nitrate,C15,K03,none,0
+tang-nitrification,water_nitrate,C15,K04,col:sample.sample_depth_m|m,0
+tang-nitrification,water_nitrate,C15,K05,none,0
+tang-nitrification,water_nitrite,C16,K02,const:water column,0
+tang-nitrification,water_nitrite,C16,K03,none,0
+tang-nitrification,water_nitrite,C16,K04,col:sample.sample_depth_m|m,0
+tang-nitrification,water_nitrite,C16,K05,none,0
+tang-nitrification,water_o2,C07,K02,const:water column,0
+tang-nitrification,water_o2,C07,K03,none,0
+tang-nitrification,water_o2,C07,K04,col:sample.sample_depth_m|m,0
+tang-nitrification,water_o2,C07,K07,col:sample.sampling_year,0
+tang-nitrification,water_ph,C22,K21,none,0
+tang-nitrification,water_ph,C22,K02,const:water column,0
+tang-nitrification,water_ph,C22,K09,none,0
+tang-nitrification,water_ph,C22,K03,none,0
+tang-nitrification,water_ph,C22,K05,none,0
+tang-nitrification,water_ph,C22,K01,none,0
