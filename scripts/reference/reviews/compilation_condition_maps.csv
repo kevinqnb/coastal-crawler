@@ -39,3 +39,282 @@ tang-nitrification,water_ph,C22,K09,none,no temperature at which pH was measured
 tang-nitrification,water_ph,C22,K03,none,the source gives a depth (K04) but no water-column position category
 tang-nitrification,water_ph,C22,K05,na,a water-column sample has no sediment depth interval
 tang-nitrification,water_ph,C22,K01,none,no pH method column
+boynton-flux,water_ammonium,C12,K02,const:water column,the attribute is a water-column value (water_ prefix); the source column is bottom water
+boynton-flux,water_ammonium,C12,K03,const:bottom (near-bed),Table 2 of the source labels these columns 'Bottom water ...' for every row
+boynton-flux,water_ammonium,C12,K04,none,"location.water_depth_m is the total water depth over the station, not a sampling depth; no sampling depth is given"
+boynton-flux,water_ammonium,C12,K05,na,a water-column sample has no sediment depth interval
+boynton-flux,water_nitrate,C15,K02,const:water column,the attribute is a water-column value (water_ prefix); the source column is bottom water
+boynton-flux,water_nitrate,C15,K03,const:bottom (near-bed),Table 2 of the source labels these columns 'Bottom water ...' for every row
+boynton-flux,water_nitrate,C15,K04,none,"location.water_depth_m is the total water depth over the station, not a sampling depth; no sampling depth is given"
+boynton-flux,water_nitrate,C15,K05,na,a water-column sample has no sediment depth interval
+boynton-flux,water_nitrate_nitrite,C14,K02,const:water column,the attribute is a water-column value (water_ prefix); the source column is bottom water
+boynton-flux,water_nitrate_nitrite,C14,K03,const:bottom (near-bed),Table 2 of the source labels these columns 'Bottom water ...' for every row
+boynton-flux,water_nitrate_nitrite,C14,K04,none,"location.water_depth_m is the total water depth over the station, not a sampling depth; no sampling depth is given"
+boynton-flux,water_nitrate_nitrite,C14,K05,na,a water-column sample has no sediment depth interval
+boynton-flux,water_phosphate,C17,K02,const:water column,the attribute is a water-column value (water_ prefix); the source column is bottom water
+boynton-flux,water_phosphate,C17,K03,const:bottom (near-bed),Table 2 of the source labels these columns 'Bottom water ...' for every row
+boynton-flux,water_phosphate,C17,K04,none,"location.water_depth_m is the total water depth over the station, not a sampling depth; no sampling depth is given"
+boynton-flux,water_phosphate,C17,K05,na,a water-column sample has no sediment depth interval
+boynton-flux,water_silicate,C18,K02,const:water column,the attribute is a water-column value (water_ prefix); the source column is bottom water
+boynton-flux,water_silicate,C18,K03,const:bottom (near-bed),Table 2 of the source labels these columns 'Bottom water ...' for every row
+boynton-flux,water_silicate,C18,K04,none,"location.water_depth_m is the total water depth over the station, not a sampling depth; no sampling depth is given"
+boynton-flux,water_silicate,C18,K05,na,a water-column sample has no sediment depth interval
+boynton-flux,water_ph,C22,K02,const:water column,the attribute is a water-column value (water_ prefix); the source column is bottom water
+boynton-flux,water_ph,C22,K03,const:bottom (near-bed),Table 2 of the source labels these columns 'Bottom water ...' for every row
+boynton-flux,water_ph,C22,K21,none,the pH column states no scale
+boynton-flux,water_ph,C22,K09,none,no temperature at which pH was measured is given (the sample water temperature describes the site)
+boynton-flux,water_ph,C22,K05,na,a water-column sample has no sediment depth interval
+boynton-flux,water_ph,C22,K01,none,no pH method column
+boynton-flux,boynton_nh4_flux,C27,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_nh4_flux,C27,K16,const:negative = into the sediment,the Edit Notes state the compilers' convention for the whole data set (data entered as negative into the sediment); Table 2 states none
+boynton-flux,boynton_nh4_flux,C27,K08,col:method.light_dark,"from the Photic/Aphotic column (Aphotic = dark, Photic = light)"
+boynton-flux,boynton_nh4_flux,C27,K17,none,no assay-type field; the technique string (K01) carries 'intact core' or 'in situ chamber'
+boynton-flux,boynton_nh4_flux,C27,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_no23_flux,C28,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_no23_flux,C28,K16,const:negative = into the sediment,the Edit Notes state the compilers' convention for the whole data set (data entered as negative into the sediment); Table 2 states none
+boynton-flux,boynton_no23_flux,C28,K08,col:method.light_dark,"from the Photic/Aphotic column (Aphotic = dark, Photic = light)"
+boynton-flux,boynton_no23_flux,C28,K17,none,no assay-type field; the technique string (K01) carries 'intact core' or 'in situ chamber'
+boynton-flux,boynton_no23_flux,C28,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_no3_flux,C29,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_no3_flux,C29,K16,const:negative = into the sediment,the Edit Notes state the compilers' convention for the whole data set (data entered as negative into the sediment); Table 2 states none
+boynton-flux,boynton_no3_flux,C29,K08,col:method.light_dark,"from the Photic/Aphotic column (Aphotic = dark, Photic = light)"
+boynton-flux,boynton_no3_flux,C29,K17,none,no assay-type field; the technique string (K01) carries 'intact core' or 'in situ chamber'
+boynton-flux,boynton_no3_flux,C29,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_no2_flux,C30,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_no2_flux,C30,K16,const:negative = into the sediment,the Edit Notes state the compilers' convention for the whole data set (data entered as negative into the sediment); Table 2 states none
+boynton-flux,boynton_no2_flux,C30,K08,col:method.light_dark,"from the Photic/Aphotic column (Aphotic = dark, Photic = light)"
+boynton-flux,boynton_no2_flux,C30,K17,none,no assay-type field; the technique string (K01) carries 'intact core' or 'in situ chamber'
+boynton-flux,boynton_no2_flux,C30,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_dsi_flux,C33,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_dsi_flux,C33,K16,const:negative = into the sediment,the Edit Notes state the compilers' convention for the whole data set (data entered as negative into the sediment); Table 2 states none
+boynton-flux,boynton_dsi_flux,C33,K08,col:method.light_dark,"from the Photic/Aphotic column (Aphotic = dark, Photic = light)"
+boynton-flux,boynton_dsi_flux,C33,K17,none,no assay-type field; the technique string (K01) carries 'intact core' or 'in situ chamber'
+boynton-flux,boynton_dsi_flux,C33,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_po4_flux,C31,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_po4_flux,C31,K16,const:negative = into the sediment,the Edit Notes state the compilers' convention for the whole data set (data entered as negative into the sediment); Table 2 states none
+boynton-flux,boynton_po4_flux,C31,K08,col:method.light_dark,"from the Photic/Aphotic column (Aphotic = dark, Photic = light)"
+boynton-flux,boynton_po4_flux,C31,K17,none,no assay-type field; the technique string (K01) carries 'intact core' or 'in situ chamber'
+boynton-flux,boynton_po4_flux,C31,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_soc,B21,K02,const:sediment,one sediment-water flux incubation per row (the source's own description of the sheet)
+boynton-flux,boynton_soc,B21,K15,subfield,the attribute's subfield (total_o2_uptake): the column O2 or SOC is the whole sediment O2 uptake
+boynton-flux,boynton_soc,B21,K01,col:method.technique,"the 'Method/measurement technique' column, verbatim"
+boynton-flux,boynton_soc,B21,K22,none,no conversion factor is given
+boynton-flux,boynton_soc,B21,K09,none,bottom-water temperature describes the site; no incubation temperature is given
+boynton-flux,boynton_soc,B21,K06,na,an areal sediment-water flux has no integration depth
+boynton-flux,boynton_soc,B21,K29,params:incubation_hours|h,the 'incubation duration (hrs)' column
+boynton-flux,boynton_water_respiration,B21,K02,const:water column,"the RES column is water-column respiration (the extract's Table 2 reading, gO2 m-2 day-1)"
+boynton-flux,boynton_water_respiration,B21,K15,subfield,the attribute's subfield (community_respiration)
+boynton-flux,boynton_water_respiration,B21,K01,col:method.technique,"the source's technique column is filled on every RES row (lab/intact cores, ...) and may describe the core incubation rather than the RES measurement; the extract gives RES rows no method row, so this resolves to not reported; the detail shows blank_in_source, but the cause is the extract gap, not a blank cell"
+boynton-flux,boynton_water_respiration,B21,K22,none,no conversion factor is given
+boynton-flux,boynton_water_respiration,B21,K09,none,bottom-water temperature describes the site; no incubation temperature is given
+boynton-flux,boynton_water_respiration,B21,K06,none,an areal water-column rate (gO2 m-2 day-1) is integrated over some depth that the source does not state
+boynton-flux,boynton_water_respiration,B21,K29,params:incubation_hours|h,"the source's incubation duration column is filled on every RES row; the extract gives RES rows no method row, so this resolves to not reported; the detail shows blank_in_source, but the cause is the extract gap, not a blank cell"
+boynton-flux,boynton_poc,C01,K05,none,"Table 2 says 'usually top 1 cm', read by eye from a picture, not stated per row"
+boynton-flux,boynton_poc,C01,K02,const:sediment,Table 2 lists these as the sediment variables
+boynton-flux,boynton_poc,C01,K01,none,no method column for sediment composition
+boynton-flux,boynton_pon,C03,K05,none,"Table 2 says 'usually top 1 cm', read by eye from a picture, not stated per row"
+boynton-flux,boynton_pon,C03,K02,const:sediment,Table 2 lists these as the sediment variables
+boynton-flux,boynton_pon,C03,K01,none,no method column for sediment composition
+boynton-flux,boynton_pp,C52,K05,none,"Table 2 says 'usually top 1 cm', read by eye from a picture, not stated per row"
+boynton-flux,boynton_pp,C52,K01,none,no method column for sediment composition
+boynton-flux,boynton_poc,C01,K22,none,no conversion factor is given
+boynton-flux,boynton_pon,C03,K12,none,the attribute is particulate organic nitrogen by its own definition; the source gives no separate compartment field
+boynton-flux,boynton_pp,C52,K12,none,the attribute is particulate phosphorus by its own definition; the source gives no separate compartment field
+boynton-flux,boynton_sediment_chl_a,B01,K02,const:sediment,Table 2 lists SedCHLa as a sediment variable
+boynton-flux,boynton_sediment_chl_a,B01,K05,none,"Table 2 says 'usually top 1 cm', read by eye, not stated per row"
+boynton-flux,boynton_sediment_chl_a,B01,K03,na,a sediment sample has no water-column position
+boynton-flux,boynton_sediment_chl_a,B01,K04,na,a sediment sample has no water sampling depth
+boynton-flux,boynton_sediment_chl_a,B01,K06,none,the areal value (mg/m2) covers a sediment layer the source does not state per row
+boynton-flux,boynton_sediment_chl_a,B01,K01,none,no method column for sediment chlorophyll a
+chang-denitrification,chang_denitrification,C35,K02,const:sediment,the data set is of nitrogen loss rates in coastal and marine sediments (its title)
+chang-denitrification,chang_denitrification,C35,K17,const:intact core,"the paper states that every rate is from a dark intact-core incubation (recorded in this source's README and in the extract's depth_notes); the workbook has no per-row field, and the paper text is not in the repo"
+chang-denitrification,chang_denitrification,C35,K01,col:method.technique,the rate-calculation reference string from 'Experiment information'
+chang-denitrification,chang_denitrification,C35,K29,params:incubation_time_h|h,text kept as given: some entries are series ('every 6 over 24')
+chang-denitrification,chang_denitrification,C35,K30,params:no3_addition_final_concentration_uM|uM,"the 15NO3 addition (final concentration) column; the tracer identity is in the column's name, not in the cell"
+chang-denitrification,chang_anammox,C37,K02,const:sediment,the data set is of nitrogen loss rates in coastal and marine sediments (its title)
+chang-denitrification,chang_anammox,C37,K17,const:intact core,"the paper states that every rate is from a dark intact-core incubation (recorded in this source's README and in the extract's depth_notes); the workbook has no per-row field, and the paper text is not in the repo"
+chang-denitrification,chang_anammox,C37,K01,col:method.technique,the rate-calculation reference string from 'Experiment information'
+chang-denitrification,chang_anammox,C37,K29,params:incubation_time_h|h,text kept as given: some entries are series ('every 6 over 24')
+chang-denitrification,chang_anammox,C37,K30,params:no3_addition_final_concentration_uM|uM,"the 15NO3 addition (final concentration) column; the tracer identity is in the column's name, not in the cell"
+chang-denitrification,chang_total_n2_production,C64,K02,const:sediment,the data set is of nitrogen loss rates in coastal and marine sediments (its title)
+chang-denitrification,chang_total_n2_production,C64,K17,const:intact core,"the paper states that every rate is from a dark intact-core incubation (recorded in this source's README and in the extract's depth_notes); the workbook has no per-row field, and the paper text is not in the repo"
+chang-denitrification,chang_total_n2_production,C64,K01,col:method.technique,the rate-calculation reference string from 'Experiment information'
+chang-denitrification,chang_total_n2_production,C64,K29,params:incubation_time_h|h,text kept as given: some entries are series ('every 6 over 24')
+chang-denitrification,chang_total_n2_production,C64,K30,params:no3_addition_final_concentration_uM|uM,"the 15NO3 addition (final concentration) column; the tracer identity is in the column's name, not in the cell"
+chang-denitrification,chang_denitrification,C35,K15,none,no pathway field; denitrification is the whole process measured
+chang-denitrification,chang_o2_penetration_depth,C09,K01,none,no method column for oxygen penetration depth
+chang-denitrification,chang_o2_penetration_depth,C09,K08,none,no light field for the penetration depth rows
+chang-denitrification,chang_organic_carbon,C01,K05,none,no depth interval is given
+chang-denitrification,chang_organic_carbon,C01,K02,const:sediment,the data set is of coastal and marine sediments (its title)
+chang-denitrification,chang_organic_carbon,C01,K01,none,no method column
+chang-denitrification,chang_organic_carbon,C01,K22,none,no conversion factor is given
+chang-denitrification,chang_c_n_ratio,C04,K02,const:sediment,the data set is of coastal and marine sediments (its title)
+chang-denitrification,chang_c_n_ratio,C04,K10,none,no organism field
+chang-denitrification,chang_c_n_ratio,C04,K12,none,no compartment field
+chang-denitrification,chang_c_n_ratio,C04,K05,none,no depth interval is given
+chang-denitrification,water_ammonium,C12,K02,const:water column,the attribute is a water-column value (water_ prefix); the paper names these water physicochemical factors
+chang-denitrification,water_ammonium,C12,K03,none,the paper calls these 'water physicochemical factors' without naming the layer
+chang-denitrification,water_ammonium,C12,K04,none,location.water_depth_m is the total water depth; no sampling depth is given
+chang-denitrification,water_ammonium,C12,K05,na,a water-column sample has no sediment depth interval
+chang-denitrification,water_nitrate,C15,K02,const:water column,the attribute is a water-column value (water_ prefix); the paper names these water physicochemical factors
+chang-denitrification,water_nitrate,C15,K03,none,the paper calls these 'water physicochemical factors' without naming the layer
+chang-denitrification,water_nitrate,C15,K04,none,location.water_depth_m is the total water depth; no sampling depth is given
+chang-denitrification,water_nitrate,C15,K05,na,a water-column sample has no sediment depth interval
+chang-denitrification,water_o2,C07,K02,const:water column,the attribute is a water-column value (water_ prefix); the paper names these water physicochemical factors
+chang-denitrification,water_o2,C07,K03,none,the paper calls these 'water physicochemical factors' without naming the layer
+chang-denitrification,water_o2,C07,K04,none,location.water_depth_m is the total water depth; no sampling depth is given
+chang-denitrification,water_o2,C07,K07,col:sample.sampling_year,year only; the month is in sample.sampling_month and is not recorded in this condition
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K02,params:substrate+substrate_details,"the substrate column and its details, verbatim (benthos, other or wc; sediment, microbial mat, water column, ...)"
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K01,col:method.technique,"the nfix_method column (ARA, 15N2, N2/Ar)"
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K22,params:ARA_conversion_factor,"the acetylene-reduction conversion ratio as written; blank for non-ARA methods. The unit conversion the source applied is in method.conversion_applied and is not recorded here; the literal text 'not reported' is in 137 facts' cells (both attributes) and is stored as given, as a reported value"
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K10,none,"no organism field; the substrate details name the substrate, not an organism group"
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K08,none,no light field
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K29,params:incubation_time,"text kept as given, with its own unit ('24 h', '2 hours')"
+fulweiler-nfix,fulweiler_n2fix_benthic,C43,K30,none,"no amendment or tracer column (the method names the tracer technique, K01)"
+fulweiler-nfix,fulweiler_n2fix_water,C43,K02,params:substrate+substrate_details,"the substrate column and its details, verbatim (benthos, other or wc; sediment, microbial mat, water column, ...)"
+fulweiler-nfix,fulweiler_n2fix_water,C43,K01,col:method.technique,"the nfix_method column (ARA, 15N2, N2/Ar)"
+fulweiler-nfix,fulweiler_n2fix_water,C43,K22,params:ARA_conversion_factor,"the acetylene-reduction conversion ratio as written; blank for non-ARA methods. The unit conversion the source applied is in method.conversion_applied and is not recorded here; the literal text 'not reported' is in 137 facts' cells (both attributes) and is stored as given, as a reported value"
+fulweiler-nfix,fulweiler_n2fix_water,C43,K10,none,"no organism field; the substrate details name the substrate, not an organism group"
+fulweiler-nfix,fulweiler_n2fix_water,C43,K08,none,no light field
+fulweiler-nfix,fulweiler_n2fix_water,C43,K29,params:incubation_time,"text kept as given, with its own unit ('24 h', '2 hours')"
+fulweiler-nfix,fulweiler_n2fix_water,C43,K30,none,"no amendment or tracer column (the method names the tracer technique, K01)"
+fulweiler-nfix,water_ammonium,C12,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_ammonium,C12,K03,none,no water-column position field
+fulweiler-nfix,water_ammonium,C12,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_ammonium,C12,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_nitrate,C15,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_nitrate,C15,K03,none,no water-column position field
+fulweiler-nfix,water_nitrate,C15,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_nitrate,C15,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_nitrate_nitrite,C14,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_nitrate_nitrite,C14,K03,none,no water-column position field
+fulweiler-nfix,water_nitrate_nitrite,C14,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_nitrate_nitrite,C14,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_phosphate,C17,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_phosphate,C17,K03,none,no water-column position field
+fulweiler-nfix,water_phosphate,C17,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_phosphate,C17,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_nitrite,C16,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_nitrite,C16,K03,none,no water-column position field
+fulweiler-nfix,water_nitrite,C16,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_nitrite,C16,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_din,C63,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_din,C63,K03,none,no water-column position field
+fulweiler-nfix,water_din,C63,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_din,C63,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_o2,C07,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_o2,C07,K03,none,no water-column position field
+fulweiler-nfix,water_o2,C07,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_o2,C07,K07,col:sample.sampling_year,year only; the month is in sample.sampling_month and is not recorded in this condition
+fulweiler-nfix,water_ph,C22,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary columns are the _wc (water column) ones
+fulweiler-nfix,water_ph,C22,K03,none,no water-column position field
+fulweiler-nfix,water_ph,C22,K21,none,the pH column states no scale
+fulweiler-nfix,water_ph,C22,K09,none,no temperature at which pH was measured is given (the sample water temperature describes the site)
+fulweiler-nfix,water_ph,C22,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_ph,C22,K01,none,no pH method column
+fulweiler-nfix,water_chl_a,B01,K02,const:water column,the attribute is a water-column value (water_ prefix); the ancillary column is chla_wc (water column)
+fulweiler-nfix,water_chl_a,B01,K03,none,no water-column position field
+fulweiler-nfix,water_chl_a,B01,K04,none,"the only depth column is the data dictionary's sample_depth, defined as 'depth of site, sample, or sediment', so it is not a water sampling depth (it stays in sample.sample_depth_m for water-column rows)"
+fulweiler-nfix,water_chl_a,B01,K05,na,a water-column sample has no sediment depth interval
+fulweiler-nfix,water_chl_a,B01,K06,none,no integration depth is given for these values
+fulweiler-nfix,water_chl_a,B01,K01,none,no method column for chlorophyll a
+jorgensen-oxygen,jorgensen_tou,B21,K02,const:sediment,the data set is of sediment oxygen consumption (its title)
+jorgensen-oxygen,jorgensen_tou,B21,K15,subfield,the attribute's subfield (total or diffusive O2 uptake): the TOU or DOU column
+jorgensen-oxygen,jorgensen_tou,B21,K01,col:method.in_situ_ex_situ,"the only method information: the data set's section (in situ, in situ hadal, ex situ); the measuring technique is not given"
+jorgensen-oxygen,jorgensen_tou,B21,K22,none,no conversion factor is given
+jorgensen-oxygen,jorgensen_tou,B21,K09,none,no temperature column
+jorgensen-oxygen,jorgensen_tou,B21,K06,na,a sediment-water flux has no integration depth
+jorgensen-oxygen,jorgensen_tou,B21,K29,none,no incubation duration column
+jorgensen-oxygen,jorgensen_dou,B21,K02,const:sediment,the data set is of sediment oxygen consumption (its title)
+jorgensen-oxygen,jorgensen_dou,B21,K15,subfield,the attribute's subfield (total or diffusive O2 uptake): the TOU or DOU column
+jorgensen-oxygen,jorgensen_dou,B21,K01,col:method.in_situ_ex_situ,"the only method information: the data set's section (in situ, in situ hadal, ex situ); the measuring technique is not given"
+jorgensen-oxygen,jorgensen_dou,B21,K22,none,no conversion factor is given
+jorgensen-oxygen,jorgensen_dou,B21,K09,none,no temperature column
+jorgensen-oxygen,jorgensen_dou,B21,K06,na,a sediment-water flux has no integration depth
+jorgensen-oxygen,jorgensen_dou,B21,K29,none,no incubation duration column
+jorgensen-oxygen,jorgensen_opd,C09,K01,col:method.in_situ_ex_situ,"the only method information: the data set's section (in situ, in situ hadal, ex situ)"
+jorgensen-oxygen,jorgensen_opd,C09,K08,none,no light field
+shao-nfix,shao_n2fix_trichodesmium,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_trichodesmium,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_trichodesmium,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_trichodesmium,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_trichodesmium,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_heterocyst,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_heterocyst,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_heterocyst,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_heterocyst,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_heterocyst,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_lt10um,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_lt10um,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_lt10um,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_lt10um,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_lt10um,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_gt10um,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_gt10um,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_gt10um,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_gt10um,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_gt10um,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_whole_seawater,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_whole_seawater,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_whole_seawater,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_whole_seawater,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_whole_seawater,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_total,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_total,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_total,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_total,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_total,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_light,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_light,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_light,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_light,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_light,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_dark,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_dark,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_dark,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_dark,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_dark,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_per_cell,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_per_cell,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_per_cell,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_per_cell,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_per_cell,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_per_cellular_n,C43,K02,const:water column,the diazotroph database's scope is ocean water-column rates (the extract labels the habitat 'from scope'); the sheets are volumetric (per m3) or depth-integrated (per m2) seawater rates
+shao-nfix,shao_n2fix_per_cellular_n,C43,K01,col:method.technique,the METHODS column
+shao-nfix,shao_n2fix_per_cellular_n,C43,K22,none,"conversions in the Notes column are flagged converted_by_source, not recorded as a factor"
+shao-nfix,shao_n2fix_per_cellular_n,C43,K29,params:incubation_time_h|h,"text kept as given: some entries are ranges ('2-12', '5-8')"
+shao-nfix,shao_n2fix_per_cellular_n,C43,K30,none,"no amendment or tracer column (the METHODS value names the tracer technique, K01)"
+shao-nfix,shao_n2fix_trichodesmium,C43,K10,const:Trichodesmium,"the rate sits under the source's 'Trichodesmium' column, so every fact of this attribute is that fraction"
+shao-nfix,shao_n2fix_trichodesmium,C43,K08,none,no light column on these columns
+shao-nfix,shao_n2fix_heterocyst,C43,K10,const:Heterocyst,"the rate sits under the source's 'Heterocyst' column, so every fact of this attribute is that fraction"
+shao-nfix,shao_n2fix_heterocyst,C43,K08,none,no light column on these columns
+shao-nfix,shao_n2fix_lt10um,C43,K10,const:<10 um,"the rate sits under the source's '<10 um' column, so every fact of this attribute is that fraction; a size fraction or community category, not a taxon"
+shao-nfix,shao_n2fix_lt10um,C43,K08,none,no light column on these columns
+shao-nfix,shao_n2fix_gt10um,C43,K10,const:>10 um,"the rate sits under the source's '>10 um' column, so every fact of this attribute is that fraction; a size fraction or community category, not a taxon"
+shao-nfix,shao_n2fix_gt10um,C43,K08,none,no light column on these columns
+shao-nfix,shao_n2fix_whole_seawater,C43,K10,const:Whole Seawater,"the rate sits under the source's 'Whole Seawater' column, so every fact of this attribute is that fraction; a size fraction or community category, not a taxon"
+shao-nfix,shao_n2fix_whole_seawater,C43,K08,none,no light column on these columns
+shao-nfix,shao_n2fix_total,C43,K10,const:Total,"the rate sits under the source's 'Total' column, so every fact of this attribute is that fraction; a size fraction or community category, not a taxon; Total must not be summed with the component fractions"
+shao-nfix,shao_n2fix_total,C43,K08,none,no light column on these columns
+shao-nfix,shao_n2fix_light,C43,K10,none,"the column is a light treatment, not an organism or size fraction"
+shao-nfix,shao_n2fix_light,C43,K08,col:method.light_dark,the column's own light treatment (Light or Dark)
+shao-nfix,shao_n2fix_dark,C43,K10,none,"the column is a light treatment, not an organism or size fraction"
+shao-nfix,shao_n2fix_dark,C43,K08,col:method.light_dark,the column's own light treatment (Light or Dark)
+shao-nfix,shao_n2fix_per_cell,C43,K10,col:sample.taxon,"the organism of the Cell_Specific triple, free text from the TAXA column"
+shao-nfix,shao_n2fix_per_cell,C43,K08,none,no light column on the cell-specific sheet
+shao-nfix,shao_n2fix_per_cellular_n,C43,K10,col:sample.taxon,"the organism of the Cell_Specific triple, free text from the TAXA column"
+shao-nfix,shao_n2fix_per_cellular_n,C43,K08,none,no light column on the cell-specific sheet
+shao-nfix,water_nitrate,C15,K02,const:water column,the attribute is a water-column value (water_ prefix); the diazotroph database's scope is ocean water-column values
+shao-nfix,water_nitrate,C15,K03,none,no water-column position field
+shao-nfix,water_nitrate,C15,K04,col:sample.sample_depth_m|m,"the depth column on volumetric sheets; the integral sheets' depth is an integration depth and is not loaded here; on the integral sheets the near-surface columns are used for the same attributes and the source labels them near-surface, which is not recorded here"
+shao-nfix,water_nitrate,C15,K05,na,a water-column sample has no sediment depth interval
+shao-nfix,water_phosphate,C17,K02,const:water column,the attribute is a water-column value (water_ prefix); the diazotroph database's scope is ocean water-column values
+shao-nfix,water_phosphate,C17,K03,none,no water-column position field
+shao-nfix,water_phosphate,C17,K04,col:sample.sample_depth_m|m,"the depth column on volumetric sheets; the integral sheets' depth is an integration depth and is not loaded here; on the integral sheets the near-surface columns are used for the same attributes and the source labels them near-surface, which is not recorded here"
+shao-nfix,water_phosphate,C17,K05,na,a water-column sample has no sediment depth interval
+shao-nfix,water_chl_a,B01,K02,const:water column,the attribute is a water-column value (water_ prefix); the diazotroph database's scope is ocean water-column values
+shao-nfix,water_chl_a,B01,K03,none,no water-column position field
+shao-nfix,water_chl_a,B01,K04,col:sample.sample_depth_m|m,"the depth column on volumetric sheets; the integral sheets' depth is an integration depth and is not loaded here; on the integral sheets the near-surface columns are used for the same attributes and the source labels them near-surface, which is not recorded here"
+shao-nfix,water_chl_a,B01,K05,na,a water-column sample has no sediment depth interval
+shao-nfix,water_chl_a,B01,K06,none,no integration depth is given for these values
+shao-nfix,water_chl_a,B01,K01,none,no method column for chlorophyll a
