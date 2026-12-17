@@ -364,12 +364,16 @@ def check_facts(fact: pd.DataFrame) -> None:
 # g·cm-3, micro sign U+00B5 in µm). Ratios have a blank unit in the source: _MOSAIC_BLANK marks that. clay_%_2microm is
 # declared "%" although the source labels it µm (a percentage content; see paradis-mosaic/README.md).
 _MOSAIC_BLANK = "(blank in source)"
+_MOSAIC_C05_NOTE = ("two attributes of the same type with the same '%' unit: CaCO3 as a percent of mass and inorganic carbon as a percent of mass; "
+                    "they differ by 100/12 (about 8.3) and many CaCO3 values were themselves calculated from inorganic carbon; compare only within one attribute")
+_MOSAIC_TC_NOTE = ("; this is total carbon (includes the inorganic part), typed like organic carbon, and MOSAIC has a separate "
+                   "total_organic_carbon_% column (mosaic_organic_carbon)")
 for _a, _t, _sub, _tid, _u, _note in (
-    ("mosaic_total_carbon", "Gr3", "total_carbon", "C01", "%", _C01_FORMS),
+    ("mosaic_total_carbon", "Gr3", "total_carbon", "C01", "%", _C01_FORMS + _MOSAIC_TC_NOTE),
     ("mosaic_organic_carbon", "Gr3", "organic_carbon", "C01", "%", None),
     ("mosaic_loi_organic_matter", "Gr3", "loi_organic_matter", "C02", "%", None),
-    ("mosaic_total_inorganic_carbon", "Gr3", "total_inorganic_carbon", "C05", "%", None),
-    ("mosaic_caco3", "Gr3", "carbonate", "C05", "%", None),
+    ("mosaic_total_inorganic_carbon", "Gr3", "total_inorganic_carbon", "C05", "%", _MOSAIC_C05_NOTE),
+    ("mosaic_caco3", "Gr3", "carbonate", "C05", "%", _MOSAIC_C05_NOTE),
     ("mosaic_total_nitrogen", "Gr3", "total_nitrogen", "C03", "%", None),
     ("mosaic_oc_tn_ratio", "Gr3", "c_n_ratio", "C04", _MOSAIC_BLANK, None),
     ("mosaic_dry_bulk_density", "Gr1", "dry_bulk_density", "G06", "g·cm-3", None),

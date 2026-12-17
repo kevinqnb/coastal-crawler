@@ -393,3 +393,248 @@ stratma-bio,benden_density,B05,K24,none,no sample unit size column (the sampling
 stratma-bio,benden_density,B05,K18,none,no size-bound field beyond the sieve mesh (K19)
 stratma-bio,benden_density,B05,K19,params:sieve_lower_mm_raw+sieve_upper_mm_raw,"the lower and upper sieve mesh strings, as written; either may be blank"
 stratma-bio,benden_density,B05,K01,col:method.technique,"the sampling gear, verbatim; blank where the source says NA"
+foster-seagrass,seagrass_biomass_above,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+foster-seagrass,seagrass_biomass_above,B03,K12,const:above-ground,"the source column is the above-ground biomass column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_biomass_above,B03,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_biomass_above,B03,K05,none,no sediment depth interval
+foster-seagrass,seagrass_biomass_above,B03,K24,none,no sample unit size column
+foster-seagrass,seagrass_biomass_above,B03,K19,none,no sieve mesh size column
+foster-seagrass,seagrass_biomass_above,B03,K01,none,no method column
+foster-seagrass,seagrass_biomass_above,B03,K22,none,no conversion factor column
+foster-seagrass,seagrass_biomass_below,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+foster-seagrass,seagrass_biomass_below,B03,K12,const:below-ground,"the source column is the below-ground biomass column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_biomass_below,B03,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_biomass_below,B03,K05,none,no sediment depth interval
+foster-seagrass,seagrass_biomass_below,B03,K24,none,no sample unit size column
+foster-seagrass,seagrass_biomass_below,B03,K19,none,no sieve mesh size column
+foster-seagrass,seagrass_biomass_below,B03,K01,none,no method column
+foster-seagrass,seagrass_biomass_below,B03,K22,none,no conversion factor column
+foster-seagrass,seagrass_biomass_total,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+foster-seagrass,seagrass_biomass_total,B03,K12,const:total,"the source column is the total biomass column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_biomass_total,B03,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_biomass_total,B03,K05,none,no sediment depth interval
+foster-seagrass,seagrass_biomass_total,B03,K24,none,no sample unit size column
+foster-seagrass,seagrass_biomass_total,B03,K19,none,no sieve mesh size column
+foster-seagrass,seagrass_biomass_total,B03,K01,none,no method column
+foster-seagrass,seagrass_biomass_total,B03,K22,none,no conversion factor column
+foster-seagrass,seagrass_leaf_density,B05,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_leaf_density,B05,K11,const:leaf,"the source column is the leaf density column, so every fact of this attribute counts leafs"
+foster-seagrass,seagrass_leaf_density,B05,K24,none,no sample unit size column
+foster-seagrass,seagrass_leaf_density,B05,K18,none,no size-bound column
+foster-seagrass,seagrass_leaf_density,B05,K19,none,no sieve mesh size column
+foster-seagrass,seagrass_leaf_density,B05,K01,none,no method column
+foster-seagrass,seagrass_shoot_density,B05,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_shoot_density,B05,K11,const:shoot,"the source column is the shoot density column, so every fact of this attribute counts shoots"
+foster-seagrass,seagrass_shoot_density,B05,K24,none,no sample unit size column
+foster-seagrass,seagrass_shoot_density,B05,K18,none,no size-bound column
+foster-seagrass,seagrass_shoot_density,B05,K19,none,no sieve mesh size column
+foster-seagrass,seagrass_shoot_density,B05,K01,none,no method column
+foster-seagrass,seagrass_percent_cover,B06,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_percent_cover,B06,K01,none,no method column
+foster-seagrass,seagrass_percent_cover,B06,K24,none,no sample unit size column
+foster-seagrass,seagrass_production_above,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_production_above,B23,K01,none,no method column
+foster-seagrass,seagrass_production_above,B23,K12,const:above-ground,"the source column is the above-ground production column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_production_above,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+foster-seagrass,seagrass_production_above,B23,K04,none,no sampling depth column
+foster-seagrass,seagrass_production_above,B23,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_production_below,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_production_below,B23,K01,none,no method column
+foster-seagrass,seagrass_production_below,B23,K12,const:below-ground,"the source column is the below-ground production column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_production_below,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+foster-seagrass,seagrass_production_below,B23,K04,none,no sampling depth column
+foster-seagrass,seagrass_production_below,B23,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_production_leaf,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_production_leaf,B23,K01,none,no method column
+foster-seagrass,seagrass_production_leaf,B23,K12,const:leaf,"the source column is the leaf production column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_production_leaf,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+foster-seagrass,seagrass_production_leaf,B23,K04,none,no sampling depth column
+foster-seagrass,seagrass_production_leaf,B23,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_production_shoot,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_production_shoot,B23,K01,none,no method column
+foster-seagrass,seagrass_production_shoot,B23,K12,const:shoot,"the source column is the shoot production column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_production_shoot,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+foster-seagrass,seagrass_production_shoot,B23,K04,none,no sampling depth column
+foster-seagrass,seagrass_production_shoot,B23,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+foster-seagrass,seagrass_production_total,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+foster-seagrass,seagrass_production_total,B23,K01,none,no method column
+foster-seagrass,seagrass_production_total,B23,K12,const:total,"the source column is the total production column, so every fact of this attribute is that part"
+foster-seagrass,seagrass_production_total,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+foster-seagrass,seagrass_production_total,B23,K04,none,no sampling depth column
+foster-seagrass,seagrass_production_total,B23,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
+strydom-seagrass,seagrass_biomass_above,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+strydom-seagrass,seagrass_biomass_above,B03,K12,const:above-ground,"the PANGAEA parameter name is the above-ground biomass column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_biomass_above,B03,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_biomass_above,B03,K05,none,no sediment depth interval
+strydom-seagrass,seagrass_biomass_above,B03,K24,none,no sample unit size column
+strydom-seagrass,seagrass_biomass_above,B03,K19,none,no sieve mesh size column
+strydom-seagrass,seagrass_biomass_above,B03,K01,none,no method column
+strydom-seagrass,seagrass_biomass_above,B03,K22,none,no conversion factor column
+strydom-seagrass,seagrass_biomass_below,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+strydom-seagrass,seagrass_biomass_below,B03,K12,const:below-ground,"the PANGAEA parameter name is the below-ground biomass column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_biomass_below,B03,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_biomass_below,B03,K05,none,no sediment depth interval
+strydom-seagrass,seagrass_biomass_below,B03,K24,none,no sample unit size column
+strydom-seagrass,seagrass_biomass_below,B03,K19,none,no sieve mesh size column
+strydom-seagrass,seagrass_biomass_below,B03,K01,none,no method column
+strydom-seagrass,seagrass_biomass_below,B03,K22,none,no conversion factor column
+strydom-seagrass,seagrass_biomass_total,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+strydom-seagrass,seagrass_biomass_total,B03,K12,const:total,"the PANGAEA parameter name is the total biomass column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_biomass_total,B03,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_biomass_total,B03,K05,none,no sediment depth interval
+strydom-seagrass,seagrass_biomass_total,B03,K24,none,no sample unit size column
+strydom-seagrass,seagrass_biomass_total,B03,K19,none,no sieve mesh size column
+strydom-seagrass,seagrass_biomass_total,B03,K01,none,no method column
+strydom-seagrass,seagrass_biomass_total,B03,K22,none,no conversion factor column
+strydom-seagrass,seagrass_leaf_density,B05,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_leaf_density,B05,K11,const:leaf,"the PANGAEA parameter name is the leaf density column, so every fact of this attribute counts leafs"
+strydom-seagrass,seagrass_leaf_density,B05,K24,none,no sample unit size column
+strydom-seagrass,seagrass_leaf_density,B05,K18,none,no size-bound column
+strydom-seagrass,seagrass_leaf_density,B05,K19,none,no sieve mesh size column
+strydom-seagrass,seagrass_leaf_density,B05,K01,none,no method column
+strydom-seagrass,seagrass_shoot_density,B05,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_shoot_density,B05,K11,const:shoot,"the PANGAEA parameter name is the shoot density column, so every fact of this attribute counts shoots"
+strydom-seagrass,seagrass_shoot_density,B05,K24,none,no sample unit size column
+strydom-seagrass,seagrass_shoot_density,B05,K18,none,no size-bound column
+strydom-seagrass,seagrass_shoot_density,B05,K19,none,no sieve mesh size column
+strydom-seagrass,seagrass_shoot_density,B05,K01,none,no method column
+strydom-seagrass,seagrass_percent_cover,B06,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_percent_cover,B06,K01,none,no method column
+strydom-seagrass,seagrass_percent_cover,B06,K24,none,no sample unit size column
+strydom-seagrass,seagrass_production_above,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_above,B23,K01,none,no method column
+strydom-seagrass,seagrass_production_above,B23,K12,const:above-ground,"the PANGAEA parameter name is the above-ground production column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_production_above,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+strydom-seagrass,seagrass_production_above,B23,K04,none,no sampling depth column
+strydom-seagrass,seagrass_production_above,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_production_below,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_below,B23,K01,none,no method column
+strydom-seagrass,seagrass_production_below,B23,K12,const:below-ground,"the PANGAEA parameter name is the below-ground production column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_production_below,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+strydom-seagrass,seagrass_production_below,B23,K04,none,no sampling depth column
+strydom-seagrass,seagrass_production_below,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_production_leaf,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_leaf,B23,K01,none,no method column
+strydom-seagrass,seagrass_production_leaf,B23,K12,const:leaf,"the PANGAEA parameter name is the leaf production column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_production_leaf,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+strydom-seagrass,seagrass_production_leaf,B23,K04,none,no sampling depth column
+strydom-seagrass,seagrass_production_leaf,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_production_shoot,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_shoot,B23,K01,none,no method column
+strydom-seagrass,seagrass_production_shoot,B23,K12,const:shoot,"the PANGAEA parameter name is the shoot production column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_production_shoot,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+strydom-seagrass,seagrass_production_shoot,B23,K04,none,no sampling depth column
+strydom-seagrass,seagrass_production_shoot,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+strydom-seagrass,seagrass_production_total,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_total,B23,K01,none,no method column
+strydom-seagrass,seagrass_production_total,B23,K12,const:total,"the PANGAEA parameter name is the total production column, so every fact of this attribute is that part"
+strydom-seagrass,seagrass_production_total,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+strydom-seagrass,seagrass_production_total,B23,K04,none,no sampling depth column
+strydom-seagrass,seagrass_production_total,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
+pessarrodona-seaweed,pessarrodona_npp,B23,K10,col:sample.taxon,"the Species column (e.g. 'Turf assemblage'), as the source gives it"
+pessarrodona-seaweed,pessarrodona_npp,B23,K01,col:method.technique,the Prod_method_group column; 'Unknown' is a blank here
+pessarrodona-seaweed,pessarrodona_npp,B23,K12,none,no part or compartment column; the value is the stand's net primary production
+pessarrodona-seaweed,pessarrodona_npp,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
+pessarrodona-seaweed,pessarrodona_npp,B23,K04,none,"location.water_depth_m is the site depth where min and max agree, not a sampling depth, and ranges are text in depth_notes"
+pessarrodona-seaweed,pessarrodona_npp,B23,K13,col:fact.units_raw,"the harmonised value is in 'kg C m-2 y-1', so the basis is carbon; the original basis (DW, C, FW) is in method params (matter_unit) and is not recorded here"
+usgs-wetlands,usgs_aboveground_biomass,B03,K10,col:location.vegetation_class,"the sheet's veg_type, as the source gives it: G = graminoid; M = mangrove; S = succulent; F = salt flat with no vegetation (the FGDC metadata's veg_type key)"
+usgs-wetlands,usgs_aboveground_biomass,B03,K12,const:above-ground,the sheet is the data release's aboveground biomass
+usgs-wetlands,usgs_aboveground_biomass,B03,K13,none,"the t/ha unit states no mass basis, and the FGDC metadata states none for the Biomass and Productivity sheets (checked)"
+usgs-wetlands,usgs_aboveground_biomass,B03,K05,none,site averages with no sediment depth interval
+usgs-wetlands,usgs_aboveground_biomass,B03,K24,none,no sample unit size column
+usgs-wetlands,usgs_aboveground_biomass,B03,K19,none,no sieve mesh size column
+usgs-wetlands,usgs_aboveground_biomass,B03,K22,none,no conversion factor column
+usgs-wetlands,usgs_aboveground_biomass,B03,K01,col:method.technique,the sheet's method column; 'not reported' is a blank here
+usgs-wetlands,usgs_canopy_height,B07,K10,col:location.vegetation_class,"the sheet's veg_type, as the source gives it: G = graminoid; M = mangrove; S = succulent; F = salt flat with no vegetation (the FGDC metadata's veg_type key)"
+usgs-wetlands,usgs_canopy_height,B07,K12,const:canopy,the sheet is the data release's canopy height
+usgs-wetlands,usgs_productivity,B23,K10,col:location.vegetation_class,"the sheet's veg_type, as the source gives it: G = graminoid; M = mangrove; S = succulent; F = salt flat with no vegetation (the FGDC metadata's veg_type key)"
+usgs-wetlands,usgs_productivity,B23,K01,col:method.technique,the sheet's method column; 'not reported' is a blank here
+usgs-wetlands,usgs_productivity,B23,K12,const:above-ground,the FGDC metadata defines the whole productivity sheet as aboveground productivity
+usgs-wetlands,usgs_productivity,B23,K06,na,a per-hectare vegetation rate has no water-column integration depth
+usgs-wetlands,usgs_productivity,B23,K04,na,wetland vegetation has no water sampling depth
+usgs-wetlands,usgs_productivity,B23,K13,none,"the t/ha unit states no mass basis, and the FGDC metadata states none for the Biomass and Productivity sheets (checked)"
+usgs-wetlands,usgs_productivity,B28,K10,col:location.vegetation_class,"the sheet's veg_type, as the source gives it: G = graminoid; M = mangrove; S = succulent; F = salt flat with no vegetation (the FGDC metadata's veg_type key)"
+usgs-wetlands,usgs_productivity,B28,K12,const:litter,"the litterfall subfield is set from the sheet's method string 'litterfall, recorded monthly over at least 1 year'"
+usgs-wetlands,usgs_productivity,B28,K01,col:method.technique,the sheet's method column
+usgs-wetlands,usgs_soil_c_accum,G12,K01,none,the sheet has no method column
+usgs-wetlands,usgs_soil_c_accum,G12,K07,none,the source has no year or period
+usgs-wetlands,usgs_soil_c_accum,G12,K12,none,no part or compartment column
+usgs-wetlands,usgs_soil_c_accum,G12,K22,none,no conversion factor column
+usgs-wetlands,usgs_soil_c_density,C01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",core_depth_cm parsed strictly as 0-N; 'not reported' is a blank here
+usgs-wetlands,usgs_soil_c_density,C01,K02,const:soil,the sheet is soil carbon density
+usgs-wetlands,usgs_soil_c_density,C01,K01,none,the sheet has no method column
+usgs-wetlands,usgs_soil_c_density,C01,K22,none,no conversion factor column
+paradis-mosaic,mosaic_biogenic_silica,C53,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_biogenic_silica,C53,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_caco3,C05,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_caco3,C05,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_dry_bulk_density,G06,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_dry_bulk_density,G06,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_loi_organic_matter,C02,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_loi_organic_matter,C02,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_mean_grain_size,G02,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_mean_grain_size,G02,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_median_grain_size,G01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_median_grain_size,G01,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_mode_grain_size,G13,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_mode_grain_size,G13,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_porosity,G07,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_porosity,G07,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_total_inorganic_carbon,C05,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_total_inorganic_carbon,C05,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_water_content,G08,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_clay_lt2um,G04,K18,const:<2 um,the source column is 'clay_%_2microm'
+paradis-mosaic,mosaic_clay_lt2um,G04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_clay_lt2um,G04,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_clay_lt4um,G04,K18,const:<4 um,the source column is 'clay_%_4microm'
+paradis-mosaic,mosaic_clay_lt4um,G04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_clay_lt4um,G04,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_gravel_content,G04,K18,none,the source column (e.g. 'sand_%') gives no size bounds
+paradis-mosaic,mosaic_gravel_content,G04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_gravel_content,G04,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_mud_content,G04,K18,none,the source column (e.g. 'sand_%') gives no size bounds
+paradis-mosaic,mosaic_mud_content,G04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_mud_content,G04,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_sand_content,G04,K18,none,the source column (e.g. 'sand_%') gives no size bounds
+paradis-mosaic,mosaic_sand_content,G04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_sand_content,G04,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_silt_content,G04,K18,none,the source column (e.g. 'sand_%') gives no size bounds
+paradis-mosaic,mosaic_silt_content,G04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_silt_content,G04,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_organic_carbon,C01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_organic_carbon,C01,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_organic_carbon,C01,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_organic_carbon,C01,K22,none,"no conversion factor column; the source's 'calculated' flag (inside the metadata rows, not reachable here) is 1 on 5879 total-carbon and 26 organic-carbon facts"
+paradis-mosaic,mosaic_total_carbon,C01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_total_carbon,C01,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_total_carbon,C01,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_total_carbon,C01,K22,none,"no conversion factor column; the source's 'calculated' flag (inside the metadata rows, not reachable here) is 1 on 5879 total-carbon and 26 organic-carbon facts"
+paradis-mosaic,mosaic_inorganic_nitrogen,C03,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_inorganic_nitrogen,C03,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_inorganic_nitrogen,C03,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_inorganic_nitrogen,C03,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction such as '<2 mm'), verbatim"
+paradis-mosaic,mosaic_organic_nitrogen,C03,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_organic_nitrogen,C03,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_organic_nitrogen,C03,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_organic_nitrogen,C03,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction such as '<2 mm'), verbatim"
+paradis-mosaic,mosaic_total_nitrogen,C03,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_total_nitrogen,C03,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_total_nitrogen,C03,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_total_nitrogen,C03,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction such as '<2 mm'), verbatim"
+paradis-mosaic,mosaic_organic_phosphorus,C52,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_organic_phosphorus,C52,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_organic_phosphorus,C52,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction), verbatim"
+paradis-mosaic,mosaic_total_phosphorus,C52,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_total_phosphorus,C52,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+paradis-mosaic,mosaic_total_phosphorus,C52,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction), verbatim"
+paradis-mosaic,mosaic_oc_on_ratio,C04,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_oc_on_ratio,C04,K10,none,no organism field
+paradis-mosaic,mosaic_oc_on_ratio,C04,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction), verbatim"
+paradis-mosaic,mosaic_oc_on_ratio,C04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_oc_tn_ratio,C04,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_oc_tn_ratio,C04,K10,none,no organism field
+paradis-mosaic,mosaic_oc_tn_ratio,C04,K12,params:material_analyzed,"the material analysed (bulk, or a size fraction), verbatim"
+paradis-mosaic,mosaic_oc_tn_ratio,C04,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
+paradis-mosaic,mosaic_total_sulphur,C62,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_total_sulphur,C62,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
+paradis-mosaic,mosaic_total_sulphur,C62,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
