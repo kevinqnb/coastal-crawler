@@ -172,10 +172,11 @@ Schema (`SCHEMA_DDL` in `warehouse.py`):
 
 | Table | Grain | Notes |
 |---|---|---|
-| `extractions_fact` | one measurement | `source_extraction_id` → Postgres `extractions.id`; FKs to the four dims below (`paper_id`, `extraction_model_id`, `entity_id`, `event_id`); `attribute`, `quantity_raw`, `units_raw`; model-parsed `qualifiers`/`point_value`/`lower`/`upper`/`list_values`/`tolerance`/`standard_deviation` (stored as returned, numbers as text); `page_number`, `confidence`, `probe_score` |
+| `extractions_fact` | one measurement | `source_extraction_id` → Postgres `extractions.id`; FKs to the four dims below (`paper_id`, `extraction_model_id`, `entity_id`, `event_id`); `attribute`, `quantity_raw`, `units_raw`; `habitat_raw` (the habitat as the paper states it, from the extraction record's `ecosystem_type` field) and `habitat_id` (FK to `habitat_dim`; set only when the text is exactly a standard habitat name, otherwise NULL); model-parsed `qualifiers`/`point_value`/`lower`/`upper`/`list_values`/`tolerance`/`standard_deviation` (stored as returned, numbers as text); `page_number`, `confidence`, `probe_score` |
 | `paper_dim` | source paper | DOI, title, authors, date, publisher, source IDs |
 | `model_dim` | (model, role, prompt) | `prompt_version` is a 12-char hash of the prompt text (`hash_prompt`) |
-| `entity_dim` | measured site/entity | lat/lon, name, `ecosystem_type`, `resolution_method` (`coordinate`/`name`/`unresolved`) |
+| `entity_dim` | measured site/entity | lat/lon, name, `resolution_method` (`coordinate`/`name`/`unresolved`). No ecosystem column: habitat is per measurement, on `extractions_fact` |
+| `habitat_dim` | standard habitat | `habitat_id` (Sheet `H01`..`H11`), `name`, `bottom_type`; copied from `src/coastal_crawler/habitat_types.csv` |
 | `event_dim` | measurement occasion | date, sub-location, details |
 | `attribution_fact` | (extraction, method) | passthrough of Postgres `attributions`, keyed by `source_extraction_id` (not `fact_id`); may reference extractions with no fact row |
 

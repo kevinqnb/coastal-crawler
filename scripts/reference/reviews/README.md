@@ -152,6 +152,13 @@ sediment, Foster is all seagrass, water-column sources get "water column"), the 
 habitat can be told apart. Where it is NULL, there is no flag. A source with neither a label nor a scope (Chang, Boynton) declares the habitat column
 with one empty-label row (`<source>,habitat_type,,habitat,`), because the build requires every source to declare it.
 
+**Habitat IDs.** The global habitat list is `src/coastal_crawler/habitat_types.csv` (Sheet IDs `H01`..`H11`, short name, bottom type; the one place the
+code learns them, loaded by `compilation_vocab.HABITATS` and `coastal_crawler.habitats`). The central build, not the extract, adds `location_dim.habitat_id`
+(the ID of the standard label `habitat`) and, on every fact, `habitat_raw` (the source's habitat text word for word, copied from the location's
+`habitat_type`) and `habitat_id`, and writes `habitat_dim`. `habitat_type` and `habitat` are unchanged. A fact with `habitat_id` NULL carries
+`habitat_missing` (the source states none) or `habitat_unclear` (it states one that no single Sheet habitat fits). Papers extracted later record
+habitat the same way (`habitat_raw`, `habitat_id`, the same two flags). Each source's `MAPPING.md` lists its raw labels with their IDs and counts.
+
 Every distinct raw label needs a row in the label map (blank means no equivalent), and an unlisted label raises. `write_extracted` adds the derived
 columns (an `extract.py` must not supply them), and `read_extracted` recomputes them and raises if the parquet is stale against the map.
 

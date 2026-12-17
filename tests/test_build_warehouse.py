@@ -157,7 +157,7 @@ def _tables(warehouse_path: Path) -> dict[str, list[tuple]]:
             t: con.execute(f"SELECT * FROM {t}").fetchall()
             for t in (
                 "paper_dim", "entity_dim", "event_dim",
-                "model_dim", "extractions_fact", "attribution_fact",
+                "model_dim", "extractions_fact", "attribution_fact", "habitat_dim",
             )
         }
     finally:
@@ -395,6 +395,44 @@ class TestBuildWarehouseEndToEnd:
         fact = tables["extractions_fact"][0]
         assert fact[17] == pytest.approx(1.07e-6)  # confidence
         assert fact[18] == pytest.approx(3.25e-12)  # probe_score
+
+    def test_habitat_columns_known_answer(self, warehouse_db: tuple[Engine, Path]) -> None:
+        """Three measurements: a stated standard habitat name, a stated text that is not a standard name, and no habitat.
+        Expected by inspection: H01 / (text, no ID) / (NULL, NULL). The extraction record's field is still called ecosystem_type."""
+        engine, warehouse_path = warehouse_db
+        paper_id = _make_paper(engine)
+        for value, eco in (("1", " Tidal Marsh "), ("2", "salt_marsh"), ("3", None)):
+            data = {"attribute": "salinity", "value": value, "units": "psu"}
+            if eco is not None:
+                data["ecosystem_type"] = eco
+            _insert_extraction(engine, paper_id, data)
+
+        build_warehouse.main()
+
+        con = duckdb.connect(str(warehouse_path), read_only=True)
+        try:
+            got = con.execute(
+                "SELECT point_value, habitat_raw, habitat_id FROM extractions_fact ORDER BY point_value"
+            ).fetchall()
+            cols = [r[0] for r in con.execute("DESCRIBE entity_dim").fetchall()]
+            dim = con.execute("SELECT habitat_id, name FROM habitat_dim ORDER BY habitat_id").fetchall()
+        finally:
+            con.close()
+        assert got == [("1", " Tidal Marsh ", "H01"), ("2", "salt_marsh", None), ("3", None, None)]
+        assert "ecosystem_type" not in cols
+        assert len(dim) == 11 and dim[0] == ("H01", "Tidal marsh")
+
+    def test_same_value_different_habitat_is_not_a_duplicate(self, warehouse_db: tuple[Engine, Path]) -> None:
+        engine, warehouse_path = warehouse_db
+        paper_id = _make_paper(engine)
+        for eco in ("Coral reef", "Seagrass meadow"):
+            _insert_extraction(
+                engine, paper_id, {"attribute": "salinity", "value": "5", "units": "psu", "ecosystem_type": eco}
+            )
+
+        build_warehouse.main()
+
+        assert len(_tables(warehouse_path)["extractions_fact"]) == 2
 
     def test_attributions_load_into_attribution_fact(
         self, warehouse_db: tuple[Engine, Path]

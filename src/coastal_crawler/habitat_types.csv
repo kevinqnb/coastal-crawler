@@ -1,0 +1,12 @@
+habitat_id,name,bottom_type
+H01,Tidal marsh,soft
+H02,Mangrove forest,soft
+H03,Tidal flat,soft
+H04,Sandy beach,soft
+H05,Seagrass meadow,soft
+H06,Shellfish reef / bed,biogenic
+H07,Subtidal soft sediment,soft
+H08,Rocky shore and reef,hard
+H09,Kelp and macroalgal bed,hard
+H10,Coral reef,hard_biogenic
+H11,Water column,

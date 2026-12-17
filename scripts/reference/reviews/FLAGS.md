@@ -105,6 +105,8 @@ Jorgensen's own labels, passed through as flags.
 | Flag | Meaning | Facts (where) | What to do |
 |---|---|---|---|
 | `habitat_from_scope` | The location's habitat was filled from the whole dataset's scope (for example every MOSAIC core is a marine sediment core, and water-column sources get Water column), not from a label in that row. Facts with a NULL habitat do not carry the flag. | **395,637**: paradis-mosaic 133,775, francesco-phytoplankton 99,779, mouw-carbon 57,045, shao-nfix 32,224, 9 more | Tells scope-derived habitat from label-derived habitat. |
+| `habitat_missing` | The source states no habitat for the measurement, so `habitat_raw` and `habitat_id` are NULL. Added by the build, not by an extract. | **74,281** (expected, to be confirmed by the next full build): stratma-bio 41,691, boynton-flux 16,693, paradis-mosaic 13,346, chang-denitrification 2,495, 3 more | Tells "nothing stated" from "stated but not mappable". |
+| `habitat_unclear` | The source states a habitat (`habitat_raw`) that no single Sheet habitat fits (CCN swamp, scrub/shrub and upland, Fulweiler rivers and lakes, Ray aquaculture, a mixed label), so `habitat_id` is NULL. Added by the build. | **16,077** (expected, to be confirmed by the next full build): smithsonian-coastal-carbon 12,112, fulweiler-nfix 3,753, ray-oyster 100, usgs-wetlands 70, 2 more | Candidates for a better mapping: see MAPPING.md of each source. |
 
 ## Duplicates and conflicts
 

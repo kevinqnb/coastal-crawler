@@ -226,6 +226,8 @@ def _fact_row(extraction_id: int, **overrides: object) -> dict:
         "standard_deviation": None,
         "page_number": 0,
         "confidence": None,
+        "habitat_raw": None,
+        "habitat_id": None,
     }
     row.update(overrides)
     return row
@@ -268,3 +270,24 @@ class TestDedupeExactFactRows:
         kept, dropped = dedupe_exact_fact_rows(rows)
         assert [r["extraction_id"] for r in kept] == [20]
         assert {r["extraction_id"] for r in dropped} == {5, 12}
+
+
+class TestDedupeKeepsDifferentHabitats:
+    def test_same_measurement_with_different_habitat_is_not_a_duplicate(self) -> None:
+        rows = [_fact_row(1, habitat_raw="Coral reef"), _fact_row(2, habitat_raw="Seagrass meadow"), _fact_row(3, habitat_raw="Coral reef")]
+        kept, dropped = dedupe_exact_fact_rows(rows)
+        assert [r["extraction_id"] for r in kept] == [2, 3] and [r["extraction_id"] for r in dropped] == [1]
+
+
+class TestHabitatIdForRaw:
+    def test_maps_only_standard_names(self) -> None:
+        from coastal_crawler.habitats import load_habitats
+        from coastal_crawler.warehouse import habitat_id_for_raw
+
+        hs = load_habitats()
+        assert habitat_id_for_raw("Tidal marsh", hs) == "H01"
+        assert habitat_id_for_raw("  coral REEF ", hs) == "H10"
+        assert habitat_id_for_raw("salt marsh", hs) is None
+        assert habitat_id_for_raw("salt_marsh", hs) is None
+        assert habitat_id_for_raw("", hs) is None
+        assert habitat_id_for_raw(None, hs) is None

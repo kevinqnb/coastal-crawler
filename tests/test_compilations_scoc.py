@@ -14,6 +14,8 @@ import pandas as pd
 import pytest
 
 from coastal_crawler.compilations import (
+    derive_habitat,
+    habitat_dim_frame,
     ContractError,
     add_derived_labels,
     fill_optional_columns,
@@ -323,6 +325,7 @@ def _write_duckdb_rowwise_reference(path, glob):
     con = duckdb.connect(str(path))
     for stmt in global_ddl():
         con.execute(stmt)
+    con.executemany('INSERT INTO "habitat_dim" VALUES (?, ?, ?)', habitat_dim_frame().itertuples(index=False, name=None))
     for name in TABLES:
         cols = _global_columns(name)
         df = glob[name][[c.name for c in cols]]
@@ -339,7 +342,7 @@ def test_bulk_load_identical_to_rowwise_writer(tmp_path):
     NaN doubles, all-NULL columns): the bulk writer stores exactly what the row writer did."""
     tables = _build()[0]
     derived = add_derived_labels(fill_optional_columns(tables))
-    glob = assign_global_keys([derived, _second_source(derived)])
+    glob = derive_habitat(assign_global_keys([derived, _second_source(derived)]))
     glob["fact"].at[0, "flags"] = []  # every built fact now has a flag; force the empty-list case
     n = len(glob["fact"])
     assert any(len(f) == 0 for f in glob["fact"]["flags"])  # empty list must stay []
@@ -349,7 +352,7 @@ def test_bulk_load_identical_to_rowwise_writer(tmp_path):
     con = duckdb.connect()
     con.execute(f"ATTACH '{ref}' AS o (READ_ONLY)")
     con.execute(f"ATTACH '{new}' AS n (READ_ONLY)")
-    for t in GLOBAL_NAMES.values():
+    for t in [*GLOBAL_NAMES.values(), "habitat_dim"]:
         cols = [(r[0], r[1]) for r in con.execute(f"DESCRIBE o.{t}").fetchall()]
         assert cols == [(r[0], r[1]) for r in con.execute(f"DESCRIBE n.{t}").fetchall()]
         assert con.execute(f"select count(*) from o.{t}").fetchone() == con.execute(f"select count(*) from n.{t}").fetchone()

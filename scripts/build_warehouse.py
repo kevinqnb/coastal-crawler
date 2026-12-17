@@ -38,12 +38,14 @@ from sqlalchemy import select
 from coastal_crawler.config import get_settings
 from coastal_crawler.db.engine import get_session
 from coastal_crawler.db.models import Attribution, Extraction, Paper
+from coastal_crawler.habitats import load_habitats
 from coastal_crawler.measurement_schema import ATTRIBUTE_INFO_DICT
 from coastal_crawler.warehouse import (
     SCHEMA_DDL,
     dedupe_exact_fact_rows,
     hash_prompt,
     extract_parsed_quantity,
+    habitat_id_for_raw,
     majority_value,
     resolve_entities,
 )
@@ -196,7 +198,6 @@ def main() -> None:
             entity.name,
             majority_value([d.get("location") for d in contributing]),
             majority_value([d.get("identifiers") for d in contributing]),
-            majority_value([d.get("ecosystem_type") for d in contributing]),
             entity.resolution_method,
         ))
     log.info(
@@ -204,6 +205,8 @@ def main() -> None:
         entities=len(entity_dim_rows),
         by_method=dict(Counter(e.resolution_method for e in entities_by_id.values())),
     )
+
+    habitats = load_habitats()
 
     # ---------------------------------------------------------------- event_dim
     # Dedupe by the (date, sub_location, additional_details) tuple — many
@@ -266,6 +269,10 @@ def main() -> None:
             "page_number": r["page_number"],
             "confidence": r["confidence"],
             "probe_score": r["probe_score"],
+            # the habitat as the paper states it. The extraction record still names this field ecosystem_type (extraction
+            # logic is unchanged); the warehouse calls it habitat_raw.
+            "habitat_raw": data.get("ecosystem_type"),
+            "habitat_id": habitat_id_for_raw(data.get("ecosystem_type"), habitats),
         })
 
     # Drop fact rows that are exact duplicates of another (same measurement
@@ -302,6 +309,8 @@ def main() -> None:
             row["page_number"],
             row["confidence"],
             row["probe_score"],
+            row["habitat_raw"],
+            row["habitat_id"],
         )
         for i, row in enumerate(kept_rows, start=1)
     ]
@@ -341,12 +350,16 @@ def main() -> None:
             con, "INSERT INTO paper_dim VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", paper_dim_rows
         )
         _insert_many(
-            con, "INSERT INTO entity_dim VALUES (?, ?, ?, ?, ?, ?, ?, ?)", entity_dim_rows
+            con, "INSERT INTO entity_dim VALUES (?, ?, ?, ?, ?, ?, ?)", entity_dim_rows
         )
         _insert_many(con, "INSERT INTO event_dim VALUES (?, ?, ?, ?)", event_dim_rows)
         _insert_many(
+            con, "INSERT INTO habitat_dim VALUES (?, ?, ?)",
+            [(h.habitat_id, h.name, h.bottom_type) for h in habitats.values()],
+        )
+        _insert_many(
             con,
-            "INSERT INTO extractions_fact VALUES (" + ", ".join("?" * 19) + ")",
+            "INSERT INTO extractions_fact VALUES (" + ", ".join("?" * 21) + ")",
             fact_rows,
         )
         _insert_many(

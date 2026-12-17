@@ -67,7 +67,8 @@ _CSV_COLUMNS: list[tuple[str, str]] = [
     ("attribute", "attribute"),
     ("value", "value"),
     ("units", "units"),
-    ("ecosystem_type", "ecosystem_type"),
+    ("habitat_raw", "habitat_raw"),
+    ("habitat_id", "habitat_id"),
     ("date", "event_date"),
     ("sub_location", "sub_location"),
     ("additional_details", "additional_details"),
@@ -201,17 +202,17 @@ def list_view(
     page: int = 1,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> Response:
     page = max(page, 1)
     with get_warehouse_connection() as con:
         rows, total = warehouse_reader.list_papers(
             con, page=page, page_size=_PAGE_SIZE, title=title, attribute=attribute,
-            ecosystem_type=ecosystem_type,
+            habitat=habitat,
         )
-        ecosystem_types = warehouse_reader.list_ecosystem_types(con)
+        habitats = warehouse_reader.list_habitats(con)
         map_rows = warehouse_reader.map_entities(
-            con, title=title, attribute=attribute, ecosystem_type=ecosystem_type
+            con, title=title, attribute=attribute, habitat=habitat
         )
     total_pages = max(1, math.ceil(total / _PAGE_SIZE))
     map_entities = [
@@ -235,8 +236,8 @@ def list_view(
             "title": title,
             "attribute": attribute,
             "attributes": sorted(ATTRIBUTE_INFO_DICT.keys()),
-            "ecosystem_type": ecosystem_type,
-            "ecosystem_types": ecosystem_types,
+            "habitat": habitat,
+            "habitats": habitats,
             "row_offset": (page - 1) * _PAGE_SIZE,
             "map_entities": map_entities,
         },
@@ -247,13 +248,13 @@ def list_view(
 def export_csv(
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> Response:
     """Every measurement matching the list view's current filter, as CSV
     (unpaginated) — see _CSV_COLUMNS for the agreed column set/order."""
     with get_warehouse_connection() as con:
         rows = warehouse_reader.export_rows(
-            con, title=title, attribute=attribute, ecosystem_type=ecosystem_type
+            con, title=title, attribute=attribute, habitat=habitat
         )
     _attach_judgements(rows)
 
@@ -267,7 +268,7 @@ def export_csv(
             row.append(", ".join(value) if attr == "authors" and value else value)
         writer.writerow(row)
 
-    name_parts = [_slugify(p) for p in (attribute, ecosystem_type) if p]
+    name_parts = [_slugify(p) for p in (attribute, habitat) if p]
     filename = "measurements_" + "_".join(name_parts) + ".csv" if name_parts else "measurements.csv"
     return Response(
         content=buffer.getvalue(),
@@ -319,7 +320,7 @@ def paper_view(
     paper_id: int,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> Response:
     with get_warehouse_connection() as con:
         paper = warehouse_reader.get_paper(con, paper_id)
@@ -331,7 +332,7 @@ def paper_view(
         # or it didn't). `title` is still threaded through so links back to
         # `/` and down into page_view keep the active filter.
         pages = warehouse_reader.pages_for_paper(
-            con, paper_id, attribute=attribute, ecosystem_type=ecosystem_type
+            con, paper_id, attribute=attribute, habitat=habitat
         )
     total = sum(count for _page_number, count in pages)
     return templates.TemplateResponse(
@@ -343,7 +344,7 @@ def paper_view(
             "total": total,
             "title": title,
             "attribute": attribute,
-            "ecosystem_type": ecosystem_type,
+            "habitat": habitat,
         },
     )
 
@@ -355,7 +356,7 @@ def entity_papers_view(
     page: int = 1,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> Response:
     page = max(page, 1)
     with get_warehouse_connection() as con:
@@ -364,7 +365,7 @@ def entity_papers_view(
             raise HTTPException(status_code=404, detail="Entity not found")
         rows, total = warehouse_reader.list_papers(
             con, page=page, page_size=_PAGE_SIZE, title=title, attribute=attribute,
-            ecosystem_type=ecosystem_type, entity_id=entity_id,
+            habitat=habitat, entity_id=entity_id,
         )
     total_pages = max(1, math.ceil(total / _PAGE_SIZE))
     return templates.TemplateResponse(
@@ -378,7 +379,7 @@ def entity_papers_view(
             "total": total,
             "title": title,
             "attribute": attribute,
-            "ecosystem_type": ecosystem_type,
+            "habitat": habitat,
             "row_offset": (page - 1) * _PAGE_SIZE,
         },
     )
@@ -391,7 +392,7 @@ def page_view(
     page_number: int,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> Response:
     with get_warehouse_connection() as con:
         paper = warehouse_reader.get_paper(con, paper_id)
@@ -399,7 +400,7 @@ def page_view(
             raise HTTPException(status_code=404, detail="Paper not found")
         rows = warehouse_reader.page_extractions(
             con, paper_id, page_number, title=title, attribute=attribute,
-            ecosystem_type=ecosystem_type,
+            habitat=habitat,
         )
         attribution_rows = warehouse_reader.get_attributions(con, [r.id for r in rows])
     _attach_judgements(rows)
@@ -433,7 +434,7 @@ def page_view(
             "attribution_data": attribution_data,
             "title": title,
             "attribute": attribute,
-            "ecosystem_type": ecosystem_type,
+            "habitat": habitat,
         },
     )
 
@@ -445,7 +446,7 @@ def cast_vote(
     vote: str = Form(...),
     title: str | None = Form(None),
     attribute: str | None = Form(None),
-    ecosystem_type: str | None = Form(None),
+    habitat: str | None = Form(None),
 ) -> Response:
     if vote not in ("valid", "invalid"):
         raise HTTPException(status_code=400, detail="vote must be 'valid' or 'invalid'")
@@ -464,7 +465,7 @@ def cast_vote(
     redirect_url = (
         f"/papers/{paper_id}/pages/{page_number}" if page_number is not None else f"/papers/{paper_id}"
     )
-    filters = {k: v for k, v in (("title", title), ("attribute", attribute), ("ecosystem_type", ecosystem_type)) if v}
+    filters = {k: v for k, v in (("title", title), ("attribute", attribute), ("habitat", habitat)) if v}
     if filters:
         redirect_url += f"?{urlencode(filters)}"
     return RedirectResponse(url=redirect_url, status_code=303)

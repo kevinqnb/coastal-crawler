@@ -423,6 +423,8 @@ FLAGS: dict[str, str] = {
     "year_missing": "sampling year missing",
     "total_ne_sum_of_parts": "total differs from the sum of its parts beyond tolerance",
     # D3: habitat label filled from a scope the source states for the whole dataset
+    "habitat_missing": "added by the build: the source states no habitat for this measurement (habitat_raw and habitat_id are NULL)",
+    "habitat_unclear": "added by the build: the source states a habitat (habitat_raw) that no single Sheet habitat fits, so habitat_id is NULL",
     "habitat_from_scope": "location habitat derived from the dataset's stated scope, not from a per-row label",
     # registered ahead of use, for compilations not yet built (defined in each source README)
     "covariate_conflict": "one sample carries two different values of one water covariate attribute (water_*)",
@@ -513,21 +515,20 @@ def check_skip_reasons(reasons: Iterable[str]) -> None:
 
 # ------------------------------------------------------------------ labels
 
-# habitat -> bottom type. "Water column" has no bottom (bottom_type NULL); it is the only
-# label that may carry a NULL bottom type.
-HABITATS: dict[str, str | None] = {
-    "Tidal marsh": "soft",
-    "Mangrove forest": "soft",
-    "Tidal flat": "soft",
-    "Sandy beach": "soft",
-    "Seagrass meadow": "soft",
-    "Shellfish reef / bed": "biogenic",
-    "Subtidal soft sediment": "soft",
-    "Rocky shore and reef": "hard",
-    "Kelp and macroalgal bed": "hard",
-    "Coral reef": "hard_biogenic",
-    "Water column": None,
-}
+# habitat -> bottom type, loaded from the global habitat list (src/coastal_crawler/habitat_types.csv), which is the one place
+# habitat names and IDs are kept. "Water column" has no bottom (bottom_type NULL); it is the only label that may carry one.
+HABITAT_FILE = Path(__file__).resolve().parents[3] / "src" / "coastal_crawler" / "habitat_types.csv"
+
+
+def _load_habitat_list(path: Path = HABITAT_FILE) -> tuple[dict[str, str | None], dict[str, str]]:
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        raise VocabError(f"{path.name}: no habitats")
+    return ({r["name"]: (r["bottom_type"] or None) for r in rows}, {r["name"]: r["habitat_id"] for r in rows})
+
+
+HABITATS, HABITAT_IDS = _load_habitat_list()
 SETTINGS = frozenset({"estuary", "coastal lagoon", "fjord", "river delta", "embayment",
                       "open coast", "shelf", "open ocean"})
 # Venice system classes

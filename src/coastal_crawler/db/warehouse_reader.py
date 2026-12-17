@@ -79,7 +79,7 @@ def list_papers(
     page_size: int = 25,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
     entity_id: int | None = None,
 ) -> tuple[list[SimpleNamespace], int]:
     """Paginated distinct papers with at least one filter-matching fact
@@ -97,9 +97,9 @@ def list_papers(
     if attribute:
         conditions.append("f.attribute = ?")
         params.append(attribute)
-    if ecosystem_type:
-        conditions.append("e.ecosystem_type = ?")
-        params.append(ecosystem_type)
+    if habitat:
+        conditions.append("f.habitat_raw = ?")
+        params.append(habitat)
     if entity_id is not None:
         conditions.append("f.entity_id = ?")
         params.append(entity_id)
@@ -139,16 +139,14 @@ def list_papers(
     return rows, total
 
 
-def list_ecosystem_types(con: duckdb.DuckDBPyConnection) -> list[str]:
-    """Distinct non-null ecosystem types among entities with at least one
-    fact row (every `entity_dim` row already meets that bar — entities are
-    only created from contributing extraction rows), for the site's facet
-    filter."""
+def list_habitats(con: duckdb.DuckDBPyConnection) -> list[str]:
+    """Distinct non-null habitat texts (`habitat_raw`, as the papers state them) among fact rows, for the site's facet
+    filter. The filter is on the stated text because `habitat_id` is mostly NULL until stated habitats are mapped."""
     return [
         r[0]
         for r in con.execute(
-            "SELECT DISTINCT ecosystem_type FROM entity_dim "
-            "WHERE ecosystem_type IS NOT NULL ORDER BY ecosystem_type"
+            "SELECT DISTINCT habitat_raw FROM extractions_fact "
+            "WHERE habitat_raw IS NOT NULL ORDER BY habitat_raw"
         ).fetchall()
     ]
 
@@ -187,7 +185,7 @@ def get_entity(con: duckdb.DuckDBPyConnection, entity_id: int) -> SimpleNamespac
     return _one(
         con,
         "SELECT entity_id AS id, name, latitude, longitude, location_description, "
-        "identifiers, ecosystem_type FROM entity_dim WHERE entity_id = ?",
+        "identifiers FROM entity_dim WHERE entity_id = ?",
         [entity_id],
     )
 
@@ -196,7 +194,7 @@ def map_entities(
     con: duckdb.DuckDBPyConnection,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> list[SimpleNamespace]:
     """Coordinate-bearing entities matching the given filters, with a
     per-entity distinct-paper count, for the `/` map."""
@@ -205,9 +203,9 @@ def map_entities(
     if attribute:
         conditions.append("f.attribute = ?")
         params.append(attribute)
-    if ecosystem_type:
-        conditions.append("e.ecosystem_type = ?")
-        params.append(ecosystem_type)
+    if habitat:
+        conditions.append("f.habitat_raw = ?")
+        params.append(habitat)
     if title:
         conditions.append("p.title ILIKE ? ESCAPE '\\'")
         params.append(f"%{_escape_ilike(title)}%")
@@ -237,7 +235,7 @@ _FACT_ROW_SELECT = """
            f.quantity_raw AS value, f.units_raw AS units, f.confidence,
            f.probe_score,
            e.entity_id, e.name AS entity_name, e.identifiers,
-           e.location_description AS location, e.ecosystem_type,
+           e.location_description AS location, f.habitat_raw, f.habitat_id,
            ev.date_measured AS event_date, ev.sub_location, ev.additional_details
     FROM extractions_fact f
     JOIN entity_dim e ON e.entity_id = f.entity_id
@@ -249,7 +247,7 @@ def pages_for_paper(
     con: duckdb.DuckDBPyConnection,
     paper_id: int,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> list[tuple[int | None, int]]:
     """(page_number, count) for one paper's fact rows, grouped and ordered
     by page — `page_number=None` (no page match at extraction time) sorts
@@ -259,9 +257,9 @@ def pages_for_paper(
     if attribute:
         conditions.append("f.attribute = ?")
         params.append(attribute)
-    if ecosystem_type:
-        conditions.append("e.ecosystem_type = ?")
-        params.append(ecosystem_type)
+    if habitat:
+        conditions.append("f.habitat_raw = ?")
+        params.append(habitat)
     where = " AND ".join(conditions)
     rows = con.execute(
         f"""
@@ -283,7 +281,7 @@ def page_extractions(
     page_number: int,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> list[SimpleNamespace]:
     """All fact rows on one page of one paper, filter-scoped — unpaginated
     (one page's measurement count is small)."""
@@ -292,9 +290,9 @@ def page_extractions(
     if attribute:
         conditions.append("f.attribute = ?")
         params.append(attribute)
-    if ecosystem_type:
-        conditions.append("e.ecosystem_type = ?")
-        params.append(ecosystem_type)
+    if habitat:
+        conditions.append("f.habitat_raw = ?")
+        params.append(habitat)
     if title:
         conditions.append(
             "f.paper_id IN (SELECT paper_id FROM paper_dim WHERE title ILIKE ? ESCAPE '\\')"
@@ -308,7 +306,7 @@ def export_rows(
     con: duckdb.DuckDBPyConnection,
     title: str | None = None,
     attribute: str | None = None,
-    ecosystem_type: str | None = None,
+    habitat: str | None = None,
 ) -> list[SimpleNamespace]:
     """Every fact row matching the given filters, unpaginated, joined to
     its paper — for `/export.csv`."""
@@ -317,9 +315,9 @@ def export_rows(
     if attribute:
         conditions.append("f.attribute = ?")
         params.append(attribute)
-    if ecosystem_type:
-        conditions.append("e.ecosystem_type = ?")
-        params.append(ecosystem_type)
+    if habitat:
+        conditions.append("f.habitat_raw = ?")
+        params.append(habitat)
     if title:
         conditions.append("p.title ILIKE ? ESCAPE '\\'")
         params.append(f"%{_escape_ilike(title)}%")
@@ -331,7 +329,7 @@ def export_rows(
                f.quantity_raw AS value, f.units_raw AS units, f.confidence,
                f.probe_score,
                e.entity_id, e.name AS entity_name, e.identifiers,
-               e.location_description, e.ecosystem_type, e.latitude AS entity_latitude,
+               e.location_description, f.habitat_raw, f.habitat_id, e.latitude AS entity_latitude,
                e.longitude AS entity_longitude,
                ev.date_measured AS event_date, ev.sub_location, ev.additional_details,
                p.title, p.doi, p.authors, p.publication_date

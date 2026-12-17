@@ -230,13 +230,14 @@ class TestExportCsvRoute:
         assert header == [
             "entity_id", "entity_name", "entity_latitude", "entity_longitude",
             "identifiers", "location_description",
-            "attribute", "value", "units", "ecosystem_type", "date",
+            "attribute", "value", "units", "habitat_raw", "habitat_id", "date",
             "sub_location", "additional_details", "judgement", "confidence",
             "probe_score", "title", "authors", "doi", "publication_date",
         ]
         assert row[header.index("attribute")] == "salinity"
         assert row[header.index("value")] == "28.4"
-        assert row[header.index("ecosystem_type")] == "salt_marsh"
+        assert row[header.index("habitat_raw")] == "salt_marsh"
+        assert row[header.index("habitat_id")] == ""  # "salt_marsh" is not a standard habitat name, so it is not mapped
         assert row[header.index("entity_name")] == "Site A"
         assert row[header.index("identifiers")] == "SITE-1"
         assert row[header.index("location_description")] == "Bay X"
@@ -274,7 +275,7 @@ class TestExportCsvRoute:
         )
         rebuild_warehouse()
         resp = client.get(
-            "/export.csv", params={"attribute": "salinity", "ecosystem_type": "coral reef"}
+            "/export.csv", params={"attribute": "salinity", "habitat": "coral reef"}
         )
         assert (
             resp.headers["content-disposition"]
@@ -428,7 +429,7 @@ class TestListViewMapData:
         )
         rebuild_warehouse()
         matching_entity_id = _entity_id_for_paper(warehouse_path, matching_paper_id)
-        resp = client.get("/", params={"ecosystem_type": "reef"})
+        resp = client.get("/", params={"habitat": "reef"})
         assert resp.status_code == 200
         assert '"entity_id": %d' % matching_entity_id in resp.text
         assert "Marsh Site" not in resp.text
@@ -763,14 +764,14 @@ class TestCastVoteRedirect:
         )
         resp = client.post(
             f"/extraction/{extraction_id}/vote",
-            data={"vote": "valid", "attribute": "salinity", "ecosystem_type": "salt_marsh"},
+            data={"vote": "valid", "attribute": "salinity", "habitat": "salt_marsh"},
             follow_redirects=False,
         )
         assert resp.status_code == 303
         location = resp.headers["location"]
         assert location.startswith(f"/papers/{paper_id}/pages/2?")
         assert "attribute=salinity" in location
-        assert "ecosystem_type=salt_marsh" in location
+        assert "habitat=salt_marsh" in location
 
     def test_vote_is_recorded(
         self, client: TestClient, clean_db: Engine, rebuild_warehouse: Callable[[], None]

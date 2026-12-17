@@ -48,6 +48,14 @@ from coastal_crawler.compilation_conditions import (  # noqa: E402
     map_hash,
 )
 from coastal_crawler.conditions import TypeConditions, load_type_conditions  # noqa: E402
+from coastal_crawler.habitats import (  # noqa: E402
+    HABITAT_FLAGS,
+    HabitatError,
+    check_ids as check_habitat_ids,
+    classify as classify_habitat,
+    load_habitats,
+    name_to_id as habitat_name_to_id,
+)
 
 
 class ContractError(Exception):
@@ -643,6 +651,15 @@ def _merge_checked(
     return merged  # how="left" preserves the (already id-sorted) left order
 
 
+# Columns the central build adds (never an extract.py, so no source needs re-extraction): the habitat ID of each location,
+# and each fact's habitat as stated and as an ID. See ``derive_habitat``.
+BUILD_DERIVED_COLUMNS: dict[str, tuple[Col, ...]] = {
+    "location": (Col("habitat_id", "VARCHAR", False),),
+    "fact": (Col("habitat_raw", "VARCHAR", False), Col("habitat_id", "VARCHAR", False)),
+}
+HABITAT_DIM = "habitat_dim"
+
+
 def _global_columns(name: str) -> list[Col]:
     """Column list for the global table: id, source_id, FK ids, then payload."""
     spec = TABLES[name]
@@ -664,11 +681,15 @@ def _global_columns(name: str) -> list[Col]:
         elif c.name in fk_cols and c.name != "source_key":
             continue  # replaced by the parent id
         cols.append(c)
+    cols.extend(BUILD_DERIVED_COLUMNS.get(name, ()))
     return cols
 
 
 def global_ddl() -> list[str]:
-    ddl = []
+    ddl = [
+        f'CREATE OR REPLACE TABLE "{HABITAT_DIM}" ("habitat_id" VARCHAR NOT NULL PRIMARY KEY, '
+        '"name" VARCHAR NOT NULL, "bottom_type" VARCHAR)'
+    ]
     for name in TABLES:
         cols = _global_columns(name)
         lines = []
@@ -676,6 +697,8 @@ def global_ddl() -> list[str]:
             nn = " NOT NULL" if c.required else ""
             pk = " PRIMARY KEY" if c.name == ID_COLS[name] else ""
             lines.append(f'"{c.name}" {c.type}{nn}{pk}')
+        if any(c.name == "habitat_id" for c in BUILD_DERIVED_COLUMNS.get(name, ())):
+            lines.append(f'FOREIGN KEY ("habitat_id") REFERENCES "{HABITAT_DIM}" ("habitat_id")')
         for fk in TABLES[name].fks:
             if fk.parent == "source":
                 lines.append(
@@ -726,6 +749,62 @@ def _bulk_insert(
     assert got is not None
     if got[0] != len(df):
         raise ContractError(f"{table}: loaded {got[0]} rows, expected {len(df)}")
+
+
+def derive_habitat(glob: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """Add the habitat columns to the global ``location`` and ``fact`` tables (returns new tables; the input is not changed).
+
+    * ``location.habitat_id``: the Sheet ID of the standard label ``location.habitat`` (NULL when that is NULL). The label
+      and the raw ``habitat_type`` are untouched.
+    * ``fact.habitat_raw`` and ``fact.habitat_id``: copied from the fact's location (``habitat_type`` and ``habitat_id``).
+    * ``fact.flags`` gains ``habitat_missing`` when the source states no habitat (``habitat_raw`` NULL), or
+      ``habitat_unclear`` when it states one that maps to no Sheet habitat. Every other fact has neither.
+
+    Habitat is a property of the location in every compilation, so a fact's habitat is its location's. Raises when a flag
+    is already on a fact, a standard label is not in the habitat list, or the join changes the number of facts.
+    """
+    ids = habitat_name_to_id()
+    loc = glob["location"].copy()
+    unknown = set(loc["habitat"].dropna()) - set(ids)
+    if unknown:
+        raise ContractError(f"location.habitat labels not in the habitat list: {sorted(unknown)}")
+    loc["habitat_id"] = pd.Series(
+        [None if pd.isna(h) else ids[h] for h in loc["habitat"]], index=loc.index, dtype=object
+    )
+    per_loc = loc[["location_id", "habitat_type", "habitat_id"]].rename(columns={"habitat_type": "habitat_raw"})
+    fact = glob["fact"]
+    merged = fact.merge(per_loc, how="left", on="location_id", validate="m:1")
+    if len(merged) != len(fact):
+        raise ContractError(f"habitat join changed fact rows {len(fact)} -> {len(merged)}")
+    if merged["habitat_id"].isna().sum() and not merged["location_id"].notna().all():
+        raise ContractError("fact with no location cannot be given a habitat")
+    out_flags = []
+    for flags, raw, hid in zip(merged["flags"], merged["habitat_raw"], merged["habitat_id"], strict=True):
+        have = set(flags) & set(HABITAT_FLAGS)
+        if have:
+            raise ContractError(f"fact already carries build-derived habitat flags {sorted(have)}")
+        try:
+            extra = classify_habitat(raw, hid)
+        except HabitatError as e:
+            raise ContractError(str(e)) from e
+        out_flags.append(list(flags) + ([extra] if extra else []))
+    merged["flags"] = pd.Series(out_flags, index=merged.index, dtype=object)
+    try:
+        check_habitat_ids(list(loc["habitat_id"]) + list(merged["habitat_id"]))
+    except HabitatError as e:
+        raise ContractError(str(e)) from e
+    out = dict(glob)
+    out["location"] = loc
+    out["fact"] = merged
+    return out
+
+
+def habitat_dim_frame() -> pd.DataFrame:
+    hs = load_habitats()
+    return pd.DataFrame(
+        {"habitat_id": list(hs), "name": [h.name for h in hs.values()], "bottom_type": [h.bottom_type for h in hs.values()]},
+        dtype=object,  # keeps NULL as None (the str dtype would turn it into NaN)
+    )
 
 
 CONDITION_DDL = [
@@ -853,6 +932,9 @@ def write_duckdb(
         con.execute("BEGIN")
         for stmt in global_ddl():
             con.execute(stmt)
+        hd = habitat_dim_frame()
+        _bulk_insert(con, HABITAT_DIM, hd, HABITAT_DIM,
+                     [Col("habitat_id", "VARCHAR", True), Col("name", "VARCHAR", True), Col("bottom_type", "VARCHAR", False)])
         for name in TABLES:
             _bulk_insert(con, GLOBAL_NAMES[name], global_tables[name], name, _global_columns(name))
         got = con.execute(f'SELECT count(*) FROM "{GLOBAL_NAMES["fact"]}"').fetchone()
@@ -892,7 +974,7 @@ def build_compilations(
     unknown = allow_factless - built
     if unknown:
         raise ContractError(f"--allow-factless names sources not being built: {sorted(unknown)}")
-    glob = assign_global_keys(per_source)
+    glob = derive_habitat(assign_global_keys(per_source))
     expected = sum(len(t["fact"]) for t in per_source)
     if len(glob["fact"]) != expected:
         raise ContractError(f"global fact rows {len(glob['fact'])} != sum {expected}")

@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import Any
 
+from coastal_crawler.habitats import Habitat
+
 # ---------------------------------------------------------------------------
 # Parsed quantity — scholarlm's MeasurementLM._parse_quantities() output,
 # carried through from extractions.data (no re-parsing here)
@@ -249,7 +251,7 @@ def majority_value(values: list[str | None]) -> str | None:
     ascending for determinism — same rule store.py's
     `location_majority_ecosystem_type` used, generalized to any
     entity-level field aggregated from multiple contributing extraction
-    rows (`ecosystem_type`, `location_description`, `identifiers`). None
+    rows (`location_description`, `identifiers`). None
     if every contributing row is null for that field.
     """
     counts = Counter(v for v in values if v)
@@ -259,14 +261,24 @@ def majority_value(values: list[str | None]) -> str | None:
     return min(v for v, c in counts.items() if c == top_count)
 
 
-# Kept as a named alias so call sites can say what they mean.
-majority_ecosystem_type = majority_value
+def habitat_id_for_raw(raw: str | None, habitats: dict[str, Habitat]) -> str | None:
+    """The Sheet habitat ID for a habitat text as a paper states it, or None.
+
+    Only a text that IS a standard habitat name (case and surrounding whitespace aside) maps. Anything else, however
+    close ("salt_marsh", "saltmarsh"), stays unmapped: the synonym lists that would justify a looser match live in the
+    private vocabulary Sheet, and a guessed ID would be a quietly wrong number. A mapping step is a later, separate change.
+    """
+    if raw is None:
+        return None
+    by_name = {h.name.casefold(): h.habitat_id for h in habitats.values()}
+    return by_name.get(raw.strip().casefold())
 
 
 _FACT_DEDUP_KEY_FIELDS = (
     "paper_id", "model_id", "entity_id", "event_id", "attribute",
     "quantity_raw", "units_raw", "qualifiers", "point_value", "lower", "upper",
     "list_values", "tolerance", "standard_deviation", "page_number", "confidence",
+    "habitat_raw", "habitat_id",
 )
 """Every fact column except `fact_id`/`source_extraction_id`/`probe_score`.
 `qualifiers`/`list_values` are lists (unhashable) — keyed as tuples."""
@@ -348,7 +360,6 @@ SCHEMA_DDL: list[str] = [
         name VARCHAR,
         location_description VARCHAR,
         identifiers VARCHAR,
-        ecosystem_type VARCHAR,
         resolution_method VARCHAR NOT NULL
     )
     """,
@@ -358,6 +369,13 @@ SCHEMA_DDL: list[str] = [
         date_measured VARCHAR,
         sub_location VARCHAR,
         additional_details VARCHAR
+    )
+    """,
+    """
+    CREATE OR REPLACE TABLE habitat_dim (
+        habitat_id VARCHAR PRIMARY KEY,
+        name VARCHAR NOT NULL,
+        bottom_type VARCHAR
     )
     """,
     """
@@ -380,7 +398,9 @@ SCHEMA_DDL: list[str] = [
         standard_deviation VARCHAR,
         page_number INTEGER,
         confidence DOUBLE,
-        probe_score DOUBLE
+        probe_score DOUBLE,
+        habitat_raw VARCHAR,
+        habitat_id VARCHAR REFERENCES habitat_dim (habitat_id)
     )
     """,
     """
