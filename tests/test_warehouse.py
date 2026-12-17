@@ -279,15 +279,19 @@ class TestDedupeKeepsDifferentHabitats:
         assert [r["extraction_id"] for r in kept] == [2, 3] and [r["extraction_id"] for r in dropped] == [1]
 
 
-class TestHabitatIdForRaw:
-    def test_maps_only_standard_names(self) -> None:
+class TestCheckedHabitatId:
+    def test_passes_through_a_listed_id_and_none(self) -> None:
         from coastal_crawler.habitats import load_habitats
-        from coastal_crawler.warehouse import habitat_id_for_raw
+        from coastal_crawler.warehouse import checked_habitat_id
 
         hs = load_habitats()
-        assert habitat_id_for_raw("Tidal marsh", hs) == "H01"
-        assert habitat_id_for_raw("  coral REEF ", hs) == "H10"
-        assert habitat_id_for_raw("salt marsh", hs) is None
-        assert habitat_id_for_raw("salt_marsh", hs) is None
-        assert habitat_id_for_raw("", hs) is None
-        assert habitat_id_for_raw(None, hs) is None
+        assert checked_habitat_id("H01", hs) == "H01"
+        assert checked_habitat_id(None, hs) is None
+
+    @pytest.mark.parametrize("bad", ["H99", "tidal marsh", "", 1])
+    def test_raises_on_anything_else(self, bad: object) -> None:
+        from coastal_crawler.habitats import load_habitats
+        from coastal_crawler.warehouse import checked_habitat_id
+
+        with pytest.raises(ValueError, match="habitat list"):
+            checked_habitat_id(bad, load_habitats())

@@ -45,7 +45,7 @@ from coastal_crawler.warehouse import (
     dedupe_exact_fact_rows,
     hash_prompt,
     extract_parsed_quantity,
-    habitat_id_for_raw,
+    checked_habitat_id,
     majority_value,
     resolve_entities,
 )
@@ -272,7 +272,7 @@ def main() -> None:
             # the habitat as the paper states it. The extraction record still names this field ecosystem_type (extraction
             # logic is unchanged); the warehouse calls it habitat_raw.
             "habitat_raw": data.get("ecosystem_type"),
-            "habitat_id": habitat_id_for_raw(data.get("ecosystem_type"), habitats),
+            "habitat_id": checked_habitat_id(data.get("habitat_id"), habitats),  # reported by the extraction record; never inferred here
         })
 
     # Drop fact rows that are exact duplicates of another (same measurement

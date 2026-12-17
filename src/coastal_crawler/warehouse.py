@@ -261,17 +261,17 @@ def majority_value(values: list[str | None]) -> str | None:
     return min(v for v, c in counts.items() if c == top_count)
 
 
-def habitat_id_for_raw(raw: str | None, habitats: dict[str, Habitat]) -> str | None:
-    """The Sheet habitat ID for a habitat text as a paper states it, or None.
+def checked_habitat_id(habitat_id: object, habitats: dict[str, Habitat]) -> str | None:
+    """The habitat ID an extraction record reports, passed through unchanged, or None when it reports none.
 
-    Only a text that IS a standard habitat name (case and surrounding whitespace aside) maps. Anything else, however
-    close ("salt_marsh", "saltmarsh"), stays unmapped: the synonym lists that would justify a looser match live in the
-    private vocabulary Sheet, and a guessed ID would be a quietly wrong number. A mapping step is a later, separate change.
+    There is deliberately no text-to-ID mapping here: the extraction model is asked for a habitat type and answers with
+    the ID itself, so the warehouse only checks the answer is in the habitat list and raises if it is not.
     """
-    if raw is None:
+    if habitat_id is None:
         return None
-    by_name = {h.name.casefold(): h.habitat_id for h in habitats.values()}
-    return by_name.get(raw.strip().casefold())
+    if not isinstance(habitat_id, str) or habitat_id not in habitats:
+        raise ValueError(f"extraction record habitat_id {habitat_id!r} is not in the habitat list")
+    return habitat_id
 
 
 _FACT_DEDUP_KEY_FIELDS = (

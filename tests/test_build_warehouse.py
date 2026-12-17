@@ -397,15 +397,17 @@ class TestBuildWarehouseEndToEnd:
         assert fact[18] == pytest.approx(3.25e-12)  # probe_score
 
     def test_habitat_columns_known_answer(self, warehouse_db: tuple[Engine, Path]) -> None:
-        """Three measurements: a stated standard habitat name, a stated text that is not a standard name, and no habitat.
-        Expected by inspection: H01 / (text, no ID) / (NULL, NULL). The extraction record's field is still called ecosystem_type."""
+        """Three measurements: the record reports a habitat ID, only habitat text, and nothing. Expected by inspection:
+        the ID is carried as reported, text alone gives NULL (no mapping here), nothing gives NULL.
+        The record's text field is still called ecosystem_type."""
         engine, warehouse_path = warehouse_db
         paper_id = _make_paper(engine)
-        for value, eco in (("1", " Tidal Marsh "), ("2", "salt_marsh"), ("3", None)):
-            data = {"attribute": "salinity", "value": value, "units": "psu"}
-            if eco is not None:
-                data["ecosystem_type"] = eco
-            _insert_extraction(engine, paper_id, data)
+        for value, extra in (
+            ("1", {"ecosystem_type": "Tidal marsh", "habitat_id": "H01"}),
+            ("2", {"ecosystem_type": "Tidal marsh"}),
+            ("3", {}),
+        ):
+            _insert_extraction(engine, paper_id, {"attribute": "salinity", "value": value, "units": "psu", **extra})
 
         build_warehouse.main()
 
@@ -418,9 +420,19 @@ class TestBuildWarehouseEndToEnd:
             dim = con.execute("SELECT habitat_id, name FROM habitat_dim ORDER BY habitat_id").fetchall()
         finally:
             con.close()
-        assert got == [("1", " Tidal Marsh ", "H01"), ("2", "salt_marsh", None), ("3", None, None)]
+        assert got == [("1", "Tidal marsh", "H01"), ("2", "Tidal marsh", None), ("3", None, None)]
         assert "ecosystem_type" not in cols
         assert len(dim) == 11 and dim[0] == ("H01", "Tidal marsh")
+
+    def test_unlisted_habitat_id_fails_the_build(self, warehouse_db: tuple[Engine, Path]) -> None:
+        engine, _ = warehouse_db
+        paper_id = _make_paper(engine)
+        _insert_extraction(
+            engine, paper_id, {"attribute": "salinity", "value": "1", "units": "psu", "habitat_id": "H99"}
+        )
+
+        with pytest.raises(ValueError, match="habitat list"):
+            build_warehouse.main()
 
     def test_same_value_different_habitat_is_not_a_duplicate(self, warehouse_db: tuple[Engine, Path]) -> None:
         engine, warehouse_path = warehouse_db
