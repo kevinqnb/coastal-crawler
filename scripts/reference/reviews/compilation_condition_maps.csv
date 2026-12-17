@@ -30,7 +30,7 @@ tang-nitrification,water_nitrite,C16,K03,none,the source gives a depth (K04) but
 tang-nitrification,water_nitrite,C16,K04,col:sample.sample_depth_m|m,the Depth (m) column
 tang-nitrification,water_nitrite,C16,K05,na,a water-column sample has no sediment depth interval
 tang-nitrification,water_o2,C07,K02,const:water column,seawater samples
-tang-nitrification,water_o2,C07,K03,const:at a stated depth,"K04 (sampling depth) is reported on all 1107 dissolved-oxygen facts, so the position is 'at a stated depth'; kept as none for the other water types because 13-14 of their facts have no depth"
+tang-nitrification,water_o2,C07,K03,none,the source never states a water-column position category; the depth is recorded in K04
 tang-nitrification,water_o2,C07,K04,col:sample.sample_depth_m|m,the Depth (m) column
 tang-nitrification,water_o2,C07,K07,col:sample.sampling_year,year only; the month is in sample.sampling_month and is not recorded in this condition
 tang-nitrification,water_ph,C22,K21,none,the pH column states no scale
