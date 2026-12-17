@@ -364,18 +364,21 @@ def check_facts(fact: pd.DataFrame) -> None:
 # g·cm-3, micro sign U+00B5 in µm). Ratios have a blank unit in the source: _MOSAIC_BLANK marks that. clay_%_2microm is
 # declared "%" although the source labels it µm (a percentage content; see paradis-mosaic/README.md).
 _MOSAIC_BLANK = "(blank in source)"
-_MOSAIC_C05_NOTE = ("two attributes of the same type with the same '%' unit: CaCO3 as a percent of mass and inorganic carbon as a percent of mass; "
+_MOSAIC_C05_BASE = ("two attributes of the same type with the same '%' unit: CaCO3 as a percent of mass and inorganic carbon as a percent of mass; "
                     "they differ by 100/12 (about 8.3) and many CaCO3 values were themselves calculated from inorganic carbon; compare only within one attribute")
+_MOSAIC_C05_TIC = _MOSAIC_C05_BASE + "; the source's calculated flag is 1 on 10525 of its 12300 facts"
+_MOSAIC_C05_CACO3 = _MOSAIC_C05_BASE + "; the source's calculated flag is 1 on 789 of its 14880 facts"
+_MOSAIC_CN_NOTE = "; the source's calculated flag is 1 on {} of its {} facts (a ratio computed by the compilers)"
 _MOSAIC_TC_NOTE = ("; this is total carbon (includes the inorganic part), typed like organic carbon, and MOSAIC has a separate "
                    "total_organic_carbon_% column (mosaic_organic_carbon)")
 for _a, _t, _sub, _tid, _u, _note in (
     ("mosaic_total_carbon", "Gr3", "total_carbon", "C01", "%", _C01_FORMS + _MOSAIC_TC_NOTE),
     ("mosaic_organic_carbon", "Gr3", "organic_carbon", "C01", "%", None),
     ("mosaic_loi_organic_matter", "Gr3", "loi_organic_matter", "C02", "%", None),
-    ("mosaic_total_inorganic_carbon", "Gr3", "total_inorganic_carbon", "C05", "%", _MOSAIC_C05_NOTE),
-    ("mosaic_caco3", "Gr3", "carbonate", "C05", "%", _MOSAIC_C05_NOTE),
+    ("mosaic_total_inorganic_carbon", "Gr3", "total_inorganic_carbon", "C05", "%", _MOSAIC_C05_TIC),
+    ("mosaic_caco3", "Gr3", "carbonate", "C05", "%", _MOSAIC_C05_CACO3),
     ("mosaic_total_nitrogen", "Gr3", "total_nitrogen", "C03", "%", None),
-    ("mosaic_oc_tn_ratio", "Gr3", "c_n_ratio", "C04", _MOSAIC_BLANK, None),
+    ("mosaic_oc_tn_ratio", "Gr3", "c_n_ratio", "C04", _MOSAIC_BLANK, "ratio" + _MOSAIC_CN_NOTE.format(3531, 9998)),
     ("mosaic_dry_bulk_density", "Gr1", "dry_bulk_density", "G06", "g·cm-3", None),
     ("mosaic_porosity", "Gr1", "porosity", "G07", "-", None),
     ("mosaic_water_content", "Gr1", "water_content", "G08", "%", None),
@@ -390,7 +393,7 @@ for _a, _t, _sub, _tid, _u, _note in (
     ("mosaic_mode_grain_size", "Gr1", "mode_grain_size", "G13", "µm", None),
     ("mosaic_organic_nitrogen", "Gr3", "organic_nitrogen", "C03", "%", None),
     ("mosaic_inorganic_nitrogen", "Gr3", "inorganic_nitrogen", "C03", "%", None),
-    ("mosaic_oc_on_ratio", "Gr3", "organic_c_organic_n_ratio", "C04", _MOSAIC_BLANK, None),
+    ("mosaic_oc_on_ratio", "Gr3", "organic_c_organic_n_ratio", "C04", _MOSAIC_BLANK, "ratio" + _MOSAIC_CN_NOTE.format(433, 2289)),
     ("mosaic_biogenic_silica", "Gr3", None, "C53", "%", None),
     ("mosaic_total_phosphorus", "Gr3", None, "C52", "%", None),
     ("mosaic_organic_phosphorus", "Gr3", "organic_phosphorus", "C52", "%", None),

@@ -462,7 +462,7 @@ foster-seagrass,seagrass_production_total,B23,K12,const:total,"the source column
 foster-seagrass,seagrass_production_total,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
 foster-seagrass,seagrass_production_total,B23,K04,none,no sampling depth column
 foster-seagrass,seagrass_production_total,B23,K13,col:fact.units_raw,"the unit string states the basis ('g DW m-2'), recorded verbatim"
-strydom-seagrass,seagrass_biomass_above,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+strydom-seagrass,seagrass_biomass_above,B03,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_biomass_above,B03,K12,const:above-ground,"the PANGAEA parameter name is the above-ground biomass column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_biomass_above,B03,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
 strydom-seagrass,seagrass_biomass_above,B03,K05,none,no sediment depth interval
@@ -470,7 +470,7 @@ strydom-seagrass,seagrass_biomass_above,B03,K24,none,no sample unit size column
 strydom-seagrass,seagrass_biomass_above,B03,K19,none,no sieve mesh size column
 strydom-seagrass,seagrass_biomass_above,B03,K01,none,no method column
 strydom-seagrass,seagrass_biomass_above,B03,K22,none,no conversion factor column
-strydom-seagrass,seagrass_biomass_below,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+strydom-seagrass,seagrass_biomass_below,B03,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_biomass_below,B03,K12,const:below-ground,"the PANGAEA parameter name is the below-ground biomass column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_biomass_below,B03,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
 strydom-seagrass,seagrass_biomass_below,B03,K05,none,no sediment depth interval
@@ -478,7 +478,7 @@ strydom-seagrass,seagrass_biomass_below,B03,K24,none,no sample unit size column
 strydom-seagrass,seagrass_biomass_below,B03,K19,none,no sieve mesh size column
 strydom-seagrass,seagrass_biomass_below,B03,K01,none,no method column
 strydom-seagrass,seagrass_biomass_below,B03,K22,none,no conversion factor column
-strydom-seagrass,seagrass_biomass_total,B03,K10,col:sample.taxon,"the genus (or 'mixed'), as the source gives it"
+strydom-seagrass,seagrass_biomass_total,B03,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_biomass_total,B03,K12,const:total,"the PANGAEA parameter name is the total biomass column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_biomass_total,B03,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
 strydom-seagrass,seagrass_biomass_total,B03,K05,none,no sediment depth interval
@@ -486,46 +486,46 @@ strydom-seagrass,seagrass_biomass_total,B03,K24,none,no sample unit size column
 strydom-seagrass,seagrass_biomass_total,B03,K19,none,no sieve mesh size column
 strydom-seagrass,seagrass_biomass_total,B03,K01,none,no method column
 strydom-seagrass,seagrass_biomass_total,B03,K22,none,no conversion factor column
-strydom-seagrass,seagrass_leaf_density,B05,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_leaf_density,B05,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_leaf_density,B05,K11,const:leaf,"the PANGAEA parameter name is the leaf density column, so every fact of this attribute counts leafs"
 strydom-seagrass,seagrass_leaf_density,B05,K24,none,no sample unit size column
 strydom-seagrass,seagrass_leaf_density,B05,K18,none,no size-bound column
 strydom-seagrass,seagrass_leaf_density,B05,K19,none,no sieve mesh size column
 strydom-seagrass,seagrass_leaf_density,B05,K01,none,no method column
-strydom-seagrass,seagrass_shoot_density,B05,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_shoot_density,B05,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_shoot_density,B05,K11,const:shoot,"the PANGAEA parameter name is the shoot density column, so every fact of this attribute counts shoots"
 strydom-seagrass,seagrass_shoot_density,B05,K24,none,no sample unit size column
 strydom-seagrass,seagrass_shoot_density,B05,K18,none,no size-bound column
 strydom-seagrass,seagrass_shoot_density,B05,K19,none,no sieve mesh size column
 strydom-seagrass,seagrass_shoot_density,B05,K01,none,no method column
-strydom-seagrass,seagrass_percent_cover,B06,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_percent_cover,B06,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_percent_cover,B06,K01,none,no method column
 strydom-seagrass,seagrass_percent_cover,B06,K24,none,no sample unit size column
-strydom-seagrass,seagrass_production_above,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_above,B23,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_production_above,B23,K01,none,no method column
 strydom-seagrass,seagrass_production_above,B23,K12,const:above-ground,"the PANGAEA parameter name is the above-ground production column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_production_above,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
 strydom-seagrass,seagrass_production_above,B23,K04,none,no sampling depth column
 strydom-seagrass,seagrass_production_above,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
-strydom-seagrass,seagrass_production_below,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_below,B23,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_production_below,B23,K01,none,no method column
 strydom-seagrass,seagrass_production_below,B23,K12,const:below-ground,"the PANGAEA parameter name is the below-ground production column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_production_below,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
 strydom-seagrass,seagrass_production_below,B23,K04,none,no sampling depth column
 strydom-seagrass,seagrass_production_below,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
-strydom-seagrass,seagrass_production_leaf,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_leaf,B23,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_production_leaf,B23,K01,none,no method column
 strydom-seagrass,seagrass_production_leaf,B23,K12,const:leaf,"the PANGAEA parameter name is the leaf production column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_production_leaf,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
 strydom-seagrass,seagrass_production_leaf,B23,K04,none,no sampling depth column
 strydom-seagrass,seagrass_production_leaf,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
-strydom-seagrass,seagrass_production_shoot,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_shoot,B23,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_production_shoot,B23,K01,none,no method column
 strydom-seagrass,seagrass_production_shoot,B23,K12,const:shoot,"the PANGAEA parameter name is the shoot production column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_production_shoot,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
 strydom-seagrass,seagrass_production_shoot,B23,K04,none,no sampling depth column
 strydom-seagrass,seagrass_production_shoot,B23,K13,const:dry mass,"every biomass and production parameter name carries 'dm' (dry mass, per the extract's reading of the PANGAEA names); the unit string ('g/m**2') does not state it"
-strydom-seagrass,seagrass_production_total,B23,K10,col:sample.taxon,"the genus, as the source gives it"
+strydom-seagrass,seagrass_production_total,B23,K10,col:sample.taxon,"the Genus column (12 genera), as the source gives it"
 strydom-seagrass,seagrass_production_total,B23,K01,none,no method column
 strydom-seagrass,seagrass_production_total,B23,K12,const:total,"the PANGAEA parameter name is the total production column, so every fact of this attribute is that part"
 strydom-seagrass,seagrass_production_total,B23,K06,na,an areal rate of benthic vegetation has no water-column integration depth
@@ -580,7 +580,7 @@ paradis-mosaic,mosaic_mode_grain_size,G13,K05,"range:sample.depth_min_cm,depth_m
 paradis-mosaic,mosaic_mode_grain_size,G13,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
 paradis-mosaic,mosaic_porosity,G07,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
 paradis-mosaic,mosaic_porosity,G07,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
-paradis-mosaic,mosaic_total_inorganic_carbon,C05,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_total_inorganic_carbon,C05,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
 paradis-mosaic,mosaic_total_inorganic_carbon,C05,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
 paradis-mosaic,mosaic_water_content,G08,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
 paradis-mosaic,mosaic_clay_lt2um,G04,K18,const:<2 um,the source column is 'clay_%_2microm'
@@ -605,7 +605,7 @@ paradis-mosaic,mosaic_organic_carbon,C01,K05,"range:sample.depth_min_cm,depth_ma
 paradis-mosaic,mosaic_organic_carbon,C01,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
 paradis-mosaic,mosaic_organic_carbon,C01,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
 paradis-mosaic,mosaic_organic_carbon,C01,K22,none,"no conversion factor column; the source's 'calculated' flag (inside the metadata rows, not reachable here) is 1 on 5879 total-carbon and 26 organic-carbon facts"
-paradis-mosaic,mosaic_total_carbon,C01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
+paradis-mosaic,mosaic_total_carbon,C01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface; zero-thickness intervals ('0 to 0 cm') in the source are kept at face value
 paradis-mosaic,mosaic_total_carbon,C01,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
 paradis-mosaic,mosaic_total_carbon,C01,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
 paradis-mosaic,mosaic_total_carbon,C01,K22,none,"no conversion factor column; the source's 'calculated' flag (inside the metadata rows, not reachable here) is 1 on 5879 total-carbon and 26 organic-carbon facts"
@@ -638,3 +638,167 @@ paradis-mosaic,mosaic_oc_tn_ratio,C04,K05,"range:sample.depth_min_cm,depth_max_c
 paradis-mosaic,mosaic_total_sulphur,C62,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the sample's top and bottom depth below the sediment surface
 paradis-mosaic,mosaic_total_sulphur,C62,K02,const:sediment,MOSAIC is the Modern Ocean Sediment Archive and Inventory of Carbon
 paradis-mosaic,mosaic_total_sulphur,C62,K01,col:method.technique,"the method string from sample_metadata. It is blank exactly where the source's method is '_unknown' or the metadata rows disagree (extract.py lines 569-572); the other metadata fields (method_details, calculated) are in method params and are not parsed here"
+rosentreter-ghg,ghg_ch4_estuary,C49,K14,params:interface,"the exchange interface the extract names for this sheet (water-air over estuary water, or ecosystem-atmosphere over vegetated coast)"
+rosentreter-ghg,ghg_ch4_estuary,C49,K01,none,the file has no method per row (the extract's method row is method_id_null)
+rosentreter-ghg,ghg_ch4_estuary,C49,K16,none,"the file states no sign convention (the extract's reading, positive = flux to the atmosphere, is an inference and is not recorded here)"
+rosentreter-ghg,ghg_ch4_estuary,C49,K08,none,"values are site averages over spatiotemporal gradients, with no light regime field"
+rosentreter-ghg,ghg_ch4_estuary,C49,K15,none,no pathway or component field (the sheets give one net flux per site)
+rosentreter-ghg,ghg_ch4_vegetation,C49,K14,params:interface,"the exchange interface the extract names for this sheet (water-air over estuary water, or ecosystem-atmosphere over vegetated coast)"
+rosentreter-ghg,ghg_ch4_vegetation,C49,K01,none,the file has no method per row (the extract's method row is method_id_null)
+rosentreter-ghg,ghg_ch4_vegetation,C49,K16,none,"the file states no sign convention (the extract's reading, positive = flux to the atmosphere, is an inference and is not recorded here)"
+rosentreter-ghg,ghg_ch4_vegetation,C49,K08,none,"values are site averages over spatiotemporal gradients, with no light regime field"
+rosentreter-ghg,ghg_ch4_vegetation,C49,K15,none,no pathway or component field (the sheets give one net flux per site)
+rosentreter-ghg,ghg_co2_estuary,C51,K14,params:interface,"the exchange interface the extract names for this sheet (water-air over estuary water, or ecosystem-atmosphere over vegetated coast)"
+rosentreter-ghg,ghg_co2_estuary,C51,K01,none,the file has no method per row (the extract's method row is method_id_null)
+rosentreter-ghg,ghg_co2_estuary,C51,K16,none,"the file states no sign convention (the extract's reading, positive = flux to the atmosphere, is an inference and is not recorded here)"
+rosentreter-ghg,ghg_co2_estuary,C51,K08,none,"values are site averages over spatiotemporal gradients, with no light regime field"
+rosentreter-ghg,ghg_co2_estuary,C51,K15,none,no pathway or component field (the sheets give one net flux per site)
+rosentreter-ghg,ghg_co2_vegetation,C51,K14,params:interface,"the exchange interface the extract names for this sheet (water-air over estuary water, or ecosystem-atmosphere over vegetated coast)"
+rosentreter-ghg,ghg_co2_vegetation,C51,K01,none,the file has no method per row (the extract's method row is method_id_null)
+rosentreter-ghg,ghg_co2_vegetation,C51,K16,none,"the file states no sign convention (the extract's reading, positive = flux to the atmosphere, is an inference and is not recorded here)"
+rosentreter-ghg,ghg_co2_vegetation,C51,K08,none,"values are site averages over spatiotemporal gradients, with no light regime field"
+rosentreter-ghg,ghg_co2_vegetation,C51,K15,none,no pathway or component field (the sheets give one net flux per site)
+rosentreter-ghg,ghg_n2o_estuary,C50,K14,params:interface,"the exchange interface the extract names for this sheet (water-air over estuary water, or ecosystem-atmosphere over vegetated coast)"
+rosentreter-ghg,ghg_n2o_estuary,C50,K01,none,the file has no method per row (the extract's method row is method_id_null)
+rosentreter-ghg,ghg_n2o_estuary,C50,K16,none,"the file states no sign convention (the extract's reading, positive = flux to the atmosphere, is an inference and is not recorded here)"
+rosentreter-ghg,ghg_n2o_estuary,C50,K08,none,"values are site averages over spatiotemporal gradients, with no light regime field"
+rosentreter-ghg,ghg_n2o_vegetation,C50,K14,params:interface,"the exchange interface the extract names for this sheet (water-air over estuary water, or ecosystem-atmosphere over vegetated coast)"
+rosentreter-ghg,ghg_n2o_vegetation,C50,K01,none,the file has no method per row (the extract's method row is method_id_null)
+rosentreter-ghg,ghg_n2o_vegetation,C50,K16,none,"the file states no sign convention (the extract's reading, positive = flux to the atmosphere, is an inference and is not recorded here)"
+rosentreter-ghg,ghg_n2o_vegetation,C50,K08,none,"values are site averages over spatiotemporal gradients, with no light regime field"
+davis-calcification,davis_coral_cover,B06,K10,const:coral,the column is '% coral cover'
+davis-calcification,davis_coralline_cover,B06,K10,const:coralline,the column is '% Coralline'
+davis-calcification,davis_coral_cover,B06,K01,none,cover facts carry no method (method_id_null in the extract)
+davis-calcification,davis_coral_cover,B06,K24,none,no sample unit size column
+davis-calcification,davis_coralline_cover,B06,K01,none,cover facts carry no method (method_id_null in the extract)
+davis-calcification,davis_coralline_cover,B06,K24,none,no sample unit size column
+davis-calcification,davis_gnet,B29,K01,col:method.technique,"the first Method column (raw code such as L, E, S, CV, OTAA); the grouped second column is in params"
+davis-calcification,davis_gnet,B29,K08,params:night_measured,"the sheet's night-measured answer (Yes, No, Calculated, verbatim); it records whether night was measured, so whether the rate integrates light and dark, which is the closest light-regime field the sheet has"
+davis-calcification,davis_gnet,B29,K07,params:season+duration_days,"the Season column (e.g. Summer, Winter) and the Duration (days) column (the span the rate averages over), joined as labelled text"
+davis-calcification,davis_pnet,B24,K02,none,the sheet does not state a medium per row (reef hydrochemistry; Pnet is an ecosystem rate)
+davis-calcification,davis_pnet,B24,K08,params:night_measured,"the sheet's night-measured answer (Yes, No, Calculated, verbatim); it records whether night was measured, so whether the rate integrates light and dark, which is the closest light-regime field the sheet has"
+davis-calcification,davis_pnet,B24,K16,none,no sign convention stated (the sheet does not say whether Pnet is on an O2 or C basis either; the unit is kept verbatim)
+davis-calcification,davis_pnet,B24,K01,col:method.technique,"the first Method column (raw code such as L, E, S, CV, OTAA); the grouped second column is in params"
+davis-calcification,davis_pnet,B24,K06,na,a reef-scale areal rate over the benthic community has no integration depth
+ray-oyster,ray_sediment_ch4,C49,K14,none,no interface field; the sheet gives one flux per study
+ray-oyster,ray_sediment_ch4,C49,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_ch4,C49,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_ch4,C49,K08,none,no light-regime field in the file
+ray-oyster,ray_sediment_ch4,C49,K15,none,no pathway or component field
+ray-oyster,ray_sediment_co2,C51,K14,none,no interface field; the sheet gives one flux per study
+ray-oyster,ray_sediment_co2,C51,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_co2,C51,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_co2,C51,K08,none,no light-regime field in the file
+ray-oyster,ray_sediment_co2,C51,K15,none,no pathway or component field
+ray-oyster,ray_sediment_n2o,C50,K14,none,no interface field; the sheet gives one flux per study
+ray-oyster,ray_sediment_n2o,C50,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_n2o,C50,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_n2o,C50,K08,none,no light-regime field in the file
+ray-oyster,ray_sediment_n2,C35,K02,const:sediment,"the facts come from the 'sediment fluxes' sheet (sediment cores, control or oyster arm)"
+ray-oyster,ray_sediment_n2,C35,K17,params:potential_rate_note,the source note on the one study whose rate is a potential rate (set on 2 facts of this attribute); every other fact has no assay-type field
+ray-oyster,ray_sediment_n2,C35,K01,col:method.technique,"the N2 method column (n2_ar, n2/ar, IPT, acetylene), verbatim"
+ray-oyster,ray_sediment_n2,C35,K15,none,no pathway or component field
+ray-oyster,ray_sediment_n2,C35,K29,none,no incubation duration field
+ray-oyster,ray_sediment_n2,C35,K30,none,no amendment or tracer field; the IPT (isotope pairing) and acetylene techniques imply a tracer or amendment but are recorded only under K01
+ray-oyster,ray_sediment_nh4,C27,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_nh4,C27,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_nh4,C27,K08,none,no light-regime field
+ray-oyster,ray_sediment_nh4,C27,K17,params:potential_rate_note,the source note on the one study whose rate is a potential rate (set on 2 facts of this attribute); every other fact has no assay-type field
+ray-oyster,ray_sediment_nh4,C27,K29,none,no incubation duration field
+ray-oyster,ray_sediment_no2,C30,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_no2,C30,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_no2,C30,K08,none,no light-regime field
+ray-oyster,ray_sediment_no2,C30,K17,none,no assay-type field
+ray-oyster,ray_sediment_no2,C30,K29,none,no incubation duration field
+ray-oyster,ray_sediment_no3,C29,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_no3,C29,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_no3,C29,K08,none,no light-regime field
+ray-oyster,ray_sediment_no3,C29,K17,none,no assay-type field
+ray-oyster,ray_sediment_no3,C29,K29,none,no incubation duration field
+ray-oyster,ray_sediment_nox,C28,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_nox,C28,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_nox,C28,K08,none,no light-regime field
+ray-oyster,ray_sediment_nox,C28,K17,none,no assay-type field
+ray-oyster,ray_sediment_nox,C28,K29,none,no incubation duration field
+ray-oyster,ray_sediment_po4,C31,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_po4,C31,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_po4,C31,K08,none,no light-regime field
+ray-oyster,ray_sediment_po4,C31,K17,none,no assay-type field
+ray-oyster,ray_sediment_po4,C31,K29,none,no incubation duration field
+ray-oyster,ray_sediment_si,C33,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_sediment_si,C33,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_sediment_si,C33,K08,none,no light-regime field
+ray-oyster,ray_sediment_si,C33,K17,none,no assay-type field
+ray-oyster,ray_sediment_si,C33,K29,none,no incubation duration field
+ray-oyster,ray_oyster_ch4,C49,K14,none,no interface field; the sheet gives one flux per study
+ray-oyster,ray_oyster_ch4,C49,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_ch4,C49,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_ch4,C49,K08,none,no light-regime field in the file
+ray-oyster,ray_oyster_ch4,C49,K15,none,no pathway or component field
+ray-oyster,ray_oyster_n2,C35,K02,const:oyster,the facts come from the 'oyster fluxes' sheet (the oysters' own flux per individual)
+ray-oyster,ray_oyster_n2,C35,K17,none,"no assay-type field (the single note on a potential rate is in method params, not parsed here)"
+ray-oyster,ray_oyster_n2,C35,K01,col:method.technique,"the N2 method column (n2_ar, n2/ar, IPT, acetylene), verbatim"
+ray-oyster,ray_oyster_n2,C35,K15,none,no pathway or component field
+ray-oyster,ray_oyster_n2,C35,K29,none,no incubation duration field
+ray-oyster,ray_oyster_n2,C35,K30,none,no amendment or tracer field; the IPT (isotope pairing) and acetylene techniques imply a tracer or amendment but are recorded only under K01
+ray-oyster,ray_oyster_n2o,C50,K14,none,no interface field; the sheet gives one flux per study
+ray-oyster,ray_oyster_n2o,C50,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_n2o,C50,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_n2o,C50,K08,none,no light-regime field in the file
+ray-oyster,ray_oyster_nh4,C27,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_nh4,C27,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_nh4,C27,K08,none,no light-regime field
+ray-oyster,ray_oyster_nh4,C27,K17,none,no assay-type field
+ray-oyster,ray_oyster_nh4,C27,K29,none,no incubation duration field
+ray-oyster,ray_oyster_no2,C30,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_no2,C30,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_no2,C30,K08,none,no light-regime field
+ray-oyster,ray_oyster_no2,C30,K17,none,no assay-type field
+ray-oyster,ray_oyster_no2,C30,K29,none,no incubation duration field
+ray-oyster,ray_oyster_no3,C29,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_no3,C29,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_no3,C29,K08,none,no light-regime field
+ray-oyster,ray_oyster_no3,C29,K17,none,no assay-type field
+ray-oyster,ray_oyster_no3,C29,K29,none,no incubation duration field
+ray-oyster,ray_oyster_nox,C28,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_nox,C28,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_nox,C28,K08,none,no light-regime field
+ray-oyster,ray_oyster_nox,C28,K17,none,no assay-type field
+ray-oyster,ray_oyster_nox,C28,K29,none,no incubation duration field
+ray-oyster,ray_oyster_po4,C31,K01,none,no method column (the extract's method row for non-N2 solutes is method_id_null)
+ray-oyster,ray_oyster_po4,C31,K16,none,the file states no sign convention (negative fluxes are real and unflagged)
+ray-oyster,ray_oyster_po4,C31,K08,none,no light-regime field
+ray-oyster,ray_oyster_po4,C31,K17,none,no assay-type field
+ray-oyster,ray_oyster_po4,C31,K29,none,no incubation duration field
+francesco-phytoplankton,francesco_pbopt,B26,K02,const:water column,"the dataset is the global marine phytoplankton production dataset, so every value is a water-column value (the extract flags habitat_from_scope)"
+francesco-phytoplankton,francesco_pbopt,B26,K01,none,no method field is loaded
+francesco-phytoplankton,francesco_pp_volumetric,B23,K10,const:phytoplankton,the dataset is a phytoplankton production dataset
+francesco-phytoplankton,francesco_pp_volumetric,B23,K01,none,no method field is loaded
+francesco-phytoplankton,francesco_pp_volumetric,B23,K12,none,no part or compartment field
+francesco-phytoplankton,francesco_pp_volumetric,B23,K13,col:fact.units_raw,"the unit string states the carbon basis ('mg C ...'), recorded verbatim"
+francesco-phytoplankton,francesco_pp_volumetric,B23,K06,na,a volumetric rate at one sampling depth is not integrated over a depth
+francesco-phytoplankton,francesco_pp_volumetric,B23,K04,col:sample.sample_depth_m|m,the profile row's sampling depth
+francesco-phytoplankton,francesco_pp_integrated,B23,K10,const:phytoplankton,the dataset is a phytoplankton production dataset
+francesco-phytoplankton,francesco_pp_integrated,B23,K01,none,no method field is loaded
+francesco-phytoplankton,francesco_pp_integrated,B23,K12,none,no part or compartment field
+francesco-phytoplankton,francesco_pp_integrated,B23,K13,col:fact.units_raw,"the unit string states the carbon basis ('mg C ...'), recorded verbatim"
+francesco-phytoplankton,francesco_pp_integrated,B23,K06,none,the integration depth is not a loaded field (the euphotic zone depth and mixed layer depth are in the source and not loaded)
+francesco-phytoplankton,francesco_pp_integrated,B23,K04,na,a depth-integrated profile value has no single sampling depth
+francesco-phytoplankton,water_chl_a,B01,K02,const:water column,"the dataset is the global marine phytoplankton production dataset, so every value is a water-column value (the extract flags habitat_from_scope)"
+francesco-phytoplankton,water_chl_a,B01,K05,na,a water-column value has no sediment depth interval
+francesco-phytoplankton,water_chl_a,B01,K03,const:at a stated depth,every depth-resolved value is tied to its sampling depth (K04)
+francesco-phytoplankton,water_chl_a,B01,K04,col:sample.sample_depth_m|m,the profile row's sampling depth
+francesco-phytoplankton,water_chl_a,B01,K06,na,a volumetric value at one depth is not integrated
+francesco-phytoplankton,water_chl_a,B01,K01,none,no method field is loaded
+francesco-phytoplankton,water_chl_a_integrated,B01,K02,const:water column,"the dataset is the global marine phytoplankton production dataset, so every value is a water-column value (the extract flags habitat_from_scope)"
+francesco-phytoplankton,water_chl_a_integrated,B01,K05,na,a water-column value has no sediment depth interval
+francesco-phytoplankton,water_chl_a_integrated,B01,K03,const:depth-integrated,the source column is 'Depth-integrated chl a'
+francesco-phytoplankton,water_chl_a_integrated,B01,K04,na,a depth-integrated value has no single sampling depth
+francesco-phytoplankton,water_chl_a_integrated,B01,K06,none,the integration depth is not a loaded field
+francesco-phytoplankton,water_chl_a_integrated,B01,K01,none,no method field is loaded
+francesco-phytoplankton,water_chl_a_total,B01,K02,const:water column,"the dataset is the global marine phytoplankton production dataset, so every value is a water-column value (the extract flags habitat_from_scope)"
+francesco-phytoplankton,water_chl_a_total,B01,K05,na,a water-column value has no sediment depth interval
+francesco-phytoplankton,water_chl_a_total,B01,K03,none,the source column 'Total Chl a' does not state its position in the water column
+francesco-phytoplankton,water_chl_a_total,B01,K04,na,an areal value has no single sampling depth
+francesco-phytoplankton,water_chl_a_total,B01,K06,none,the integration depth is not a loaded field
+francesco-phytoplankton,water_chl_a_total,B01,K01,none,no method field is loaded
