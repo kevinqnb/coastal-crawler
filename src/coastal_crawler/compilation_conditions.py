@@ -14,6 +14,10 @@ a missing row raises, and ``none`` is how a source states it has no such field. 
     col:<table>.<column>[|units]  a column of sample / method / location / fact
     range:<table>.<min>,<max>[|units]   two columns -> value_lo / value_hi
     params:<key>[|units]          a key of method.params (JSON)
+    params:<k1>+<k2>              several keys, each present part as key=value
+    na                            the condition does not apply -> not_reported / not_applicable
+
+A ``range`` with one end or inverted ends raises, except for the facts in ``KNOWN_ODD_RANGES``.
 
 Values are carried as the source gave them. A NULL or blank is not_reported; for fields that come from a method
 row the detail follows ``method_status`` (a join that failed is ``unresolved_in_extraction``, not a blank).
@@ -58,6 +62,22 @@ OUT_COLUMNS = [
     "measurement_id", "condition_id", "status", "detail", "origin", "value_text", "value_num", "value_lo",
     "value_hi", "units_raw", "source_field",
 ]
+
+
+# Facts whose depth interval is one-ended or inverted in the source (a slip in the file, e.g. depth_min 2022 with no
+# bottom). Declared by ``source_row_ref``; the condition keeps both ends at face value as labelled text, and the
+# source's MAPPING.md lists them. Any other odd range raises, and so does a listed fact that no longer has one.
+KNOWN_ODD_RANGES: dict[str, frozenset[str]] = {
+    "smithsonian-coastal-carbon": frozenset({
+        f"CCN_depthseries.csv#data_row={row}:{attr}" for row, attr in [
+            (21570, "dry_bulk_density"), (21570, "fraction_organic_matter"),
+            (57624, "dry_bulk_density"), (57624, "fraction_carbon"),
+            (59491, "dry_bulk_density"), (59491, "fraction_carbon"),
+            (9574, "dry_bulk_density"), (9574, "fraction_organic_matter"),
+            (8104, "dry_bulk_density"), (8104, "fraction_carbon"),
+        ]
+    }),
+}
 
 
 class MapError(Exception):
@@ -208,12 +228,14 @@ def _num_or_text(values: pd.Series, units: str | None, field: str, blank_detail:
 
 
 def evaluate_field(
-    spec: FieldSpec, facts: pd.DataFrame, params: pd.Series
+    spec: FieldSpec, facts: pd.DataFrame, params: pd.Series,
+    odd_ok: frozenset[str] = frozenset(), odd_seen: set[str] | None = None,
 ) -> pd.DataFrame:
     """Condition columns (status ... source_field) for every row of ``facts`` under one field spec.
 
     ``facts`` carries fact columns plus ``sample.*`` / ``method.*`` / ``location.*`` joined columns and
-    ``method.method_status``; ``params`` is the parsed method.params dict per fact row.
+    ``method.method_status``; ``params`` is the parsed method.params dict per fact row. ``odd_ok`` are the
+    ``source_row_ref`` values allowed to have a one-ended or inverted range, and ``odd_seen`` collects those met.
     """
     idx = facts.index
     if spec.kind == "none":
@@ -265,16 +287,30 @@ def evaluate_field(
         return _num_or_text(col(spec.table, spec.columns[0]), spec.units, spec.raw, blank_detail)
     lo, hi = (pd.to_numeric(col(spec.table, c), errors="raise") for c in spec.columns)
     none_ = lo.isna() & hi.isna()
-    half = lo.isna() ^ hi.isna()
-    if half.any():
-        raise MapError(f"{spec.raw}: {int(half.sum())} facts have only one end of the range")
+    # a range with one end, or with its ends inverted, is a source slip. It raises unless the fact is declared in
+    # KNOWN_ODD_RANGES, in which case both ends are kept at face value as labelled text (never silently turned into a range)
+    odd = (lo.isna() ^ hi.isna()) | (lo > hi)
+    refs = facts["source_row_ref"]
+    unlisted = odd & ~refs.isin(odd_ok)
+    if unlisted.any():
+        raise MapError(f"{spec.raw}: {int(unlisted.sum())} facts have only one end of the range, or inverted ends, "
+                       f"and are not in KNOWN_ODD_RANGES, e.g. {list(refs[unlisted][:3])}")
+    if odd_seen is not None:
+        odd_seen.update(refs[odd])
     out = _not_reported(idx, blank_detail, spec.raw)
     ok = ~none_
     out.loc[ok, "status"] = "reported"
     out.loc[ok, "detail"] = None
     out.loc[ok, "origin"] = "row"
-    out["value_lo"] = lo.astype(object).where(ok, None)
-    out["value_hi"] = hi.astype(object).where(ok, None)
+    full = ok & ~odd
+    out["value_lo"] = lo.astype(object).where(full, None)
+    out["value_hi"] = hi.astype(object).where(full, None)
+    names = spec.columns
+
+    def label(i: object) -> str:
+        return "; ".join(f"{n}={v:g}" for n, v in zip(names, (lo[i], hi[i])) if v == v)
+
+    out.loc[odd, "value_text"] = pd.Series([label(i) for i in idx[odd]], index=idx[odd], dtype=object)
     out["units_raw"] = pd.Series([spec.units] * len(idx), index=idx, dtype=object).where(ok, None)
     return out
 
@@ -285,7 +321,7 @@ def evaluate_field(
 def _joined(glob: Mapping[str, pd.DataFrame], source_id: int) -> pd.DataFrame:
     fact = glob["fact"]
     fact = fact[fact["source_id"] == source_id]
-    out = fact[["measurement_id", "sample_id", "method_id", "location_id", "attribute", "subfield", "type_id"]].copy()
+    out = fact[["measurement_id", "sample_id", "method_id", "location_id", "attribute", "subfield", "type_id", "units_raw", "source_row_ref"]].copy()
     for table, key in (("sample", "sample_id"), ("method", "method_id"), ("location", "location_id")):
         dim = glob[table]
         dim = dim[dim["source_id"] == source_id]
@@ -326,14 +362,20 @@ def derive_source_conditions(
     if extra:
         raise MapError(f"{source_key}: {len(extra)} map rows match no fact/type condition, e.g. {extra[:3]}")
     params = facts["method.params"].map(lambda p: json.loads(p) if isinstance(p, str) else {})
+    odd_ok = KNOWN_ODD_RANGES.get(source_key, frozenset())
+    odd_seen: set[str] = set()
     frames = []
     for (attr, tid), rows in groups.items():
         sub = facts.loc[rows]
         for k in tc.conditions_for(str(tid)):
-            part = evaluate_field(cmap[(source_key, str(attr), str(tid), k)].field, sub, params.loc[rows])
+            part = evaluate_field(cmap[(source_key, str(attr), str(tid), k)].field, sub, params.loc[rows],
+                                  odd_ok, odd_seen)
             part.insert(0, "condition_id", k)
             part.insert(0, "measurement_id", sub["measurement_id"].to_numpy())
             frames.append(part)
+    if odd_ok - odd_seen:
+        raise MapError(f"{source_key}: KNOWN_ODD_RANGES lists facts that no longer have an odd range: "
+                       f"{sorted(odd_ok - odd_seen)[:3]}")
     cond = pd.concat(frames, ignore_index=True)[OUT_COLUMNS]
     cond = cond.sort_values(["measurement_id", "condition_id"], kind="stable").reset_index(drop=True)
     _check(facts, cond, tc, source_key)

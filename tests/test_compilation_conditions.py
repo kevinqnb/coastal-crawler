@@ -32,7 +32,8 @@ GLOB = {
     "fact": pd.DataFrame({
         "measurement_id": [1, 2, 3], "source_id": [1, 1, 1], "sample_id": [1, 2, 3], "method_id": [1, 2, 3],
         "location_id": [1, 1, 1], "attribute": ["a1", "a1", "a2"], "subfield": [None, "part", None],
-        "type_id": ["T1", "T1", "T2"],
+        "type_id": ["T1", "T1", "T2"], "units_raw": ["g WM/ m2", "g DM/ m2", "mg"],
+        "source_row_ref": ["r1:a1", "r2:a1", "r3:a2"],
     }),
     "sample": pd.DataFrame({
         "sample_id": [1, 2, 3], "source_id": 1, "depth_min_cm": [0.0, np.nan, np.nan],
@@ -147,6 +148,13 @@ def test_composite_params_joins_labelled_parts_verbatim():
     assert row(df, 2, "K09")["detail"] == "unresolved_in_extraction"  # all parts missing, join failed
 
 
+def test_fact_units_can_be_a_condition_value():
+    # a mass basis written into the unit string ("g WM/ m2") is recorded verbatim as the condition value
+    df = derive(cmap=cmap({("S", "a1", "T1", "K09"): "col:fact.units_raw"}))
+    assert row(df, 1, "K09")["value_text"] == "g WM/ m2"
+    assert row(df, 2, "K09")["value_text"] == "g DM/ m2"
+
+
 def test_output_is_ordered_and_deterministic():
     a, b = derive(), derive()
     assert a.equals(b)
@@ -167,10 +175,29 @@ def test_condition_not_on_the_type_is_a_missing_or_extra_map_row():
         derive(cmap=cmap({("S", "a2", "T2", "K01"): "none"}))  # K01 is not on T2
 
 
-def test_one_sided_range_raises():
-    g = {**GLOB, "sample": GLOB["sample"].assign(depth_max_cm=[5.0, 3.0, np.nan])}
-    with pytest.raises(MapError, match="only one end of the range"):
-        derive_source_conditions(g, "S", cmap(), TC)
+def _odd(df_sample):
+    return {**GLOB, "sample": GLOB["sample"].assign(**df_sample)}
+
+
+def test_one_sided_or_inverted_range_raises_unless_declared(monkeypatch):
+    import coastal_crawler.compilation_conditions as cc
+
+    one_end = _odd({"depth_max_cm": [5.0, 3.0, np.nan]})  # m2 has only a bottom depth
+    with pytest.raises(MapError, match="not in KNOWN_ODD_RANGES"):
+        derive_source_conditions(one_end, "S", cmap(), TC)
+    inverted = _odd({"depth_min_cm": [8.0, np.nan, np.nan], "depth_max_cm": [5.0, np.nan, np.nan]})
+    with pytest.raises(MapError, match="not in KNOWN_ODD_RANGES"):
+        derive_source_conditions(inverted, "S", cmap(), TC)
+    # declared: both ends kept at face value as labelled text
+    ref = GLOB["fact"]["source_row_ref"]
+    monkeypatch.setitem(cc.KNOWN_ODD_RANGES, "S", frozenset({ref[1]}))
+    r = row(derive_source_conditions(one_end, "S", cmap(), TC), 2, "K05")
+    assert (r["status"], r["value_text"], r["units_raw"]) == ("reported", "depth_max_cm=3", "cm")
+    assert r["value_lo"] is None and r["value_hi"] is None
+    # a declared fact that is no longer odd raises
+    monkeypatch.setitem(cc.KNOWN_ODD_RANGES, "S", frozenset({ref[0]}))
+    with pytest.raises(MapError, match="no longer have an odd range"):
+        derive_source_conditions(GLOB, "S", cmap(), TC)
 
 
 def test_unknown_source_status_and_untyped_fact_raise():
