@@ -260,10 +260,16 @@ ATTRIBUTES["tang_nitrite_oxidation"] = _d("Gr10", {"nitrite_oxidation": "C42"}, 
 # Tang water covariates reuse water_ammonium / water_nitrate / water_o2 (same "μM" string as Chang)
 # Mouw et al. global ocean POC flux compilation (sediment traps and 234Th): one attribute per analyte, all mg/m**2/day.
 # The "caco3" analyte is the Sheet's carbonate flux (C48); the three silica analytes are its biogenic silica flux (C47).
+_MOUW_SILICA = ("one of three silica analytes (PSi, PSiO2, PSi(OH)4) typed as the same biogenic silica flux with the same unit string; "
+                "the mass basis differs by analyte (Si, SiO2, Si(OH)4) and no condition records it, so compare only within one attribute")
+_MOUW_NOTES = {
+    "caco3": "CaCO3 flux (the column's mass is CaCO3, not carbon) typed as the carbonate flux (PIC); not comparable with a carbon-mass PIC value",
+    "psi": _MOUW_SILICA, "psio2": _MOUW_SILICA, "psioh4": _MOUW_SILICA,
+}
 for _a, _sub, _tid in (("poc", "poc_flux", "C44"), ("pon", "pon_flux", "C45"), ("total_mass", "total_mass_flux", "C46"),
                        ("caco3", "biogenic_silica_carbonate_flux", "C48"), ("psi", "biogenic_silica_carbonate_flux", "C47"),
                        ("psio2", "biogenic_silica_carbonate_flux", "C47"), ("psioh4", "biogenic_silica_carbonate_flux", "C47")):
-    ATTRIBUTES[f"mouw_{_a}_flux"] = _d("Gr11", {_sub: _tid}, {"mg/m**2/day"})
+    ATTRIBUTES[f"mouw_{_a}_flux"] = _d("Gr11", {_sub: _tid}, {"mg/m**2/day"}, _MOUW_NOTES.get(_a))
 # Mattei and Scardi (Francesco) global marine phytoplankton production: depth-resolved and profile-level values
 _water("water_chl_a", "chlorophyll_a", "mg m^-3")
 # Shao et al. diazotroph database: U+00B5 'µM' (micro sign) is a different string from U+03BC 'μM'

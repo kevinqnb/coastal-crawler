@@ -318,3 +318,78 @@ shao-nfix,water_chl_a,B01,K04,col:sample.sample_depth_m|m,"the depth column on v
 shao-nfix,water_chl_a,B01,K05,na,a water-column sample has no sediment depth interval
 shao-nfix,water_chl_a,B01,K06,none,no integration depth is given for these values
 shao-nfix,water_chl_a,B01,K01,none,no method column for chlorophyll a
+smithsonian-coastal-carbon,dry_bulk_density,G06,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the depth-series interval: the top and bottom depth of the core section
+smithsonian-coastal-carbon,dry_bulk_density,G06,K01,params:flag+temperature_celsius+time_hour,"the drying method with its temperature (C) and time (h), each part verbatim and labelled; 'flag' equals method.technique on every dry-bulk-density fact (checked), so the technique is not lost. Placeholder text is kept as given: 'not specified' appears in 14838 facts; a blank part is left out; where the detail is unresolved_in_extraction, the source itself lacks the method row (344 of the 597 (study, method id) pairs in the depth series are absent from CCN_methods.csv)"
+smithsonian-coastal-carbon,fraction_carbon,C01,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the depth-series interval: the top and bottom depth of the core section
+smithsonian-coastal-carbon,fraction_carbon,C01,K02,const:soil,"the library describes itself as tidal-wetland soil carbon profiles (README), and the depth series are core sections"
+smithsonian-coastal-carbon,fraction_carbon,C01,K01,col:method.fraction_carbon_method,"the carbon-measurement method (EA, wet oxidation, local regression, ...); the carbon type (organic or total) is the attribute's subfield, not a condition; placeholder text kept as given ('not specified' in 592 facts); where the detail is unresolved_in_extraction, the source itself lacks the method row (344 of the 597 (study, method id) pairs in the depth series are absent from CCN_methods.csv)"
+smithsonian-coastal-carbon,fraction_carbon,C01,K22,col:method.conversion_applied,"set by extract.py (not a library column): the method string where the study says carbon was modeled or the method contains 'regression'; it repeats K01 for those rows; where the detail is unresolved_in_extraction, the source itself lacks the method row (344 of the 597 (study, method id) pairs in the depth series are absent from CCN_methods.csv)"
+smithsonian-coastal-carbon,fraction_organic_matter,C02,K05,"range:sample.depth_min_cm,depth_max_cm|cm",the depth-series interval: the top and bottom depth of the core section
+smithsonian-coastal-carbon,fraction_organic_matter,C02,K01,params:temperature_celsius+time_hour,"the technique is always loss on ignition, which the type already names; what varies is the ignition temperature (C) and time (h), each part verbatim and labelled, a blank part left out; where the detail is unresolved_in_extraction, the source itself lacks the method row (344 of the 597 (study, method id) pairs in the depth series are absent from CCN_methods.csv)"
+smithsonian-coastal-carbon,pb210_cic_accretion_rate,G09,K01,col:method.technique,"the 210Pb constant-initial-concentration model, from the source column's name"
+smithsonian-coastal-carbon,pb210_cic_accretion_rate,G09,K07,none,the rate is a core average over the dated interval and the file gives no period for it; sampling_year is when the core was taken
+mouw-carbon,mouw_caco3_flux,C48,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_caco3_flux,C48,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_caco3_flux,C48,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+mouw-carbon,mouw_poc_flux,C44,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_poc_flux,C44,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_poc_flux,C44,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+mouw-carbon,mouw_pon_flux,C45,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_pon_flux,C45,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_pon_flux,C45,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+mouw-carbon,mouw_psi_flux,C47,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_psi_flux,C47,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_psi_flux,C47,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+mouw-carbon,mouw_psio2_flux,C47,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_psio2_flux,C47,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_psio2_flux,C47,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+mouw-carbon,mouw_psioh4_flux,C47,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_psioh4_flux,C47,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_psioh4_flux,C47,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+mouw-carbon,mouw_total_mass_flux,C46,K04,col:sample.sample_depth_m|m,"the trap deployment depth ('Depth water'), in m"
+mouw-carbon,mouw_total_mass_flux,C46,K01,col:method.technique,"the file's Type and sediment-trap type, '<Type>; <trap type>' (sediment_trap or th234); the trap type is the literal 'unknown' in 35873 of 57045 facts (kept as given)"
+mouw-carbon,mouw_total_mass_flux,C46,K07,col:sample.sampling_year,year of the deployment start only; the deployment window (the duration in days and the retrieval date) exists only as text in sample.depth_notes and the month is not recorded here
+stratma-scoc,scoc_aou,B21,K02,const:sediment,the data set is of sediment community oxygen consumption (its title)
+stratma-scoc,scoc_aou,B21,K15,subfield,"the attribute's subfield (advective, diffusive or total O2 uptake), set from the source's flux-type column"
+stratma-scoc,scoc_aou,B21,K01,col:method.technique,"the technique column, verbatim (core incubation, lander with benthic chambers, ...)"
+stratma-scoc,scoc_aou,B21,K22,none,no conversion factor is given
+stratma-scoc,scoc_aou,B21,K09,none,no incubation temperature column
+stratma-scoc,scoc_aou,B21,K06,na,a sediment-water flux has no integration depth
+stratma-scoc,scoc_aou,B21,K29,none,no incubation duration column
+stratma-scoc,scoc_dou,B21,K02,const:sediment,the data set is of sediment community oxygen consumption (its title)
+stratma-scoc,scoc_dou,B21,K15,subfield,"the attribute's subfield (advective, diffusive or total O2 uptake), set from the source's flux-type column"
+stratma-scoc,scoc_dou,B21,K01,col:method.technique,"the technique column, verbatim (core incubation, lander with benthic chambers, ...)"
+stratma-scoc,scoc_dou,B21,K22,none,no conversion factor is given
+stratma-scoc,scoc_dou,B21,K09,none,no incubation temperature column
+stratma-scoc,scoc_dou,B21,K06,na,a sediment-water flux has no integration depth
+stratma-scoc,scoc_dou,B21,K29,none,no incubation duration column
+stratma-scoc,scoc_tou,B21,K02,const:sediment,the data set is of sediment community oxygen consumption (its title)
+stratma-scoc,scoc_tou,B21,K15,subfield,"the attribute's subfield (advective, diffusive or total O2 uptake), set from the source's flux-type column"
+stratma-scoc,scoc_tou,B21,K01,col:method.technique,"the technique column, verbatim (core incubation, lander with benthic chambers, ...)"
+stratma-scoc,scoc_tou,B21,K22,none,no conversion factor is given
+stratma-scoc,scoc_tou,B21,K09,none,no incubation temperature column
+stratma-scoc,scoc_tou,B21,K06,na,a sediment-water flux has no integration depth
+stratma-scoc,scoc_tou,B21,K29,none,no incubation duration column
+stratma-scoc,scoc_unspecified,B21,K02,const:sediment,the data set is of sediment community oxygen consumption (its title)
+stratma-scoc,scoc_unspecified,B21,K15,none,these rows have no flux type in the source (the flux-type column is blank)
+stratma-scoc,scoc_unspecified,B21,K01,col:method.technique,"the technique column, verbatim (core incubation, lander with benthic chambers, ...)"
+stratma-scoc,scoc_unspecified,B21,K22,none,no conversion factor is given
+stratma-scoc,scoc_unspecified,B21,K09,none,no incubation temperature column
+stratma-scoc,scoc_unspecified,B21,K06,na,a sediment-water flux has no integration depth
+stratma-scoc,scoc_unspecified,B21,K29,none,no incubation duration column
+stratma-scoc,scoc_median_grain_size,G01,K05,none,no sediment depth interval is given
+stratma-scoc,scoc_median_grain_size,G01,K01,none,no method column for grain size
+stratma-bio,benbio_biomass,B03,K10,col:sample.taxon,"the size class of the benthos (macro-, meio- or megabenthos), verbatim; not a taxon"
+stratma-bio,benbio_biomass,B03,K12,none,no part or compartment field: the value is the community biomass of the size class
+stratma-bio,benbio_biomass,B03,K13,col:fact.units_raw,"the mass basis is written into the unit string per row (g WM, g DM, g C, g AFDM per m2); recorded verbatim with its area, because the unit is the source's only statement of the basis"
+stratma-bio,benbio_biomass,B03,K05,none,no sediment depth interval is given
+stratma-bio,benbio_biomass,B03,K24,none,no sample unit size column (the sampling gear is in K01)
+stratma-bio,benbio_biomass,B03,K19,params:sieve_lower_mm_raw+sieve_upper_mm_raw,"the lower and upper sieve mesh strings, as written (e.g. '0.300 and 0.500'); either may be blank"
+stratma-bio,benbio_biomass,B03,K01,col:method.technique,"the sampling gear, verbatim; blank where the source says NA"
+stratma-bio,benbio_biomass,B03,K22,params:raw_or_converted+conversion_reference,"the source's raw or converted label and the reference for the conversion, verbatim"
+stratma-bio,benden_density,B05,K10,col:sample.taxon,"the size class of the benthos (macro-, meio- or megabenthos), verbatim; not a taxon"
+stratma-bio,benden_density,B05,K11,const:individual,the BenDEN density column is 'Density (ind/ m2)' for every row
+stratma-bio,benden_density,B05,K24,none,no sample unit size column (the sampling gear is in K01)
+stratma-bio,benden_density,B05,K18,none,no size-bound field beyond the sieve mesh (K19)
+stratma-bio,benden_density,B05,K19,params:sieve_lower_mm_raw+sieve_upper_mm_raw,"the lower and upper sieve mesh strings, as written; either may be blank"
+stratma-bio,benden_density,B05,K01,col:method.technique,"the sampling gear, verbatim; blank where the source says NA"

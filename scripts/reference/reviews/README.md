@@ -172,7 +172,9 @@ hashes of each source's mapping record (see Map below).
   `none`, `na` and `const` rows. Fields: `none` (the source has no such field), `na` (does not apply), `const:<text>`, `subfield`,
   `col:<table>.<column>[|units]`, `range:<table>.<min>,<max>[|units]`, `params:<key>[|units]`, and a composite `params:<key1>+<key2>+...` (each present
   part verbatim and labelled `key=value`, joined by `; `; reported if any part is present; no units). Declared units go on every reported value, text
-  or number. A missing row or a row matching no fact raises. Values are carried as given.
+  or number. `col:fact.units_raw` records a fact's unit string as the value (for a mass basis written into the unit, such as `g WM/ m2`). A missing row or a row matching
+  no fact raises. A `range` with one end or inverted ends raises, except for the facts declared in `KNOWN_ODD_RANGES` (`compilation_conditions.py`, matched by
+  `source_row_ref`; a declared fact that stops being odd raises too), which keep both ends as labelled text. Values are carried as given.
 - **Mapping record:** an opted-in source needs `<source>/MAPPING.md`, generated from the map, the attribute declarations and the label maps (generator
   kept outside the repo), carrying the hashes of those three inputs. The build raises if the record is missing or any hash differs, so a mapping cannot
   change without its written record being regenerated. The record is under `data/` and is not versioned.
