@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 from coastal_crawler.compilation_conditions import (
+    OUT_COLUMNS,
     MapError,
     check_mapping_record,
     map_hash,
@@ -198,6 +199,12 @@ def test_one_sided_or_inverted_range_raises_unless_declared(monkeypatch):
     monkeypatch.setitem(cc.KNOWN_ODD_RANGES, "S", frozenset({ref[0]}))
     with pytest.raises(MapError, match="no longer have an odd range"):
         derive_source_conditions(GLOB, "S", cmap(), TC)
+
+
+def test_a_source_with_no_facts_has_no_conditions():
+    g = {**GLOB, "fact": GLOB["fact"].iloc[:0]}
+    df = derive_source_conditions(g, "S", {}, TC)
+    assert len(df) == 0 and list(df.columns) == OUT_COLUMNS
 
 
 def test_unknown_source_status_and_untyped_fact_raise():

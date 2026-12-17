@@ -376,6 +376,8 @@ def derive_source_conditions(
     if odd_ok - odd_seen:
         raise MapError(f"{source_key}: KNOWN_ODD_RANGES lists facts that no longer have an odd range: "
                        f"{sorted(odd_ok - odd_seen)[:3]}")
+    if not frames:  # a source with no facts (declared factless in the build) has no conditions
+        return pd.DataFrame({c: pd.Series(dtype=object) for c in OUT_COLUMNS})
     cond = pd.concat(frames, ignore_index=True)[OUT_COLUMNS]
     cond = cond.sort_values(["measurement_id", "condition_id"], kind="stable").reset_index(drop=True)
     _check(facts, cond, tc, source_key)
